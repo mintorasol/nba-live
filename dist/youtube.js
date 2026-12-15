@@ -1,11 +1,23 @@
 import {competition,ordered,state,safeLogo,teamCode,color} from "./data.js";
-import {leagueInfo,leagueKey,leagueLogo,leagueCode} from "./leagues.js";
+import {leagueInfo,leagueKey,leagueLogo,leagueCode,loadLeagueSummary} from "./leagues.js";
 
 export const FIXED_TAGS=[
  "nba","nba live","nba live scoreboard","nba live score","nba live scores","nba scoreboard","nba play by play","nba live updates","nba scores today","nba today","nba basketball","nba schedule","nba gamecast","basketball live scores","basketball live","live sports scores","nba game updates","nba regular season","nba standings","flagged out"
 ].join(", ");
 
 const W=1280,H=720;
+export function thumbnailSize(resolution="720"){
+ return String(resolution)==="1080"?{width:1920,height:1080,label:"1080p",scale:1.5}:{width:1280,height:720,label:"720p",scale:1};
+}
+export async function encodeThumbnailJpeg(canvas,maxBytes=2000000){
+ let blob=null;
+ for(const quality of [.93,.88,.82,.74,.65]){
+  blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+  if(!blob)throw new Error("Thumbnail export failed");
+  if(blob.size<=maxBytes)break;
+ }
+ return blob;
+}
 const code=t=>teamCode(t?.abbreviation);
 const full=t=>t?.displayName||[t?.location,t?.name].filter(Boolean).join(" ")||code(t);
 const short=t=>t?.name||t?.shortDisplayName||full(t).split(" ").at(-1);
@@ -13,12 +25,45 @@ const city=t=>t?.location||full(t).slice(0,Math.max(0,full(t).length-short(t).le
 const dateFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
 const timeFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
 function dateInfo(event){const d=new Date(event.date||competition(event)?.date);return Number.isFinite(d.getTime())?{date:dateFormat.format(d),time:timeFormat.format(d)+" ET"}:{date:"NBA game day",time:"Time to be confirmed"}}
-export function generateMetadata(event,{musicEnabled=true,league="nba"}={}){
+// Use a game-specific week from the provider, never the current calendar week.
+export function nflGameContext(event,summary=null){
+ const c=competition(event),sources=[event,c,event?.header,summary?.header,summary];
+ let week=null,phase="";
+ for(const source of sources){
+  const rawWeek=source?.week?.number??source?.week;
+  const n=Number(rawWeek);
+  if(week===null&&rawWeek!=null&&Number.isInteger(n)&&n>=1&&n<=30)week=n;
+  const season=source?.season,rawType=season?.type?.id??season?.type,slug=String(season?.slug??season?.type?.slug??"").toLowerCase();
+  if(!phase){
+   if(Number(rawType)===3||/post.?season|playoffs/.test(slug))phase="playoffs";
+   else if(Number(rawType)===1||/pre.?season/.test(slug))phase="preseason";
+   else if(Number(rawType)===2||/regular/.test(slug))phase="regular";
+  }
+ }
+ return {week,phase};
+}
+function liveLeagueLabel(league,event,summary){
+ if(league!=="nfl")return leagueInfo(league).label;
+ const {week,phase}=nflGameContext(event,summary);
+ if(phase==="playoffs")return "NFL Playoffs";
+ if(phase==="preseason")return "NFL Preseason"+(week?" Week "+week:"");
+ return "NFL"+(week?" Week "+week:"");
+}
+function liveTitle(a,b,league,event,summary){
+ const suffix=" | "+liveLeagueLabel(league,event,summary)+" Live Scoreboard & Play-by-Play";
+ const name=t=>t?.shortDisplayName||t?.location||short(t);
+ const pairs=[[full(a),full(b)],[name(a),name(b)],[short(a),short(b)],[leagueCode(a,league),leagueCode(b,league)]];
+ for(const [away,home] of pairs){const title=away+" vs "+home+suffix;if(title.length<=100)return title}
+ // Preserve the coverage label even if the provider supplies unusually long team names.
+ const max=100-suffix.length-4,left=Math.floor(max/2),right=max-left;
+ return String(leagueCode(a,league)).slice(0,left)+" vs "+String(leagueCode(b,league)).slice(0,right)+suffix;
+}
+export function generateMetadata(event,{musicEnabled=true,league="nba",summary=null}={}){
  league=leagueKey(league);const label=leagueInfo(league).label,football=league!=="nba";
  const c=competition(event),[away,home]=ordered(c),a=away.team,b=home.team,final=state(c)==="post",d=dateInfo(event);
- let title=full(a)+" vs "+full(b)+(final?" | "+label+" Final Score, Stats & Game Recap":" LIVE | "+label+" Scores, Stats & Game Updates");
- if(title.length>100)title=full(a)+" vs "+full(b)+(final?" | "+label+" Final Score & Recap":" LIVE | "+label+" Scores & Stats");
- if(title.length>100)title=leagueCode(a,league)+" vs "+leagueCode(b,league)+(final?" | "+label+" Final Score & Recap":" LIVE | "+label+" Scores, Stats & Game Updates");
+ let title=final?full(a)+" vs "+full(b)+" | "+label+" Final Score, Stats & Game Recap":liveTitle(a,b,league,event,summary);
+ if(final&&title.length>100)title=full(a)+" vs "+full(b)+" | "+label+" Final Score & Recap";
+ if(final&&title.length>100)title=leagueCode(a,league)+" vs "+leagueCode(b,league)+" | "+label+" Final Score & Recap";
  const description=[
   (football?"🏈 ":"🏀 ")+title,
   "",
@@ -71,15 +116,85 @@ function sport(ctx,txt,x,y,max,px,fill="#fff",opts={}){
 }
 function cover(ctx,img,x,y,w,h){if(!img)return;const z=Math.max(w/img.naturalWidth,h/img.naturalHeight),iw=img.naturalWidth*z,ih=img.naturalHeight*z;ctx.drawImage(img,x+(w-iw)/2,y+(h-ih)/2,iw,ih);}
 function poly(ctx,pts){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath()}
-function neon(ctx,x1,y1,x2,y2,cl){ctx.save();ctx.strokeStyle=cl;ctx.shadowColor=cl;ctx.shadowBlur=19;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#fff9";ctx.lineWidth=1.4;ctx.stroke();ctx.restore();}
+function neon(ctx,x1,y1,x2,y2,cl){ctx.save();ctx.strokeStyle=cl;ctx.shadowColor=cl;ctx.shadowBlur=19*ctx.canvas.width/W;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.shadowBlur=0;ctx.strokeStyle="#fff9";ctx.lineWidth=1.4;ctx.stroke();ctx.restore();}
 function logoMark(ctx,img,t,cx,cy,size,cl,league="nba"){
  const glow=ctx.createRadialGradient(cx,cy,30,cx,cy,size*.56);glow.addColorStop(0,"#ffffff46");glow.addColorStop(.65,"#ffffff11");glow.addColorStop(1,"#ffffff00");ctx.fillStyle=glow;ctx.fillRect(cx-size*.6,cy-size*.6,size*1.2,size*1.2);
- if(img){ctx.save();ctx.shadowColor="#000e";ctx.shadowBlur=26;ctx.shadowOffsetY=7;contain(ctx,img,cx-size/2,cy-size/2,size,size);ctx.restore();ctx.save();ctx.shadowColor="#ffffff9b";ctx.shadowBlur=9;contain(ctx,img,cx-size/2,cy-size/2,size,size);ctx.restore();}
+ if(img){ctx.save();ctx.shadowColor="#000e";ctx.shadowBlur=26*ctx.canvas.width/W;ctx.shadowOffsetY=7*ctx.canvas.width/W;contain(ctx,img,cx-size/2,cy-size/2,size,size);ctx.restore();ctx.save();ctx.shadowColor="#ffffff9b";ctx.shadowBlur=9*ctx.canvas.width/W;contain(ctx,img,cx-size/2,cy-size/2,size,size);ctx.restore();}
  else{ctx.fillStyle=mix(cl,"#0d1828",.60);ctx.beginPath();ctx.arc(cx,cy,size*.40,0,Math.PI*2);ctx.fill();sport(ctx,leagueCode(t,league),cx,cy+42,size*.67,116,"#fff",{outline:5});}
 }
-export function renderThumbnail(canvas,model,assets){
+export function thumbnailStyle(value){return String(value)==="2"?"2":"1"}
+// An original, logo-first broadcast composition, separate from Classic.
+export function renderCityClash(canvas,model,assets,resolution="720"){
+ const ctx=canvas.getContext("2d"),{a,b,meta}=model,[ca,cb]=colorPair(a,b),size=thumbnailSize(resolution);
+ canvas.width=size.width;canvas.height=size.height;ctx.setTransform(size.scale,0,0,size.scale,0,0);
+ if(size.scale>1)ctx.imageSmoothingQuality="high";
+ ctx.fillStyle="#0c1727";ctx.fillRect(0,0,W,H);
+ // Venue panorama with a restrained pair of city-inspired side panels.
+ if(assets.arena){ctx.save();ctx.filter="saturate(1.15) contrast(1.06)";cover(ctx,assets.arena,0,0,W,H);ctx.restore()}
+ function side(isRight,color,im){
+  ctx.save();
+  const x=isRight?640:0;
+  poly(ctx,isRight?[[690,0],[W,0],[W,H],[560,H]]:[[0,0],[690,0],[560,H],[0,H]]);ctx.clip();
+  if(im&&im!==assets.arena){
+   ctx.globalAlpha=assets.arena ? .34 : 1;ctx.filter="saturate(1.16)";cover(ctx,im,x-35,0,710,H);ctx.filter="none";ctx.globalAlpha=1;
+  }
+  const tint=ctx.createLinearGradient(isRight?W:0,90,isRight?660:620,590);
+  tint.addColorStop(0,mix(color,"#0b1220",.24)+"a8");tint.addColorStop(.45,color+"40");tint.addColorStop(1,"#0a10212b");
+  ctx.fillStyle=tint;ctx.fillRect(0,0,W,H);
+  const glow=ctx.createRadialGradient(isRight?975:305,365,40,isRight?975:305,365,345);
+  glow.addColorStop(0,mix(color,"#ffffff",.20)+"a0");glow.addColorStop(.62,color+"30");glow.addColorStop(1,color+"00");
+  ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);ctx.restore();
+ }
+ side(false,ca,assets.cityA);side(true,cb,assets.cityB);
+ const vignette=ctx.createLinearGradient(0,0,0,H);
+ vignette.addColorStop(0,"#060d1b9c");vignette.addColorStop(.17,"#0d152a00");vignette.addColorStop(.68,"#0a10201a");vignette.addColorStop(1,"#060b16ef");
+ ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
+ // Strong diagonal separation and team-colour frame, without covering the architecture.
+ ctx.save();ctx.globalAlpha=.85;poly(ctx,[[670,110],[700,110],[602,568],[570,568]]);ctx.fillStyle="#071222";ctx.fill();ctx.restore();
+ ctx.save();ctx.lineWidth=4;ctx.strokeStyle=mix(ca,"#ffffff",.38);ctx.beginPath();ctx.moveTo(665,108);ctx.lineTo(568,570);ctx.stroke();
+ ctx.strokeStyle=mix(cb,"#ffffff",.38);ctx.beginPath();ctx.moveTo(704,108);ctx.lineTo(607,570);ctx.stroke();ctx.restore();
+ // Legible logos, isolated from the background for phone thumbnails.
+ function crest(im,t,cx,color){
+  const g=ctx.createRadialGradient(cx,365,80,cx,365,265);
+  g.addColorStop(0,"#0a1523d9");g.addColorStop(.65,"#0a15238c");g.addColorStop(1,"#0a152300");
+  ctx.fillStyle=g;ctx.fillRect(cx-280,90,560,550);
+  if(im){
+   ctx.save();ctx.shadowColor="#080e1cf2";ctx.shadowBlur=28*size.scale;ctx.shadowOffsetY=8*size.scale;
+   contain(ctx,im,cx-245,120,490,490);ctx.restore();
+   ctx.save();ctx.shadowColor="#ffffff9c";ctx.shadowBlur=9*size.scale;contain(ctx,im,cx-245,120,490,490);ctx.restore();
+  }else{
+   ctx.fillStyle=mix(color,"#0b1528",.34);ctx.beginPath();ctx.arc(cx,363,172,0,Math.PI*2);ctx.fill();
+   ctx.strokeStyle=mix(color,"#ffffff",.65);ctx.lineWidth=5;ctx.stroke();
+   sport(ctx,leagueCode(t,meta.league),cx,402,280,110,"#fff",{outline:6,stretch:1.03});
+  }
+ }
+ crest(assets.la,a,302,ca);crest(assets.lb,b,978,cb);
+ // A distinct diamond-shaped VS emblem and layered typography.
+ ctx.save();ctx.shadowColor="#000b";ctx.shadowBlur=16*size.scale;poly(ctx,[[640,253],[729,363],[640,472],[551,363]]);ctx.fillStyle="#091321f2";ctx.fill();
+ ctx.shadowBlur=0;ctx.strokeStyle="#f5f8ff";ctx.lineWidth=5;ctx.stroke();ctx.restore();
+ sport(ctx,"VS",638,402,134,112,"#fff",{outline:5,stretch:1.15});
+ // Small competition/status bar, rather than a full-width headline.
+ rounded(ctx,24,19,meta.final?302:365,65,11,"#0b1525e8","#ffffff6e");
+ ctx.fillStyle=meta.final?"#b7c5d5":"#ff304c";ctx.beginPath();ctx.arc(49,51,8,0,Math.PI*2);ctx.fill();
+ sport(ctx,(meta.label||"NBA")+(meta.final?" FINAL SCORE":" LIVE SCOREBOARD"),meta.final?180:218,63,meta.final?250:315,36,"#fff",{italic:false,family:"ThumbInter",stretch:.98,outline:0});
+ rounded(ctx,590,18,100,88,13,"#f7fbfff5","#ffffff84");
+ if(assets.leagueMark)contain(ctx,assets.leagueMark,602,27,76,71);
+ else sport(ctx,meta.label||"NBA",640,73,82,29,"#142d47",{italic:false,stretch:1});
+ rounded(ctx,1019,20,237,63,11,"#101b2ae0","#ffffff5b");
+ sport(ctx,"FLAGGED OUT",1138,61,215,34,"#fff",{italic:false,family:"ThumbInter",stretch:1,outline:0});
+ // Only compact team names; the crests and venue do the visual storytelling.
+ const bar=ctx.createLinearGradient(0,589,0,720);
+ bar.addColorStop(0,"#050b1600");bar.addColorStop(.36,"#050b16bb");bar.addColorStop(1,"#050b16f8");
+ ctx.fillStyle=bar;ctx.fillRect(0,588,W,132);
+ sport(ctx,short(a).toUpperCase(),302,681,495,77,"#f6f8ff",{outline:5,stretch:1.07});
+ sport(ctx,short(b).toUpperCase(),978,681,495,77,"#f6f8ff",{outline:5,stretch:1.07});
+ ctx.fillStyle=mix(ca,"#ffffff",.18);ctx.fillRect(0,712,640,8);
+ ctx.fillStyle=mix(cb,"#ffffff",.18);ctx.fillRect(640,712,640,8);
+}
+export function renderThumbnail(canvas,model,assets,resolution="720",style="1"){
+ if(thumbnailStyle(style)==="2"){renderCityClash(canvas,model,assets,resolution);return}
  const ctx=canvas.getContext("2d"),{a,b,meta}=model,[ca,cb]=colorPair(a,b);
- canvas.width=W;canvas.height=H;ctx.fillStyle="#0b0e15";ctx.fillRect(0,0,W,H);
+ const size=thumbnailSize(resolution);canvas.width=size.width;canvas.height=size.height;ctx.setTransform(size.scale,0,0,size.scale,0,0);if(size.scale>1)ctx.imageSmoothingQuality="high";ctx.fillStyle="#0b0e15";ctx.fillRect(0,0,W,H);
  const header=90,foot=660;
  function half(isRight,cl,img){
    const pts=isRight?[[737,header],[1280,header],[1280,H],[501,H]]:[[0,header],[737,header],[501,H],[0,H]];
@@ -101,7 +216,7 @@ export function renderThumbnail(canvas,model,assets){
  neon(ctx,667,header,433,H,mix(ca,"#ffffff",.33));neon(ctx,790,header,556,H,mix(cb,"#ffffff",.33));
  // Two authentic, high-resolution team logos. No player images.
  logoMark(ctx,assets.la,a,294,290,403,ca,meta.league);logoMark(ctx,assets.lb,b,984,290,403,cb,meta.league);
- ctx.save();ctx.shadowColor="#000c";ctx.shadowBlur=14;rounded(ctx,567,129,146,146,20,"#f9fcfff5","#d9e5ed");ctx.restore();if(assets.leagueMark)contain(ctx,assets.leagueMark,580,142,120,120);else sport(ctx,meta.label||"NBA",640,215,132,35,"#17334e",{italic:false,stretch:1});
+ ctx.save();ctx.shadowColor="#000c";ctx.shadowBlur=14*ctx.canvas.width/W;rounded(ctx,567,129,146,146,20,"#f9fcfff5","#d9e5ed");ctx.restore();if(assets.leagueMark)contain(ctx,assets.leagueMark,580,142,120,120);else sport(ctx,meta.label||"NBA",640,215,132,35,"#17334e",{italic:false,stretch:1});
  sport(ctx,"VS",639,402,150,126,"#ffffff",{outline:9,stretch:1.05});
  // Full-width bold broadcast headline.
  ctx.fillStyle="#080b10";ctx.fillRect(0,0,W,header);ctx.fillStyle="#060a11";ctx.fillRect(0,header-7,W,7);
@@ -121,24 +236,70 @@ export function renderThumbnail(canvas,model,assets){
 }
 export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),getLeague=()=>"nba"){
  const $=id=>document.getElementById(id),panel=$("youtube-panel"),can=$("ytcanvas"),gen=$("youtube-generate"),title=$("yt-title-field"),desc=$("yt-description"),tags=$("yt-tags"),dl=$("yt-download"),copyAll=$("yt-copy-all");
- let selected="",generated="",token=0,filename="nba-live-scoreboard.jpg",ready=false;
+ const resolution=$("yt-resolution"),resolutionLabel=$("yt-resolution-label"),styleControl=$("yt-style"),previewStyle=$("yt-preview-style");
+ let selected="",generated="",token=0,filename="nba-live-scoreboard.jpg",ready=false,cachedRender=null,exporting=false;
+ try{if(localStorage.getItem("cf-thumbnail-quality")==="1080")resolution.value="1080";styleControl.value=thumbnailStyle(localStorage.getItem("cf-thumbnail-style"))}catch{}
+ previewStyle.value=styleControl.value;
+ function showResolution(){const size=thumbnailSize(resolution.value);resolutionLabel.textContent=size.width+" × "+size.height+" · JPG · Style "+thumbnailStyle(styleControl.value);return size}
+ showResolution();
+ function renderSelected(){if(!cachedRender)return;ready=false;dl.disabled=true;renderThumbnail(can,cachedRender.model,cachedRender.assets,resolution.value,styleControl.value);can.toDataURL("image/jpeg",.85);ready=true;dl.disabled=exporting}
+ resolution.onchange=()=>{
+  const size=showResolution();
+  try{localStorage.setItem("cf-thumbnail-quality",String(size.height))}catch{}
+  if(!cachedRender)return;
+  try{renderSelected();$("yt-status").textContent="Thumbnail ready in "+size.label+" ("+size.width+" × "+size.height+")."}
+  catch{$("yt-status").textContent="Thumbnail render failed. Try generating again."}
+ };
+ function changeStyle(value){
+  const style=thumbnailStyle(value);styleControl.value=previewStyle.value=style;showResolution();
+  try{localStorage.setItem("cf-thumbnail-style",style)}catch{}
+  if(!cachedRender)return;
+  try{renderSelected();$("yt-status").textContent="Style "+style+" thumbnail ready."}
+  catch{$("yt-status").textContent="Thumbnail render failed. Try generating again."}
+ }
+ styleControl.onchange=()=>changeStyle(styleControl.value);
+ previewStyle.onchange=()=>changeStyle(previewStyle.value);
  function count(){ $("yt-title-count").textContent=title.value.length+"/100";$("yt-tags-count").textContent=tags.value.length+" characters" }
  title.addEventListener("input",count);
  async function copyText(text,el){try{await navigator.clipboard.writeText(text);$("yt-status").textContent="Copied to clipboard."}catch{if(el){el.focus();el.select()}$("yt-status").textContent=el?"Text selected — press Ctrl+C to copy.":"Copy failed; copy the individual fields."}}
  panel.querySelectorAll("[data-copy-field]").forEach(b=>b.addEventListener("click",()=>{const e=$(b.dataset.copyField);copyText(e.value,e)}));
  copyAll.onclick=()=>copyText("TITLE\n"+title.value+"\n\nDESCRIPTION\n"+desc.value+"\n\nTAGS\n"+tags.value);
- dl.onclick=()=>{if(!ready)return;can.toBlob(blob=>{if(!blob){$("yt-status").textContent="Thumbnail export failed. Try generating again.";return}const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);$("yt-status").textContent="Thumbnail ready: "+filename+" ("+Math.round(blob.size/1024)+" KB)."},"image/jpeg",.93)};
+ dl.onclick=async()=>{
+  if(!ready||exporting)return;
+  const serial=token,size=thumbnailSize(resolution.value),name=filename.replace(/\.jpg$/i,"") + "_style" + thumbnailStyle(styleControl.value) + "_" + size.label + ".jpg";
+  exporting=true;dl.disabled=true;resolution.disabled=styleControl.disabled=previewStyle.disabled=true;
+  $("yt-status").textContent="Exporting "+size.label+" thumbnail…";
+  try{
+   const blob=await encodeThumbnailJpeg(can);
+   if(serial!==token||!ready)return;
+   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+   $("yt-status").textContent="Thumbnail ready: "+name+" ("+size.width+" × "+size.height+", "+Math.round(blob.size/1024)+" KB).";
+  }catch{if(serial===token)$("yt-status").textContent="Thumbnail export failed. Try again."}
+  finally{exporting=false;resolution.disabled=styleControl.disabled=previewStyle.disabled=false;dl.disabled=!ready}
+ };
  async function generate(){
   const event=getEvent();if(!event){return}const league=leagueKey(getLeague()),serial=++token,comp=competition(event),[away,home]=ordered(comp);if(!away?.team||!home?.team)return;
-  selected=league+":"+String(event.id);generated=selected;ready=false;gen.disabled=true;gen.innerHTML="Preparing YouTube pack…";panel.hidden=false;dl.disabled=true;copyAll.disabled=false;
-  const ac=getAudioSettings();const meta=generateMetadata(event,{musicEnabled:ac.music&&Number(ac.mv)>0,league});title.value=meta.title;desc.value=meta.description;tags.value=meta.tags;count();$("yt-match").textContent=full(away.team)+" vs "+full(home.team)+" · "+meta.date;
+  selected=league+":"+String(event.id);generated=selected;ready=false;cachedRender=null;gen.disabled=true;gen.innerHTML="Preparing YouTube pack…";panel.hidden=false;dl.disabled=true;copyAll.disabled=false;
+  let summary=null;
+  const nfl=league==="nfl"?nflGameContext(event):null;
+  if(nfl&&state(comp)!=="post"&&nfl.phase!=="playoffs"&&(!nfl.week||!nfl.phase)){
+   // Some scoreboards omit the week; the game summary may provide it.
+   title.value=desc.value=tags.value="";count();copyAll.disabled=true;
+   $("yt-match").textContent=full(away.team)+" vs "+full(home.team);
+   $("yt-status").textContent="Checking NFL game week…";$("yt-assets-status").textContent="Waiting for game details";$("yt-canvas-loading").hidden=false;
+   panel.scrollIntoView({behavior:"smooth",block:"start"});
+   try{summary=await loadLeagueSummary(event.id,league)}catch{}
+   if(serial!==token)return;
+   copyAll.disabled=false;
+  }
+  const ac=getAudioSettings();const meta=generateMetadata(event,{musicEnabled:ac.music&&Number(ac.mv)>0,league,summary});title.value=meta.title;desc.value=meta.description;tags.value=meta.tags;count();$("yt-match").textContent=full(away.team)+" vs "+full(home.team)+" · "+meta.date;
   $("yt-status").textContent="Generating thumbnail with the selected matchup…";$("yt-assets-status").textContent="Loading team logos and city artwork";$("yt-canvas-loading").hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
-  const [la,lb,cityA,cityB,leagueMark]=await Promise.all([image(leagueLogo(away.team,league)),image(leagueLogo(home.team,league)),image(cityAsset(away.team,league)),image(cityAsset(home.team,league)),image(LEAGUE_MARKS[league]),document.fonts.load('italic 700 92px ThumbSport').catch(()=>null),document.fonts.load('700 44px ThumbInter').catch(()=>null)]);if(serial!==token)return;
-  try{renderThumbnail(can,{a:away.team,b:home.team,meta},{la,lb,cityA,cityB,leagueMark});can.toDataURL("image/jpeg",.85);ready=true;dl.disabled=false;filename="Flagged_Out_"+league.toUpperCase()+"_"+leagueCode(away.team,league)+"_vs_"+leagueCode(home.team,league)+"_"+new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(event.date))+".jpg";
+  const [la,lb,cityA,cityB,leagueMark,arena]=await Promise.all([image(leagueLogo(away.team,league)),image(leagueLogo(home.team,league)),image(cityAsset(away.team,league)),image(cityAsset(home.team,league)),image(LEAGUE_MARKS[league]),image(league==="nba"?"stadium/basketball-clash.jpg":"stadium/football.jpg"),document.fonts.load('italic 700 92px ThumbSport').catch(()=>null),document.fonts.load('700 44px ThumbInter').catch(()=>null)]);if(serial!==token)return;
+  try{cachedRender={model:{a:away.team,b:home.team,meta},assets:{la,lb,cityA,cityB,leagueMark,arena}};renderSelected();filename="Flagged_Out_"+league.toUpperCase()+"_"+leagueCode(away.team,league)+"_vs_"+leagueCode(home.team,league)+"_"+new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(event.date))+".jpg";
    const n=[cityA,cityB].filter(Boolean).length,logos=[la,lb].filter(Boolean).length;$("yt-assets-status").textContent=logos+"/2 team logos · "+(leagueMark?"league logo":"league text")+" · "+n+"/2 backgrounds";$("yt-status").textContent=n===2&&logos===2&&leagueMark?"YouTube pack ready.":"YouTube pack ready · unavailable images use branded text or team-color graphics.";
   }catch(e){ready=false;$("yt-status").textContent="Thumbnail could not be rendered. Title, description and tags are ready."}
   finally{$("yt-canvas-loading").hidden=true;gen.disabled=false;gen.innerHTML='<span class="yt-icon">▶</span> Generate for YouTube'}
  }
  gen.addEventListener("click",generate);
- return {selectionChanged(id){id=String(id||"");if(id===selected)return;selected=id;if(generated&&id!==generated){token++;ready=false;panel.hidden=true;dl.disabled=true;copyAll.disabled=true;gen.innerHTML='<span class="yt-icon">▶</span> Generate for YouTube';generated=""}}};
+ return {selectionChanged(id){id=String(id||"");if(id===selected)return;selected=id;if(generated&&id!==generated){token++;ready=false;cachedRender=null;panel.hidden=true;dl.disabled=true;copyAll.disabled=true;gen.innerHTML='<span class="yt-icon">▶</span> Generate for YouTube';generated=""}}};
 }

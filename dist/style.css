@@ -242,3 +242,15 @@
 .priority-timing{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;min-width:0;font-size:13px;line-height:1.25;font-variant-numeric:tabular-nums}
 .priority-local-time{font-weight:750;color:#315a7b;white-space:nowrap}
 .priority-countdown{font-weight:850;color:#174e74;background:#e5f0f9;border-radius:5px;padding:4px 7px;white-space:nowrap}
+
+/* Thumbnail export quality is a studio-only control. */
+.yt-resolution{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+.yt-resolution label{font-size:12px;font-weight:750;color:#4b637a}
+.yt-resolution select{border:1px solid #c8d5e4;border-radius:8px;padding:8px 10px;background:#f8fafc;color:#244c6b;font-size:13px;font-weight:750;max-width:100%;min-height:34px}
+@media(max-width:550px){.yt-resolution{flex:1 1 100%}.yt-resolution select{width:100%}}
+
+/* Choose an independent thumbnail design before or after generating the pack. */
+.yt-style-main{display:flex;flex-direction:column;gap:5px}
+.settings .yt-style-main label{margin:0;font-size:13px;color:#415e78}
+.yt-publish-actions .yt-resolution{flex:0 1 auto;min-width:130px}
+@media(max-width:550px){.yt-publish-actions .yt-resolution{flex:1 1 100%}}

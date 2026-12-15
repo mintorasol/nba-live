@@ -1,5 +1,5 @@
 # CourtFrame Live Studio — Flagged Out
-Version 10 — Countdown + tri — Heure du Maroc (Casablanca) — NBA, NFL et NCAAF (FBS) — Live + 5 heures automatiques, match priorities + nouveau titre YouTube + City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
+Version 13 — Deux styles de miniatures — Export miniature HD / Full HD — Nouveau titre YouTube — Countdown + tri — Heure du Maroc (Casablanca) — NBA, NFL et NCAAF (FBS) — Live + 5 heures automatiques, match priorities + nouveau titre YouTube + City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
 
 ## Déploiement Vercel (Darija)
 1. Décompresse le fichier ZIP. Crée un repository GitHub (new repository).
@@ -7,7 +7,7 @@ Version 10 — Countdown + tri — Heure du Maroc (Casablanca) — NBA, NFL et N
 3. Dans Vercel, Add New → Project → Import Git Repository. Choisis ton repo.
 4. Laisse Root Directory à la racine du repo. Framework Preset: Other. Le fichier `vercel.json` configure le build et install sans commande, et Output Directory: `dist`.
 5. Clique Deploy. Ouvre ton URL vercel.app et choisis un match.
-6. Clique Open match page ou Copy OBS URL pour capturer la page du match dans OBS. Generate for YouTube ouvre le pack titre, description, tags fixes et thumbnail JPG 1280×720.
+6. Clique Open match page ou Copy OBS URL pour capturer la page du match dans OBS. Generate for YouTube ouvre le pack titre, description, tags fixes et thumbnail JPG 1280×720 ou 1920×1080.
 
 Aucune clé API ou fichier .env n'est nécessaire pour ce code. Il consomme directement le flux public ESPN depuis le navigateur. Si ESPN limite, retarde ou interrompt le flux, les données peuvent tarder ou être indisponibles. Les exemples enregistrés ne sont pas un flux en direct.
 
@@ -33,7 +33,7 @@ Aucune clé API ou fichier .env n'est nécessaire pour ce code. Il consomme dire
 - Toutes les dates/heures de début et la dernière actualisation sont affichées en heure de Casablanca (Africa/Casablanca, format 24 heures) pour les trois ligues. La règle des cinq heures, les scores de priorité, les requêtes ESPN et les pages OBS restent inchangés.
 - Les matchs en cours et à venir sont classés selon un score estimatif (20–98 %), rafraîchi toutes les 30 secondes. Les rencontres terminées ne sont pas prioritaires.
 - Ce score est une heuristique : attrait éditorial estimé des équipes (58 %), niveau d’après le bilan (16 %), équilibre du match (18 %) et heure ET (8 %), avec quelques bonus contextuels. Ce n’est ni une mesure de popularité réelle ni une prévision de vues YouTube.
-- Cliquer sur une rencontre sélectionne le match et met à jour la prévisualisation. Le titre YouTube suit le format : Washington Wizards vs Boston Celtics LIVE | NBA Scores, Stats & Game Updates.
+- Cliquer sur une rencontre sélectionne le match et met à jour la prévisualisation. Le titre YouTube suit le format : Washington Wizards vs Boston Celtics | NBA Live Scoreboard & Play-by-Play.
 
 ## Audio du live (Settings → Broadcast audio)
 - Musique fournie : **Yo Picasso — Verified Picasso**, en boucle, volume par défaut 15 %.
@@ -69,3 +69,20 @@ Ouvre http://localhost:8000. Ne pas ouvrir index.html via file://, car les modul
 - `dist/samples/`: exemples ESPN enregistrés, indiqués comme tels dans le studio.
 
 Les logos et headshots proviennent d'ESPN et de leurs ayants droit. Vérifie les droits d'utilisation avant diffusion/publication. Application indépendante, sans images vidéo ou audio du match, non affiliée à la NBA.
+
+## YouTube live titles V11
+- NBA : Golden State Warriors vs Memphis Grizzlies | NBA Live Scoreboard & Play-by-Play.
+- NFL : Jacksonville Jaguars vs Pittsburgh Steelers | NFL Week 14 Live Scoreboard & Play-by-Play (semaine réelle selon le match ; si inconnue, pas de numéro inventé). Preseason et Playoffs adaptés.
+- NCAAF : Alabama Crimson Tide vs Georgia Bulldogs | NCAAF Live Scoreboard & Play-by-Play.
+- Les titres des matchs terminés gardent le format recap. Les titres de direct sont limités à 100 caractères. Aucun changement aux pages OBS, miniatures, musique ou statistiques.
+
+## Thumbnail export V12
+- Dans YouTube Generator, sélectionnez Thumbnail quality : HD 720p (1280×720) ou Full HD 1080p (1920×1080), puis Download thumbnail.
+- La miniature est rendue directement dans la résolution choisie. Le design, les titres, les descriptions, les tags et les pages OBS sont inchangés.
+- Le format JPG est optimisé automatiquement si le fichier est trop volumineux. La résolution n’est pas modifiée par cette optimisation. Le nom du fichier indique 720p ou 1080p.
+
+## Styles miniature V13
+- Style 1 (Classic) : la miniature d’origine est conservée.
+- Style 2 (City Clash) : logos surdimensionnés, composition originale avec fond d’arène/cité et couleurs d’équipe, logo de compétition au centre, texte réduit.
+- Sélectionnez Thumbnail style avant Generate for YouTube ou changez de style directement dans le pack généré, sans régénérer les métadonnées. Les deux styles sont disponibles en 720p et 1080p.
+- Le nouveau fond NBA est une image originale générée d’une arène fictive au crépuscule, sans enseigne ni logo (`dist/stadium/basketball-clash.jpg`). Ce n’est pas la photographie du vrai lieu de la rencontre.
