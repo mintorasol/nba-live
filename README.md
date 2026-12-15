@@ -1,5 +1,5 @@
 # CourtFrame Live Studio — Flagged Out
-Version 13 — Deux styles de miniatures — Export miniature HD / Full HD — Nouveau titre YouTube — Countdown + tri — Heure du Maroc (Casablanca) — NBA, NFL et NCAAF (FBS) — Live + 5 heures automatiques, match priorities + nouveau titre YouTube + City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
+Version 16 — Vraies photos des stades (Style 2) — Deux styles de miniatures — Export miniature HD / Full HD — Nouveau titre YouTube — Countdown + tri — Heure du Maroc (Casablanca) — NBA, NFL et NCAAF (FBS) — Live + 5 heures automatiques, match priorities + nouveau titre YouTube + City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
 
 ## Déploiement Vercel (Darija)
 1. Décompresse le fichier ZIP. Crée un repository GitHub (new repository).
@@ -86,3 +86,13 @@ Les logos et headshots proviennent d'ESPN et de leurs ayants droit. Vérifie les
 - Style 2 (City Clash) : logos surdimensionnés, composition originale avec fond d’arène/cité et couleurs d’équipe, logo de compétition au centre, texte réduit.
 - Sélectionnez Thumbnail style avant Generate for YouTube ou changez de style directement dans le pack généré, sans régénérer les métadonnées. Les deux styles sont disponibles en 720p et 1080p.
 - Le nouveau fond NBA est une image originale générée d’une arène fictive au crépuscule, sans enseigne ni logo (`dist/stadium/basketball-clash.jpg`). Ce n’est pas la photographie du vrai lieu de la rencontre.
+
+## Actual match venues — Style 2 (V14)
+Style 2 detects the venue from the selected event/summary provided by ESPN, including neutral venues. It starts with a 27-photo, 22-venue curated Wikimedia Commons catalogue and adds eligible images from the exact venue's Wikipedia article via the Wikimedia APIs. Catalogue records contain remote image URLs and reviewed creator/license information, not bundled image binaries. The selection is stable per game and varies when multiple eligible photos are available. Use the Venue background selector to choose another photo or an illustration. The actual venue name appears on the thumbnail only when a real photo was successfully loaded. Photographs may be archival and show an earlier sponsor name or configuration. If no image is available or exportable, the original illustrative arena is used, clearly identified in the studio. The background is more visible in the real-photo layout.
+CC BY, CC0 and public-domain images are preferred; CC BY-SA is opt-in by manual selection or the share-alike switch because publishing an adapted work requires compliance with that license. The generator appends the source, creator, license, and modification notice to the YouTube description. Keep these credits and verify all photo/team mark rights before publishing. Style 1, live match pages, titles, tags and the HD/Full HD JPEG option are unchanged.
+
+## V15
+Both thumbnail styles show only the league and LIVE for live events; YouTube titles, descriptions, tags and live pages remain unchanged.
+
+## V16
+Removed visible Flagged Out branding from both thumbnail styles only. All other settings and metadata are unchanged.

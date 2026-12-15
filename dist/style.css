@@ -254,3 +254,15 @@
 .settings .yt-style-main label{margin:0;font-size:13px;color:#415e78}
 .yt-publish-actions .yt-resolution{flex:0 1 auto;min-width:130px}
 @media(max-width:550px){.yt-publish-actions .yt-resolution{flex:1 1 100%}}
+
+/* Venue photo selection is available only in City Clash. */
+.yt-venue-controls{border:1px solid #d7e2ed;border-radius:9px;background:#f8fbfe;margin-top:12px;padding:12px;color:#29465f}
+.yt-venue-controls[hidden],.yt-venue-credit[hidden],#yt-venue-license[hidden]{display:none}
+.yt-venue-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px;font-size:13px;font-weight:800}
+#yt-venue-name{color:#557088;text-align:right;font-weight:650}
+#yt-venue-photo{display:block;width:100%;min-width:0;padding:8px 10px;border:1px solid #cbd9e5;background:#fff;border-radius:7px;color:#203c56;font:13px Arial,sans-serif}
+.yt-venue-opt{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:650;color:#456782}
+.yt-venue-opt input{accent-color:#236b9d}
+#yt-venue-status{line-height:1.4;margin:8px 0 0}
+.yt-venue-credit{font-size:12px;line-height:1.45;margin-top:6px;overflow-wrap:anywhere}
+.yt-venue-credit a{color:#215d9a;font-weight:750;margin-left:4px}
