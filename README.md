@@ -1,5 +1,5 @@
 # CourtFrame Live Studio — Flagged Out
-Version 7 — Live + 5 heures automatiques, match priorities + nouveau titre YouTube + City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
+Version 10 — Countdown + tri — Heure du Maroc (Casablanca) — NBA, NFL et NCAAF (FBS) — Live + 5 heures automatiques, match priorities + nouveau titre YouTube + City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
 
 ## Déploiement Vercel (Darija)
 1. Décompresse le fichier ZIP. Crée un repository GitHub (new repository).
@@ -11,6 +11,16 @@ Version 7 — Live + 5 heures automatiques, match priorities + nouveau titre You
 
 Aucune clé API ou fichier .env n'est nécessaire pour ce code. Il consomme directement le flux public ESPN depuis le navigateur. Si ESPN limite, retarde ou interrompt le flux, les données peuvent tarder ou être indisponibles. Les exemples enregistrés ne sont pas un flux en direct.
 
+## Multi-sports V8
+- NBA, NFL et NCAAF (FBS) sont séparés par un sélecteur en haut du tableau de bord.
+- Vue par défaut : direct + 5 heures à venir. Autres vues : matchs à venir (7 jours) et résultats (7 jours).
+- NFL/NCAAF : scoreboard, quarts, play-by-play, actions de score, statistiques des joueurs (passing/rushing/receiving/défense selon le flux), comparaison et terrain schématique avec position du drive si disponible.
+- Musique et notifications légères adaptées aux touchdowns, field goals, changements de période et fin de match; les données et la fréquence dépendent d’ESPN.
+- Le générateur crée titre, description, tags et thumbnail City Edition pour la compétition sélectionnée. Logos des deux équipes + logo de compétition au centre. Si une image manque, remplacement par texte/couleurs. Lorsque les villes ne sont pas couvertes, un stade de football illustratif généré est utilisé, non présenté comme le vrai lieu du match.
+- Les pourcentages de potentiel sont une estimation éditoriale basée sur les équipes et le contexte, pas sur les audiences YouTube. Les résultats finaux ne sont pas classés comme opportunités live.
+- Pour les données ESPN, aucune clé n'est nécessaire. L'API publique non officielle peut changer, être en retard ou indisponible.
+- NFL/NCAAF utilisent leur propre page OBS football.html?league=nfl (ou ncaaf) et le match sélectionné. Les anciennes URLs NBA restent compatibles.
+
 ## Live + 5 heures (dashboard)
 - Le tableau de bord consulte les dates NBA pertinentes automatiquement, y compris autour de minuit aux États-Unis.
 - Seuls les matchs en cours et les matchs dont le début prévu tombe dans les cinq prochaines heures sont affichés; les matchs terminés, annulés ou reportés sont retirés.
@@ -19,6 +29,8 @@ Aucune clé API ou fichier .env n'est nécessaire pour ce code. Il consomme dire
 - Les données restent dépendantes de la disponibilité et de la fraîcheur du flux ESPN.
 
 ## Match priorities (dashboard)
+- Compte à rebours actualisé chaque seconde à côté de l’heure prévue. À zéro, le tableau attend la confirmation du flux ESPN. Tri par défaut : matchs live, puis prochains départs; à heure identique, le meilleur score passe en premier. Option alternative : score le plus élevé. Le tri est sauvegardé localement.
+- Toutes les dates/heures de début et la dernière actualisation sont affichées en heure de Casablanca (Africa/Casablanca, format 24 heures) pour les trois ligues. La règle des cinq heures, les scores de priorité, les requêtes ESPN et les pages OBS restent inchangés.
 - Les matchs en cours et à venir sont classés selon un score estimatif (20–98 %), rafraîchi toutes les 30 secondes. Les rencontres terminées ne sont pas prioritaires.
 - Ce score est une heuristique : attrait éditorial estimé des équipes (58 %), niveau d’après le bilan (16 %), équilibre du match (18 %) et heure ET (8 %), avec quelques bonus contextuels. Ce n’est ni une mesure de popularité réelle ni une prévision de vues YouTube.
 - Cliquer sur une rencontre sélectionne le match et met à jour la prévisualisation. Le titre YouTube suit le format : Washington Wizards vs Boston Celtics LIVE | NBA Scores, Stats & Game Updates.
@@ -38,11 +50,17 @@ python -m http.server 8000 --directory dist
 ```
 Ouvre http://localhost:8000. Ne pas ouvrir index.html via file://, car les modules JS et les requêtes web requièrent HTTP.
 
+## Assets football
+- `dist/stadium/football.jpg` : illustration photographique générée, stade américain générique au coucher du soleil, sans logo ni texte.
+- Les logos de compétition et d’équipe sont obtenus via ESPN CDN lorsque disponibles. Vérifier les droits avant publication.
+
 ## Structure
 - `dist/index.html`: studio de contrôle et génération des métadonnées.
 - `dist/match.html`: page match indépendante pour OBS.
 - `dist/audio.js`: lecteur audio et notifications liées aux actions récentes.
 - `dist/audio/`: piste MP3 fournie et quatre signaux audio originaux.
+- `dist/leagues.js`: routage ESPN, sélection de compétition et classement.
+- `dist/football.html`, `dist/football.js`, `dist/football-data.js`, `dist/football.css`: affichage football.
 - `dist/window.js`: fenêtre glissante de cinq heures et calendrier NBA autour de minuit.
 - `dist/potential.js`: score estimatif et classement des rencontres.
 - `dist/youtube.js`: City Edition, générateur de titre/description/tags et export JPEG.

@@ -8,8 +8,9 @@ export function audioSettings(q){
  return {music:q.get("music")!=="0",mv:clamp(q.get("mv"),DEFAULT_AUDIO.mv),
  sfx:q.get("sfx")!=="0",sv:clamp(q.get("sv"),DEFAULT_AUDIO.sv)};
 }
-export function cueForPlay(p){
+export function cueForPlay(p,sport="basketball"){
  const label=[p.type?.text,p.shortDescription,p.text].filter(Boolean).join(" ");
+ if(sport==="football"){if(/end (?:of (?:the )?)?(?:quarter|period|half|regulation)|halftime/i.test(label))return "quarter";if(p.scoringPlay===true||p.scoringPlay===1){if(Number(p.scoreValue)===6||/touchdown/i.test(label))return "three";if(Number(p.scoreValue)===3||/field goal good/i.test(label))return "basket"}return null;}
  if(/\bend of (?:the )?(?:\d+(?:st|nd|rd|th) |first |second |third |fourth )?(?:quarter|period|overtime)\b|\bend of (?:half|regulation)\b|\bhalftime\b/i.test(label))return "quarter";
  if(p.scoringPlay===true||p.scoringPlay===1){let n=Number(p.scoreValue);if(n===3)return "three";if(n===2)return "basket"}
  return null;
@@ -19,7 +20,7 @@ function seqFor(p){const s=String(p.sequenceNumber??"");return /^\d+$/.test(s)?B
 function maxSeq(plays){let m=null;for(const p of plays){const v=seqFor(p);if(v!==null&&(m===null||v>m))m=v}return m;}
 // Pure state machine. No notifications for historical plays, initial load, unchanged
 // polls or recovery backlogs. One calm cue per update, with a minimum gap.
-export function createCueTracker(){
+export function createCueTracker(sport="basketball"){
  let initialized=false,previousState="",previousPeriod=0,seen=new Set(),high=null,lastSeenAt=0,lastCueAt=-Infinity,lastQuarterAt=-Infinity;
  return {
   observe(d,{recovered=false,now=Date.now()}={}){
@@ -32,7 +33,7 @@ export function createCueTracker(){
     if(previousState==="pre")cue="quarter";
     else if(period>previousPeriod&&now-lastQuarterAt>18000)cue="quarter";
     const fresh=plays.filter(p=>{const seq=seqFor(p);return !seen.has(keyFor(p))&&(seq===null||high===null||seq>high);});
-    let picks=fresh.map(cueForPlay).filter(Boolean);
+    let picks=fresh.map(p=>cueForPlay(p,sport)).filter(Boolean);
     if(picks.includes("quarter")&&now-lastQuarterAt>18000)cue="quarter";
     else if(!cue&&picks.includes("three"))cue="three";
     else if(!cue&&picks.includes("basket"))cue="basket";
@@ -45,9 +46,9 @@ export function createCueTracker(){
   }
  };
 }
-export function createAudioPlayer({settings=DEFAULT_AUDIO,preview=false,onBlocked=()=>{},onReady=()=>{},onError=()=>{}}={}){
+export function createAudioPlayer({settings=DEFAULT_AUDIO,preview=false,sport="basketball",onBlocked=()=>{},onReady=()=>{},onError=()=>{}}={}){
  let config={...DEFAULT_AUDIO,...settings},closed=false,cueAudio=null,background=null,blocked=false;
- const tracker=createCueTracker();
+ const tracker=createCueTracker(sport);
  const media=()=>{if(!background){background=new Audio(MUSIC_PATH);background.id="match-background-music";background.preload="auto";background.loop=true;background.hidden=true;background.setAttribute("aria-hidden","true");document.body.appendChild(background)}return background};
  function showBlocked(){if(closed||preview)return;blocked=true;onBlocked();}
  function activate(){if(closed||preview)return;blocked=false;onReady()}
