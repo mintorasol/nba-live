@@ -1,9 +1,20 @@
 import {dayET,esc,teamCode,safeLogo,safePhoto,img,color,pale,fetchJson,loadSummary,loadBoard,competition,ordered,state,record,etTime,listRows,statsFor,statValue} from "./data.js";
+import {createAudioPlayer,audioSettings} from "./audio.js";
 const $=document.getElementById("stage"),q=new URLSearchParams(location.search),sample=["pre","live"].includes(q.get("sample"))?q.get("sample"):null;
 const game=q.get("game")||"",date=/^\d{4}-\d{2}-\d{2}$/.test(q.get("date")||"")?q.get("date"):dayET(),refresh=q.get("v")==="2"&&[5,10,20,30].includes(+q.get("interval"))?+q.get("interval"):5;
 const showCourt=q.get("court")!=="0",showTicker=q.get("ticker")!=="0",density=["starters","compact"].includes(q.get("density"))?q.get("density"):"full";
 let summary,board,updated=null,changedAt=null,failed=false,busy=false,lastPlay=null,timerBoard=null,timerGame=null,timerPage=null,failures=0,lastSig="",boardSig="",virtualW=1920,virtualH=1080,portrait=false,pageIndex=0,tickerIndex=0,lastPageCycle=Date.now(),lastTickerCycle=Date.now(),stopped=false;
 const variant=Number(game.slice(-2)||"0")%3;
+// Embedded studio previews are intentionally silent; the dedicated OBS page
+// gets its own audio settings in the URL, so it needs no shared browser storage.
+const audioButton=document.getElementById("audio-unlock"),isPreview=q.get("preview")==="1"||window.top!==window.self;
+const matchAudio=createAudioPlayer({settings:audioSettings(q),preview:isPreview,
+ onBlocked:()=>{if(!isPreview)audioButton.hidden=false},
+ onReady:()=>{audioButton.hidden=true},
+ onError:()=>{audioButton.hidden=false;audioButton.textContent="Retry match audio"}});
+audioButton.onclick=async()=>{audioButton.disabled=true;try{const ok=await matchAudio.unlock();if(ok)audioButton.hidden=true;}finally{audioButton.disabled=false}};
+void matchAudio.start();
+
 function scale(){portrait=innerWidth<760;document.body.classList.toggle("portrait",portrait);let factor=portrait?1:Math.min(innerWidth/1920,innerHeight/1050);virtualW=(portrait?document.documentElement.clientWidth:innerWidth)/factor;virtualH=innerHeight/factor;$.style.zoom=factor;$.style.width=portrait?"100%":virtualW+"px";$.style.height=portrait?"auto":virtualH+"px";$.style.transform="none";}
 addEventListener("resize",()=>{scale();if(summary)render()});scale();
 const logo=(t,cl="logo")=>img(safeLogo(t),cl,t?.abbreviation);
@@ -83,10 +94,10 @@ function signature(d){let c=competition(d);return JSON.stringify([c?.status,c?.c
 function refreshTicker(){let current=$.querySelector(".ticker"),markup=otherGames();if(current&&markup){let wrapper=document.createElement("div");wrapper.innerHTML=markup;current.replaceWith(wrapper.firstElementChild)}else if(!current&&markup&&summary)render();}
 function refreshRoster(){if(!summary||state(competition(summary))==="pre"||density==="compact")return;const [a,b]=ordered(competition(summary));const groups=$.querySelectorAll(".boxgroup");if(groups.length!==2)return;for(const [i,team] of [a,b].entries()){let w=document.createElement("div");w.innerHTML=playerTable(summary,team.team.id,listRows(summary,team.team.id));groups[i].replaceWith(w.firstElementChild)}fitContent();}
 async function boardPoll(){if(stopped)return;try{const d=await loadBoard(date),key=JSON.stringify((d.events||[]).map(e=>[e.id,competition(e)?.status,competition(e)?.competitors?.map(x=>[x.score,x.records])]));board=d;if(key!==boardSig&&summary){boardSig=key;refreshTicker();}}catch{}finally{if(!stopped)timerBoard=setTimeout(boardPoll,12000)}}
-async function summaryPoll(){if(stopped||busy)return;busy=true;let started=Date.now();try{let data=await loadSummary(game);if(!competition(data))throw Error("Game data unavailable");let sig=signature(data),recovered=failed;summary=data;updated=Date.now();failed=false;failures=0;if(sig!==lastSig||recovered){lastSig=sig;changedAt=updated;render()}else updateFooter()}catch(err){let wasFailed=failed;failed=true;failures++;if(summary){if(!wasFailed)render();else updateFooter()}else $.innerHTML='<div class="emptyState"><strong>FLAGGED OUT</strong><p>Could not receive game data. Retrying automatically…</p></div>'}finally{busy=false;if(!stopped){let delay=failures?Math.min(60000,Math.max(10000,refresh*1000*2**Math.min(4,failures))):Math.max(1000,refresh*1000-(Date.now()-started));timerGame=setTimeout(summaryPoll,delay)}}}
+async function summaryPoll(){if(stopped||busy)return;busy=true;let started=Date.now();try{let data=await loadSummary(game);if(!competition(data))throw Error("Game data unavailable");let sig=signature(data),recovered=failed;matchAudio.observe(data,{recovered});summary=data;updated=Date.now();failed=false;failures=0;if(sig!==lastSig||recovered){lastSig=sig;changedAt=updated;render()}else updateFooter()}catch(err){let wasFailed=failed;failed=true;failures++;if(summary){if(!wasFailed)render();else updateFooter()}else $.innerHTML='<div class="emptyState"><strong>FLAGGED OUT</strong><p>Could not receive game data. Retrying automatically…</p></div>'}finally{busy=false;if(!stopped){let delay=failures?Math.min(60000,Math.max(10000,refresh*1000*2**Math.min(4,failures))):Math.max(1000,refresh*1000-(Date.now()-started));timerGame=setTimeout(summaryPoll,delay)}}}
 function startPaging(){timerPage=setInterval(()=>{let now=Date.now();if(now-lastPageCycle>=14000){lastPageCycle=now;pageIndex++;refreshRoster()}if(now-lastTickerCycle>=12000){lastTickerCycle=now;tickerIndex++;refreshTicker()}},1000)}
 async function init(){if(sample){try{[summary,board]=await Promise.all([fetchJson("samples/"+sample+".json"),fetchJson("samples/scoreboard.json")]);render();startPaging()}catch{$.innerHTML='<div class="emptyState"><strong>Sample unavailable</strong></div>'};return}
 if(!/^\d{1,15}$/.test(game)){try{board=await loadBoard(date);let e=(board.events||[]).find(x=>state(competition(x))==="in")||board.events?.[0];if(e){let u=new URL(location.href);u.searchParams.set("game",e.id);u.searchParams.set("date",date);location.replace(u.href);return}}catch{}$.innerHTML='<div class="emptyState"><strong>FLAGGED OUT</strong><p>No game selected or no game received. Open the studio to select a matchup.</p></div>';return}
  startPaging();void summaryPoll();void boardPoll();
 }
-init();addEventListener("pagehide",()=>{stopped=true;clearTimeout(timerBoard);clearTimeout(timerGame);clearInterval(timerPage)});
+init();addEventListener("pagehide",()=>{stopped=true;matchAudio.stop();clearTimeout(timerBoard);clearTimeout(timerGame);clearInterval(timerPage)});

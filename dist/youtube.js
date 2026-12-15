@@ -12,7 +12,7 @@ const city=t=>t?.location||full(t).slice(0,Math.max(0,full(t).length-short(t).le
 const dateFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
 const timeFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
 function dateInfo(event){const d=new Date(event.date||competition(event)?.date);return Number.isFinite(d.getTime())?{date:dateFormat.format(d),time:timeFormat.format(d)+" ET"}:{date:"NBA game day",time:"Time to be confirmed"}}
-export function generateMetadata(event){
+export function generateMetadata(event,{musicEnabled=true}={}){
  const c=competition(event),[away,home]=ordered(c),a=away.team,b=home.team,final=state(c)==="post",d=dateInfo(event);
  let title=full(a)+" vs "+full(b)+" | NBA "+(final?"Final Score & Play-by-Play Recap":"Live Scoreboard & Play-by-Play");
  if(title.length>100)title=full(a)+" vs "+full(b)+" | NBA "+(final?"Final Score & Recap":"Live Scoreboard");
@@ -35,6 +35,7 @@ export function generateMetadata(event){
   "",
   "Independent scoreboard coverage. This stream does not show live NBA game footage or broadcast audio, and is not affiliated with the NBA. Data updates are subject to provider availability and delay. Team graphics and player photos belong to their respective rights holders.",
   "",
+  ...(musicEnabled?["Music: Yo Picasso — Verified Picasso (YouTube Audio Library).",""]:[]),
   "#NBA #NBALiveScores #Basketball #FlaggedOut"
  ].join("\n");
  return {title,description,tags:FIXED_TAGS,date:d.date,time:d.time,final};
@@ -111,7 +112,7 @@ export function renderThumbnail(canvas,model,assets){
  ctx.save();ctx.fillStyle=ca;poly(ctx,[[76,682],[435,682],[429,688],[76,688]]);ctx.fill();ctx.fillStyle=cb;poly(ctx,[[845,682],[1204,682],[1204,688],[839,688]]);ctx.fill();ctx.restore();
  sport(ctx,"FLAGGED OUT",640,701,392,47,"#fff",{outline:4,stretch:1.05});
 }
-export function setupYoutube(getEvent){
+export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15})){
  const $=id=>document.getElementById(id),panel=$("youtube-panel"),can=$("ytcanvas"),gen=$("youtube-generate"),title=$("yt-title-field"),desc=$("yt-description"),tags=$("yt-tags"),dl=$("yt-download"),copyAll=$("yt-copy-all");
  let selected="",generated="",token=0,filename="nba-live-scoreboard.jpg",ready=false;
  function count(){ $("yt-title-count").textContent=title.value.length+"/100";$("yt-tags-count").textContent=tags.value.length+" characters" }
@@ -123,7 +124,7 @@ export function setupYoutube(getEvent){
  async function generate(){
   const event=getEvent();if(!event){return}const serial=++token,comp=competition(event),[away,home]=ordered(comp);if(!away?.team||!home?.team)return;
   selected=String(event.id);generated=selected;ready=false;gen.disabled=true;gen.innerHTML="Preparing YouTube pack…";panel.hidden=false;dl.disabled=true;copyAll.disabled=false;
-  const meta=generateMetadata(event);title.value=meta.title;desc.value=meta.description;tags.value=meta.tags;count();$("yt-match").textContent=full(away.team)+" vs "+full(home.team)+" · "+meta.date;
+  const ac=getAudioSettings();const meta=generateMetadata(event,{musicEnabled:ac.music&&Number(ac.mv)>0});title.value=meta.title;desc.value=meta.description;tags.value=meta.tags;count();$("yt-match").textContent=full(away.team)+" vs "+full(home.team)+" · "+meta.date;
   $("yt-status").textContent="Generating thumbnail with the selected matchup…";$("yt-assets-status").textContent="Loading team logos and city artwork";$("yt-canvas-loading").hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
   const [la,lb,cityA,cityB]=await Promise.all([image(safeLogo(away.team)),image(safeLogo(home.team)),image(cityAsset(away.team)),image(cityAsset(home.team)),document.fonts.load('italic 700 92px ThumbSport').catch(()=>null),document.fonts.load('700 44px ThumbInter').catch(()=>null)]);if(serial!==token)return;
   try{renderThumbnail(can,{a:away.team,b:home.team,meta},{la,lb,cityA,cityB});can.toDataURL("image/jpeg",.85);ready=true;dl.disabled=false;filename="Flagged_Out_"+code(away.team)+"_vs_"+code(home.team)+"_"+new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(event.date))+".jpg";

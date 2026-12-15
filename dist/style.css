@@ -188,3 +188,19 @@
 @media(max-width:900px){.ytgrid{grid-template-columns:1fr}.youtube-heading{flex-direction:column;align-items:flex-start}.ytpanel{padding:17px}.yt-publish-actions{width:100%}.yt-publish-actions button{flex:1}.ytartfooter{flex-wrap:wrap}}
 @font-face{font-family:ThumbSport;src:url('fonts/BarlowCondensed-BoldItalic.ttf') format('truetype');font-weight:700;font-style:italic;font-display:swap}
 @font-face{font-family:ThumbInter;src:url('fonts/Inter-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
+
+/* Audio is configured in Studio; the broadcast is unchanged unless browser
+   autoplay requires a one-time user gesture. */
+.audio-settings{border-top:1px solid #dce6ef;border-bottom:1px solid #dce6ef;margin:16px 0 15px;padding:14px 0 12px}
+.audio-settings h2{font-size:15px;font-weight:850;margin:0 0 10px;color:#1a3148}
+.audio-settings .audio-track{font-size:13px;color:#5d7186;margin:2px 0 9px 28px;font-weight:650}
+.audio-settings .audio-range{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.audio-settings .audio-range label{margin:0;font-size:12px;color:#475f75}
+.audio-settings output{font-size:12px;font-weight:850;color:#1d496f;font-variant-numeric:tabular-nums}
+.audio-settings input[type=range]{width:100%;height:18px;accent-color:#246da4;margin:4px 0 9px;cursor:pointer}
+.audio-settings .audio-check{margin-top:6px}
+.audio-preview-actions{margin-top:8px}
+.audio-preview-actions button{flex:1;padding:9px 6px;font-size:12px}
+.audio-settings .fieldnote{margin:8px 0 0;line-height:1.35}
+.audio-unlock{position:fixed;right:16px;bottom:20px;z-index:9999;border:1px solid #d5e0ea;background:#fff;color:#173653;box-shadow:0 3px 15px #10213330;border-radius:7px;padding:9px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.audio-unlock[hidden]{display:none!important}

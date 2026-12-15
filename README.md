@@ -1,5 +1,5 @@
 # CourtFrame Live Studio — Flagged Out
-Version 4 — City Edition. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
+Version 5 — City Edition + broadcast audio. Standalone static HTML/CSS/JavaScript, prepared for GitHub and Vercel.
 
 ## Déploiement Vercel (Darija)
 1. Décompresse le fichier ZIP. Crée un repository GitHub (new repository).
@@ -11,6 +11,14 @@ Version 4 — City Edition. Standalone static HTML/CSS/JavaScript, prepared for 
 
 Aucune clé API ou fichier .env n'est nécessaire pour ce code. Il consomme directement le flux public ESPN depuis le navigateur. Si ESPN limite, retarde ou interrompt le flux, les données peuvent tarder ou être indisponibles. Les exemples enregistrés ne sont pas un flux en direct.
 
+## Audio du live (Settings → Broadcast audio)
+- Musique fournie : **Yo Picasso — Verified Picasso**, en boucle, volume par défaut 15 %.
+- Notifications originales, douces et courtes : panier 2/3 points, changement/fin de quart-temps et fin de match. Volume par défaut 14 %. Pas de notification à chaque faute, rebond ou lancers francs.
+- Limitation anti-répétition lors des actualisations et des retours de connexion. Test effect et Preview music permettent d'écouter avant de lancer le live.
+- La prévisualisation du studio est silencieuse pour éviter la duplication. Les réglages sont inclus dans Copy OBS URL. Après modification du volume ou des cases, recopie l'URL dans ta source OBS.
+- Si le navigateur bloque la lecture automatique, clique une fois sur Enable match audio dans la page du match (ou dans l'interaction de la source navigateur OBS).
+- Le MP3 fourni est inclus comme bande-son du live; respecte sa licence YouTube Audio Library, notamment les conditions de publication et d'attribution. Le site n'offre aucun téléchargement séparé du titre.
+
 ## Test local
 Python 3 (depuis la racine du projet):
 ```bash
@@ -21,6 +29,8 @@ Ouvre http://localhost:8000. Ne pas ouvrir index.html via file://, car les modul
 ## Structure
 - `dist/index.html`: studio de contrôle et génération des métadonnées.
 - `dist/match.html`: page match indépendante pour OBS.
+- `dist/audio.js`: lecteur audio et notifications liées aux actions récentes.
+- `dist/audio/`: piste MP3 fournie et quatre signaux audio originaux.
 - `dist/youtube.js`: City Edition, générateur de titre/description/tags et export JPEG.
 - `dist/city/`: 30 arrière-plans générés, inspirés des villes NBA (illustrations, pas photographies documentaires).
 - `dist/fonts/`: polices et licences Open Font License.
