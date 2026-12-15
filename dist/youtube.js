@@ -14,11 +14,11 @@ const timeFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",ho
 function dateInfo(event){const d=new Date(event.date||competition(event)?.date);return Number.isFinite(d.getTime())?{date:dateFormat.format(d),time:timeFormat.format(d)+" ET"}:{date:"NBA game day",time:"Time to be confirmed"}}
 export function generateMetadata(event,{musicEnabled=true}={}){
  const c=competition(event),[away,home]=ordered(c),a=away.team,b=home.team,final=state(c)==="post",d=dateInfo(event);
- let title=full(a)+" vs "+full(b)+" | NBA "+(final?"Final Score & Play-by-Play Recap":"Live Scoreboard & Play-by-Play");
- if(title.length>100)title=full(a)+" vs "+full(b)+" | NBA "+(final?"Final Score & Recap":"Live Scoreboard");
- if(title.length>100)title=code(a)+" vs "+code(b)+" | NBA "+(final?"Final Score & Recap":"Live Scoreboard & Play-by-Play");
+ let title=full(a)+" vs "+full(b)+(final?" | NBA Final Score, Stats & Game Recap":" LIVE | NBA Scores, Stats & Game Updates");
+ if(title.length>100)title=full(a)+" vs "+full(b)+(final?" | NBA Final Score & Recap":" LIVE | NBA Scores & Stats");
+ if(title.length>100)title=code(a)+" vs "+code(b)+(final?" | NBA Final Score & Recap":" LIVE | NBA Scores, Stats & Game Updates");
  const description=[
-  "🏀 "+full(a)+" vs "+full(b)+" | NBA "+(final?"Game Recap":"Live Scoreboard & Play-by-Play"),
+  "🏀 "+title,
   "",
   (final?"Catch the final score and game statistics for ":"Follow the action as ")+full(a)+" take on "+full(b)+(final?".":" with live score updates, play-by-play events, and player statistics."),
   "",

@@ -1,5 +1,5 @@
 export const BASE="https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
-export const dayET=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+export const dayET=(date=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));
 export function esc(v){return String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]))}
 export function teamCode(v){return ({GS:"GSW",NY:"NYK",NO:"NOP",SA:"SAS",UTAH:"UTA",WSH:"WAS",PHO:"PHX",BRK:"BKN"})[v]||v||"—"}
 const espnCode=v=>({GSW:"gs",NYK:"ny",NOP:"no",SAS:"sa",UTA:"utah",WAS:"wsh",PHX:"phx",BKN:"bkn"})[teamCode(v)]||String(v||"").toLowerCase();
