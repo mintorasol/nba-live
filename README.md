@@ -148,3 +148,7 @@ Removed visible Flagged Out branding from both thumbnail styles only. All other 
 - Match availability now includes a rolling next-24-hours filter for NBA, NFL, and NCAAF, alongside the existing next-7-days view.
 - The 24-hour list includes games starting from now through the next 24 hours, including games across the local calendar-day boundary.
 - Dashboard module URLs are versioned so browsers do not keep an older schedule filter in cache.
+
+## V27 — Morocco local time labels
+- Match start times and dashboard update timestamps use Morocco time with AM/PM labels.
+- A fallback corrects browsers that apply outdated UTC+0 rules for Casablanca outside Ramadan.

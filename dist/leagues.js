@@ -35,11 +35,15 @@ function footballRank(e,l){
  return {event:e,score,tier:score>=85?"Top priority":score>=70?"High":score>=55?"Good":"Low",level:score>=85?"top":score>=70?"high":score>=55?"good":"low",status:st==="in"?"LIVE "+(a.score??"–")+"–"+(b.score??"–"):etTime(e.date),reason,components:{appeal:Math.round(appeal),quality:Math.round(quality),balance:Math.round(balance),time,recordsKnown:known}}
 }
 // Display dates in Morocco; ESPN queries and the US prime-time ranking stay on Eastern time.
-const casablancaDtf=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",weekday:"short",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const casablancaDtf=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Casablanca",weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",hour12:true,timeZoneName:"short"});
+const islamicMonthDtf=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{timeZone:"UTC",month:"long"});
 export function casablancaTime(value){
  const d=new Date(value);
  if(value==null||!Number.isFinite(d.getTime()))return "Time unavailable";
- const p=Object.fromEntries(casablancaDtf.formatToParts(d).map(({type,value})=>[type,value]));
- return p.weekday+" "+p.day+" "+p.month+" · "+p.hour+":"+p.minute;
+ const parts=casablancaDtf.formatToParts(d),zone=parts.find(x=>x.type==="timeZoneName")?.value||"";
+ const moroccoOnUtcOffset=/^(?:WET|GMT|UTC)$/i.test(zone)&&islamicMonthDtf.format(d)!=="Ramadan";
+ const displayDate=moroccoOnUtcOffset?new Date(d.getTime()+3600000):d;
+ const p=Object.fromEntries(casablancaDtf.formatToParts(displayDate).map(({type,value})=>[type,value]));
+ return p.weekday+" "+p.day+" "+p.month+" · "+p.hour+":"+p.minute+" "+p.dayPeriod.toUpperCase();
 }
 export function rankLeague(events,l,mode,now=Date.now()){let items=l==="nba"?rankedMatches(events):events.map(e=>footballRank(e,l));return items.map(x=>{const c=competition(x.event),localTime=casablancaTime(x.event.date||c?.date);if(mode==="active")return {...x,localTime,status:windowStatus(x.event,now)||(state(c)==="pre"?localTime:x.status)};if(mode==="results"){const[a,b]=ordered(c);return {...x,localTime,status:"FINAL "+(a.score??"–")+"–"+(b.score??"–"),reason:localTime}}return {...x,localTime,status:localTime}}).sort((a,b)=>mode==="results"?Date.parse(b.event.date)-Date.parse(a.event.date):(b.score??-1)-(a.score??-1)||Date.parse(a.event.date)-Date.parse(b.event.date))}

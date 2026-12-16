@@ -1,6 +1,6 @@
 import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc} from "./data.js";
 import {setupYoutube} from "./youtube.js";
-import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=26";
+import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=27";
 import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
 import {createAudioPlayer} from "./audio.js";
 import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
