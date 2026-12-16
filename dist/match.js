@@ -1,6 +1,6 @@
 import {dayET,esc,teamCode,safeLogo,safePhoto,img,color,pale,fetchJson,loadSummary,loadBoard,competition,ordered,state,record,etTime,listRows,statsFor,statValue} from "./data.js";
 import {createAudioPlayer,audioSettings} from "./audio.js";
-import {arrangeTemplate,selectBroadcastTemplate,shuffledSceneDeck} from "./template.js";
+import {arrangeTemplate,selectBroadcastTemplate,shuffledSceneDeck,sceneVariant,leaderGroupSizes} from "./template.js?v=28";
 import {pregameCountdown} from "./countdown.js";
 const $=document.getElementById("stage"),q=new URLSearchParams(location.search),sample=["pre","live","halftime"].includes(q.get("sample"))?q.get("sample"):null;
 const game=q.get("game")||"",date=/^\d{4}-\d{2}-\d{2}$/.test(q.get("date")||"")?q.get("date"):dayET(),refresh=q.get("v")==="2"&&[5,10,20,30].includes(+q.get("interval"))?+q.get("interval"):5;
@@ -70,7 +70,7 @@ function playerMatchup(d,a,b,key,label){
  const card=(id,side)=>{const team=compTeam(d,id),leader=best(id),athlete=leader.athlete;return '<div class="pregame-player-side '+side+'">'+photo(athlete)+'<div class="pregame-player-info"><small>'+esc(teamCode(team.abbreviation))+' · '+esc(label)+'</small><h3>'+esc(athlete.displayName||athlete.shortName)+'</h3><b>'+esc(leader.displayValue??"—")+'</b><p>'+esc(leader.summary||leader.mainStat?.label||"Season leader")+'</p></div></div>'};
  return '<div class="pregame-player-duel">'+card(a,"away")+'<div class="pregame-versus">VS</div>'+card(b,"home")+'</div>';
 }
-function adaptivePlayerMatchups(d,a,b){
+function playerMatchupScenes(d,a,b,makeScene){
  const categories=[
   ["pointsPerGame","PTS","Points"],
   ["reboundsPerGame","REB","Rebounds"],
@@ -78,11 +78,22 @@ function adaptivePlayerMatchups(d,a,b){
   ["blocksPerGame","BLK","Blocks"],
   ["stealsPerGame","STL","Steals"]
  ].filter(([key])=>playerLeader(d,a,key)?.athlete&&playerLeader(d,b,key)?.athlete).slice(0,4);
- if(!categories.length)return notAvailable("Player comparisons are not available from the provider.");
- return '<div class="pregame-player-grid" style="--matchup-count:'+categories.length+'">'+categories.map(([key,label,title])=>{
-  const left=playerLeader(d,a,key),right=playerLeader(d,b,key),ta=compTeam(d,a),tb=compTeam(d,b);
-  return '<article class="pregame-player-card"><small>'+esc(title)+' leaders</small><div class="pregame-player-card-row"><div>'+photo(left.athlete)+'<b>'+esc(teamCode(ta.abbreviation))+'</b><strong>'+esc(left.athlete.shortName||left.athlete.displayName)+'</strong><em>'+esc(left.displayValue??"—")+' '+esc(label)+'</em></div><span>VS</span><div>'+photo(right.athlete)+'<b>'+esc(teamCode(tb.abbreviation))+'</b><strong>'+esc(right.athlete.shortName||right.athlete.displayName)+'</strong><em>'+esc(right.displayValue??"—")+' '+esc(label)+'</em></div></div></article>';
- }).join("")+'</div>';
+ if(!categories.length)return [makeScene("player","PLAYER MATCHUPS","Team leaders",notAvailable("Player comparisons are not available from the provider."),"leaders-unavailable")];
+ const rotate=template%categories.length,ordered=template%2?categories.slice().reverse():categories.slice(rotate).concat(categories.slice(0,rotate));
+ const groups=leaderGroupSizes(ordered.length,template,"nba-leaders"),scenes=[];
+ let offset=0;
+ for(const size of groups){
+  const group=ordered.slice(offset,offset+size);
+  offset+=size;
+  const cards=group.map(([key,label,title])=>{
+   const left=playerLeader(d,a,key),right=playerLeader(d,b,key),ta=compTeam(d,a),tb=compTeam(d,b);
+   return '<article class="pregame-player-card"><small>'+esc(title)+' leaders</small><div class="pregame-player-card-row"><div>'+photo(left.athlete)+'<b>'+esc(teamCode(ta.abbreviation))+'</b><strong>'+esc(left.athlete.shortName||left.athlete.displayName)+'</strong><em>'+esc(left.displayValue??"—")+' '+esc(label)+'</em></div><span>VS</span><div>'+photo(right.athlete)+'<b>'+esc(teamCode(tb.abbreviation))+'</b><strong>'+esc(right.athlete.shortName||right.athlete.displayName)+'</strong><em>'+esc(right.displayValue??"—")+' '+esc(label)+'</em></div></div></article>';
+  }).join("");
+  const names=group.map(([, ,title])=>title);
+  const title=group.length===ordered.length?"Team leaders":names.join(" & ")+" leaders";
+  scenes.push(makeScene("player","PLAYER MATCHUPS",title,'<div class="pregame-player-grid" style="--matchup-count:'+group.length+'">'+cards+'</div>',"leaders-"+group.map(([key])=>key).join("-")));
+ }
+ return scenes;
 }
 function scheduleScene(){
  const events=(board?.events||[]).filter(event=>String(event.id)!==String(game)).map(event=>({event,competition:competition(event)})).filter(item=>item.competition).sort((left,right)=>Date.parse(left.event.date)-Date.parse(right.event.date));
@@ -107,8 +118,8 @@ function halftimePlayers(d,a,b){
   return '<div class="pregame-half-player-row"><small>'+esc(label)+' LEADER</small>'+[left,right].filter(entry=>entry?.athlete).map(entry=>'<div><b>'+esc(entry.athlete.shortName||entry.athlete.displayName)+'</b><strong>'+esc(entry.displayValue??"—")+'</strong></div>').join("")+'</div>';
  }).join("")+'</div>';
 }
-function halftimeScenes(d,a,b){
- const makeScene=(type,eyebrow,title,body)=>'<article class="pregame-scene pregame-'+type+'"><div class="pregame-scene-heading"><small>'+esc(eyebrow)+'</small><h2>'+esc(title)+'</h2><i></i></div><div class="pregame-scene-content">'+body+'</div></article>';
+function halftimeScenes(d,a,b,cycle){
+ const makeScene=(type,eyebrow,title,body,key=type+"-"+title)=>'<article class="pregame-scene pregame-'+type+' scene-layout-'+sceneVariant(template,cycle,"halftime",key)+'"><div class="pregame-scene-heading"><small>'+esc(eyebrow)+'</small><h2>'+esc(title)+'</h2><i></i></div><div class="pregame-scene-content">'+body+'</div></article>';
  return [
   makeScene("halftime","FIRST HALF","Halftime score",halftimeQuarterScore(d,a,b)),
   makeScene("halftime-events","SCORING SUMMARY","What happened",halftimeScoring(d,a,b)),
@@ -225,13 +236,13 @@ async function loadAroundLeague(){
  if(aroundLeagueFailures.length&&!stopped)aroundLeagueTimer=setTimeout(loadAroundLeague,60000);
 }
 function startAroundLeague(){if(aroundLeagueStarted)return;aroundLeagueStarted=true;void loadAroundLeague()}
-function preScenes(d,a,b){let series=(d.seasonseries||[])[0];let stA=statValue(d,a,"streak"),stB=statValue(d,b,"streak"),ltA=statValue(d,a,"Last Ten Games"),ltB=statValue(d,b,"Last Ten Games");
+function preScenes(d,a,b,cycle){let series=(d.seasonseries||[])[0];let stA=statValue(d,a,"streak"),stB=statValue(d,b,"streak"),ltA=statValue(d,a,"Last Ten Games"),ltB=statValue(d,b,"Last Ten Games");
  const form='<div class="formStats">'+[[a,stA,ltA],[b,stB,ltB]].map(([id,s,l])=>'<div><small>'+esc(teamCode(compTeam(d,id).abbreviation))+' · STREAK</small><b>'+esc(s)+'</b><small>LAST 10 · '+esc(l)+'</small></div>').join("")+'</div>';
- const makeScene=(type,eyebrow,title,body)=>'<article class="pregame-scene pregame-'+type+'"><div class="pregame-scene-heading"><small>'+esc(eyebrow)+'</small><h2>'+esc(title)+'</h2><i></i></div><div class="pregame-scene-content">'+body+'</div></article>';
+ const makeScene=(type,eyebrow,title,body,key=type+"-"+title)=>'<article class="pregame-scene pregame-'+type+' scene-layout-'+sceneVariant(template,cycle,"pregame",key)+'"><div class="pregame-scene-heading"><small>'+esc(eyebrow)+'</small><h2>'+esc(title)+'</h2><i></i></div><div class="pregame-scene-content">'+body+'</div></article>';
  return [
   makeScene("standings","SEASON CONTEXT","Standings & form",splitStats(d,a,b)+form),
   makeScene("results","RECENT RESULTS","Last five games",recent(d,a,b)),
-  makeScene("player","PLAYER MATCHUPS","Team leaders",adaptivePlayerMatchups(d,a,b)),
+  ...playerMatchupScenes(d,a,b,makeScene),
   makeScene("edges","TEAM STRENGTHS & GAPS","Season-stat edges",teamEdges(d,a,b)),
   makeScene("stats","SCORING","Points for & against",metricList(d,a,b,preMetrics.slice(0,2))),
   makeScene("stats","SHOOTING","Field-goal efficiency",metricList(d,a,b,preMetrics.slice(2,4))),
@@ -245,7 +256,7 @@ function preScenes(d,a,b){let series=(d.seasonseries||[])[0];let stA=statValue(d
  ];
 }
 function preView(d,a,b){
- const halftime=isHalftime(competition(d)),items=halftime?halftimeScenes(d,a,b):preScenes(d,a,b),cycle=Math.floor(preSegmentIndex/items.length),phase=halftime?"halftime":"pregame",scenes=shuffledSceneDeck(items,template,cycle,phase),index=preSegmentIndex%scenes.length;
+ const halftime=isHalftime(competition(d)),phase=halftime?"halftime":"pregame",build=cycle=>halftime?halftimeScenes(d,a,b,cycle):preScenes(d,a,b,cycle),baseline=build(0),cycle=Math.floor(preSegmentIndex/Math.max(1,baseline.length)),items=cycle?build(cycle):baseline,deckCycle=Math.floor(preSegmentIndex/items.length),scenes=shuffledSceneDeck(items,template,deckCycle,phase),index=preSegmentIndex%scenes.length;
  return {scene:scenes[index],progress:scenes.map((_,i)=>'<span class="'+(i===index?"active":"")+'"></span>').join("")};
 }
 function preBody(d,a,b){

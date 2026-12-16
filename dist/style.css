@@ -221,6 +221,17 @@
 .portrait .pregame-player-card-row strong{height:30px;font-size:13px}
 .portrait .pregame-player-card-row em{font-size:12px}
 .portrait .pregame-player-card-row>span{font-size:11px}
+.pregame-scene.scene-layout-1{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px}
+.pregame-scene.scene-layout-1 .pregame-scene-heading{justify-content:flex-end}
+.pregame-scene.scene-layout-1 .pregame-scene-heading h2{max-width:none;font-size:45px;margin:6px 0 10px}
+.pregame-scene.scene-layout-1 .pregame-scene-heading i{width:125px;height:5px}
+.pregame-scene.scene-layout-1 .pregame-scene-content{border-left:0;border-top:5px solid var(--a);padding:22px 28px}
+.pregame-scene.scene-layout-2{grid-template-columns:minmax(0,1fr) minmax(270px,.34fr);gap:24px}
+.pregame-scene.scene-layout-2 .pregame-scene-heading{grid-column:2;grid-row:1}
+.pregame-scene.scene-layout-2 .pregame-scene-content{grid-column:1;grid-row:1;border-left:0;border-right:5px solid var(--a)}
+.portrait .pregame-scene.scene-layout-1,.portrait .pregame-scene.scene-layout-2{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px}
+.portrait .pregame-scene.scene-layout-2 .pregame-scene-heading{order:0}
+.portrait .pregame-scene.scene-layout-2 .pregame-scene-content{order:1;border-right:0;border-left:3px solid var(--a)}
 .portrait .pregame-player-side{min-height:0;flex-direction:row;padding:10px}
 .portrait .pregame-player-side>img,.portrait .pregame-player-placeholder{width:110px;height:110px;flex-shrink:0}
 .portrait .pregame-player-info{text-align:left}

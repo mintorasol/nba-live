@@ -152,3 +152,8 @@ Removed visible Flagged Out branding from both thumbnail styles only. All other 
 ## V27 — Morocco local time labels
 - Match start times and dashboard update timestamps use Morocco time with AM/PM labels.
 - A fallback corrects browsers that apply outdated UTC+0 rules for Casablanca outside Ramadan.
+
+## V28 — Randomized pregame and halftime designs
+- NBA, NFL, and NCAAF pregame and halftime scenes cycle through distinct layouts while keeping each scene's information intact.
+- Comparable team-leader cards are regrouped per broadcast: together, in pairs, or separately when data is available.
+- Layout and grouping remain stable during data refreshes and change with the broadcast template or scene cycle.

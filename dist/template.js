@@ -94,3 +94,25 @@ export function shuffledSceneDeck(cards, template, cycle, phase) {
  }
  return deck;
 }
+
+function sceneHash(value) {
+ let result = 2166136261;
+ for (const char of String(value)) result = Math.imul(result ^ char.charCodeAt(0), 16777619) >>> 0;
+ return result;
+}
+
+export function sceneVariant(template, cycle, phase, key, count = 3) {
+ if (!Number.isInteger(count) || count < 1) throw new Error("Scene variant count must be a positive integer.");
+ return (sceneHash([template, phase, key].join(":")) + cycle) % count;
+}
+
+export function leaderGroupSizes(count, template, phase) {
+ const patterns = {
+  1: [[1]],
+  2: [[2], [1, 1]],
+  3: [[3], [1, 1, 1], [2, 1], [1, 2]],
+  4: [[4], [2, 2], [3, 1], [1, 3], [2, 1, 1], [1, 2, 1], [1, 1, 2], [1, 1, 1, 1]]
+ }[count];
+ if (!patterns) throw new Error("Leader grouping supports one to four categories.");
+ return patterns[sceneHash([template, phase, "leaders"].join(":")) % patterns.length];
+}

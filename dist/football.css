@@ -144,3 +144,14 @@ body.fb-mobile{overflow:auto}body.fb-mobile #football-stage{position:relative;mi
 #football-stage .fb-live-grid .fb-yardline i span{font-size:15px}
 #football-stage .fb-live-grid .fb-field-caption{font-size:14px}
 body.fb-mobile #football-stage .fb-live-grid .fb-field{height:180px}
+.fb-pre-scene.scene-layout-1{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:12px}
+.fb-pre-scene.scene-layout-1 .fb-pre-scene-heading{justify-content:flex-end}
+.fb-pre-scene.scene-layout-1 .fb-pre-scene-heading h2{max-width:none;font-size:45px;margin:6px 0 10px}
+.fb-pre-scene.scene-layout-1 .fb-pre-scene-heading i{width:125px;height:5px}
+.fb-pre-scene.scene-layout-1 .fb-pre-scene-content{border-left:0;border-top:5px solid var(--fa);padding:22px 28px}
+.fb-pre-scene.scene-layout-2{grid-template-columns:minmax(0,1fr) minmax(270px,.34fr);gap:24px}
+.fb-pre-scene.scene-layout-2 .fb-pre-scene-heading{grid-column:2;grid-row:1}
+.fb-pre-scene.scene-layout-2 .fb-pre-scene-content{grid-column:1;grid-row:1;border-left:0;border-right:5px solid var(--fa)}
+body.fb-mobile .fb-pre-scene.scene-layout-1,body.fb-mobile .fb-pre-scene.scene-layout-2{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:12px}
+body.fb-mobile .fb-pre-scene.scene-layout-2 .fb-pre-scene-heading{order:0}
+body.fb-mobile .fb-pre-scene.scene-layout-2 .fb-pre-scene-content{order:1;border-right:0;border-left:3px solid var(--fa)}
