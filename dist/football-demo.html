@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Flagged Out | Football field demo</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="football.css">
+  <style>
+    #football-stage{--fa:#164d84;--fb:#a42830;--fap:#e6eff7;--fbp:#faedef;--fb-bg:#edf3f8}
+    .fb-demo-badge{display:inline-block;margin-left:10px;padding:4px 8px;border-radius:4px;background:#fff0d6;color:#82520c;font-size:13px;font-weight:900;letter-spacing:.4px}
+    .fb-demo-team{width:72px;height:72px;display:grid;place-items:center;flex:0 0 72px;border-radius:50%;background:#164d84;color:white;font-size:19px;font-weight:950}
+    .fb-team.home .fb-demo-team{background:#a42830}
+    .fb-demo-note{padding:9px 13px;background:#fff7e8;border-bottom:1px solid #e8d7b6;color:#76551c;font-size:14px;font-weight:800;text-align:center}
+    .fb-demo-marker-label{position:absolute;top:7px;left:50%;transform:translateX(-50%);padding:3px 6px;border-radius:3px;background:#fff2c9;color:#3e3218;font-size:12px;font-style:normal;font-weight:900;white-space:nowrap;box-shadow:0 1px 3px #183326}
+    .fb-demo-ball{position:absolute;top:48%;left:-8px;width:16px;height:11px;border:2px solid white;border-radius:70%;background:#9b541f;transform:rotate(-25deg)}
+    @media(max-width:760px){
+      body.football-broadcast{overflow:auto}
+      #football-stage{position:relative;min-height:100vh;overflow:visible}
+      .fb-top{grid-template-columns:1fr auto;padding:0 8px;height:38px;flex-basis:38px}
+      .fb-top>b{font-size:11px}
+      .fb-top>span{display:none}
+      .fb-scoreboard{height:125px;flex-basis:125px;grid-template-columns:minmax(0,1fr) 95px minmax(0,1fr)}
+      .fb-team{padding:7px 4px;gap:3px;flex-direction:column;justify-content:center;border-width:3px;text-align:center}
+      .fb-team.home{flex-direction:column}
+      .fb-demo-team{width:36px;height:36px;flex-basis:36px;font-size:11px}
+      .fb-name{flex:0 0 auto;max-width:100%}
+      .fb-name h1{font-size:14px;letter-spacing:0;margin:0 0 2px}
+      .fb-name>span{display:none}
+      .fb-score{font-size:26px;letter-spacing:0}
+      .fb-clock{padding:1px;gap:4px}
+      .fb-clock>span{font-size:8px}
+      .fb-clock>strong{font-size:23px}
+      .fb-quarters{font-size:8px}
+      .fb-body.fb-live-grid{display:flex;flex-direction:column;padding:7px;gap:7px}
+      .fb-col{overflow:visible;gap:7px}
+      .fb-panel{min-height:120px;flex:0 0 auto}
+      .fb-live-grid .fb-field{height:180px}
+      .fb-footer{display:block;height:auto;padding:8px;text-align:center}
+      .fb-footer span{display:block}
+    }
+  </style>
+</head>
+<body class="football-broadcast">
+  <main id="football-stage" aria-label="Illustrative football live field demo">
+    <div class="fb-top">
+      <strong>FLAGGED <em>OUT</em><small>FOOTBALL GAME CENTER</small><span class="fb-demo-badge">DEMO · NOT LIVE</span></strong>
+      <b>ILLUSTRATIVE DRIVE</b>
+      <span>Example only</span>
+    </div>
+    <div class="fb-scoreboard">
+      <div class="fb-team away">
+        <div class="fb-demo-team" aria-hidden="true">VIS</div>
+        <div class="fb-name"><h1>Visitors</h1><span>Example team · possession</span></div>
+        <b class="fb-score">14</b>
+      </div>
+      <div class="fb-clock">
+        <span>Q3 · 6:42</span>
+        <strong>6:42</strong>
+        <small>Illustrative score</small>
+        <table class="fb-quarters">
+          <thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>T</th></tr></thead>
+          <tbody><tr><th>VIS</th><td>7</td><td>7</td><td>0</td><td>–</td><td>14</td></tr><tr><th>HME</th><td>3</td><td>7</td><td>0</td><td>–</td><td>10</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fb-team home">
+        <div class="fb-demo-team" aria-hidden="true">HME</div>
+        <div class="fb-name"><h1>Home team</h1><span>Example team</span></div>
+        <b class="fb-score">10</b>
+      </div>
+    </div>
+    <div class="fb-demo-note">Example scenario: Visitors have the ball at their own 34-yard line, 2nd down and 6 yards to go.</div>
+    <div class="fb-body fb-live-grid fb-layout-0">
+      <div class="fb-col">
+        <section class="fb-panel fb-field-panel">
+          <header><strong>Field position</strong><span>VISITORS POSSESSION</span></header>
+          <div class="fb-field-wrap">
+            <div class="fb-field-top"><b>2nd &amp; 6</b><span>66 yd to end zone</span></div>
+            <div class="fb-field" role="img" aria-label="Ball at Visitors 34-yard line, second down and six">
+              <div class="fb-endzone away">VIS</div>
+              <div class="fb-yardline">
+                <i><span>10</span></i><i><span>20</span></i><i><span>30</span></i><i><span>40</span></i><i><span>50</span></i><i><span>60</span></i><i><span>70</span></i><i><span>80</span></i><i><span>90</span></i>
+              </div>
+              <div class="fb-endzone home">HME</div>
+              <div class="fb-marker" style="left:36.6%"><span class="fb-demo-ball"></span><i class="fb-demo-marker-label">VIS 34 · BALL</i></div>
+            </div>
+            <div class="fb-field-caption">Illustrative field position · not live game data</div>
+            <p class="fb-drive">Visitors drive · ball at own 34 · 2nd &amp; 6</p>
+          </div>
+        </section>
+        <section class="fb-panel">
+          <header><strong>Latest plays</strong><span>DEMO SEQUENCE</span></header>
+          <div class="fb-play-list">
+            <article class="fb-play"><div class="fb-icon">●</div><div><div class="fb-play-head"><b>Rush</b><small>Q3 6:42</small></div><p>Example runner up the middle to VIS 34 for 4 yards.</p></div><strong>14–10</strong></article>
+            <article class="fb-play"><div class="fb-icon">●</div><div><div class="fb-play-head"><b>Pass</b><small>Q3 7:18</small></div><p>Example completion for 6 yards to VIS 30.</p></div><strong>14–10</strong></article>
+            <article class="fb-play"><div class="fb-icon">●</div><div><div class="fb-play-head"><b>Rush</b><small>Q3 8:02</small></div><p>Example run to VIS 24 for 2 yards.</p></div><strong>14–10</strong></article>
+          </div>
+        </section>
+      </div>
+      <div class="fb-col">
+        <section class="fb-panel">
+          <header><strong>What the graphic means</strong><span>FIELD GUIDE</span></header>
+          <div class="fb-records">
+            <div class="fb-info-line"><span>Ball marker</span><strong>Current ball spot · VIS 34</strong></div>
+            <div class="fb-info-line"><span>Down &amp; distance</span><strong>2nd down · 6 yards to first down</strong></div>
+            <div class="fb-info-line"><span>Yards to end zone</span><strong>66 yards remaining</strong></div>
+            <div class="fb-info-line"><span>Possession</span><strong>Visitors</strong></div>
+            <div class="fb-info-line"><span>Latest play</span><strong>4-yard rush to VIS 34</strong></div>
+          </div>
+        </section>
+      </div>
+      <div class="fb-col">
+        <section class="fb-panel">
+          <header><strong>Drive summary</strong><span>EXAMPLE</span></header>
+          <div class="fb-metric-list">
+            <div class="fb-metric"><b>14</b><div><span>Visitors score</span><div class="fb-bars"><i style="width:58%"></i><i style="width:42%"></i></div></div><b>10</b></div>
+            <div class="fb-metric"><b>2nd</b><div><span>Down</span></div><b>6 yd</b></div>
+            <div class="fb-metric"><b>VIS 34</b><div><span>Ball spot</span></div><b>66 yd</b></div>
+          </div>
+        </section>
+        <section class="fb-panel">
+          <header><strong>Data note</strong><span>NOT A LIVE FEED</span></header>
+          <div class="fb-missing">All names, score, clock, plays, and field position on this page are illustrative demo values.</div>
+        </section>
+      </div>
+    </div>
+    <div class="fb-footer"><span>FLAGGED OUT · ILLUSTRATIVE DEMO</span><span>Example-only content · not sourced from a live game</span><span>Field layout preview</span></div>
+  </main>
+  <script>
+    const stage = document.getElementById("football-stage");
+    function scaleDemo() {
+      const mobile = innerWidth < 760;
+      document.body.classList.toggle("fb-mobile", mobile);
+      if (mobile) {
+        stage.style.width = "100%";
+        stage.style.height = "auto";
+        stage.style.zoom = "1";
+      } else {
+        const zoom = Math.min(innerWidth / 1920, innerHeight / 1080);
+        stage.style.width = innerWidth / zoom + "px";
+        stage.style.height = innerHeight / zoom + "px";
+        stage.style.zoom = zoom;
+      }
+    }
+    addEventListener("resize", scaleDemo);
+    scaleDemo();
+  </script>
+</body>
+</html>

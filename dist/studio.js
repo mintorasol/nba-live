@@ -1,14 +1,14 @@
 import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc} from "./data.js";
 import {setupYoutube} from "./youtube.js";
-import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js";
+import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=26";
 import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
 import {createAudioPlayer} from "./audio.js";
 import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
 const $=id=>document.getElementById(id),game=$("game"),preview=$("preview"),settingKeys=["theme","interval","density","mv","sv"];
-let events=[],rankings=[],epoch=0,loadingBoard=false,league=leagueKey(new URLSearchParams(location.search).get("league")),mode="active",lastFetch=0,sortBy="soonest";
+let events=[],rankings=[],epoch=0,loadingBoard=false,league=leagueKey(new URLSearchParams(location.search).get("league")),mode="active",lastFetch=0,sortBy="score";
 const selections=new Map();const selectionKey=()=>league+":"+mode;
 const boardCache=new Map();
-try{if(localStorage.getItem("cf-priority-sort")==="score")sortBy="score"}catch{}
+try{const savedSort=localStorage.getItem("cf-priority-sort");if(savedSort==="score"||savedSort==="soonest")sortBy=savedSort}catch{}
 const youtube=setupYoutube(()=>events.find(e=>String(e.id)===game.value),config,()=>league);
 try{let saved=JSON.parse(localStorage.getItem("cf-live-settings-v2")||"{}");for(let k of settingKeys)if(saved[k]!==undefined)$(k).value=saved[k];for(let k of ["ticker","court","music","sfx"])if(typeof saved[k]==="boolean")$(k).checked=saved[k]}catch{}
 function config(){return {theme:$("theme").value,interval:$("interval").value,density:$("density").value,ticker:$("ticker").checked,court:$("court").checked,music:$("music").checked,mv:Number($("mv").value),sfx:$("sfx").checked,sv:Number($("sv").value)}}
@@ -59,11 +59,11 @@ function rebuildGameOptions(chosen){
  game.value=rankings.some(x=>String(x.event.id)===chosen)?chosen:String(rankings[0]?.event.id??"");
 }
 function setRankTimestamp(partial=false){$("priority-updated").textContent=(partial?"Partial feed · ":"Updated ")+casablancaTime(Date.now());}
-function emptyMessage(){return mode==="active"?"No live games or games starting within 5 hours.":mode==="upcoming"?"No upcoming games in the next 7 days.":"No completed games within the past 7 days."}
+function emptyMessage(){return mode==="active"?"No live games or games starting within 5 hours.":mode==="next24"?"No upcoming games in the next 24 hours.":mode==="upcoming"?"No upcoming games in the next 7 days.":"No completed games within the past 7 days."}
 function setWorkspace(){
  const label=leagueInfo(league).label,football=league!=="nba";
  for(const b of document.querySelectorAll("[data-league]")){const active=b.dataset.league===league;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active))}
- $("priority-title").textContent=label+(mode==="results"?" results":" match priorities");$("priority-subtitle").textContent=(mode==="active"?"Live and starting within 5 hours · estimated live potential":mode==="upcoming"?"Next 7 days · estimated live potential":"Completed games · past 7 days")+" · Casablanca time";
+ $("priority-title").textContent=label+(mode==="results"?" results":" match priorities");$("priority-subtitle").textContent=(mode==="active"?"Live and starting within 5 hours · estimated live potential":mode==="next24"?"Upcoming within 24 hours · estimated live potential":mode==="upcoming"?"Next 7 days · estimated live potential":"Completed games · past 7 days")+" · Casablanca time";
  $("ticker-label").textContent="Show other "+label+" games in the ticker";$("court-label").textContent=football?"Show drive position on football field":"Show shot location inside play-by-play";
  $("preview-pre-label").textContent=football?"Team records, season leaders, matchup and injury report when available.":"Season leaders, team statistics, injury report, last five, season series.";
  $("preview-live-label").textContent=football?"Field position, scoring drives, passing, rushing, receiving and team statistics.":"Full play-by-play, shot locations, larger player photos, rotating roster, quarter scores, team comparisons.";

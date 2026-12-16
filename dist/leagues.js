@@ -12,11 +12,12 @@ export function leagueLogo(t,l="nba"){if(l==="nba")return safeLogo(t);const re=l
  const v=[t?.logo,...(Array.isArray(t?.logos)?t.logos.map(x=>x.href):[])].map(x=>validate(x,re)).find(Boolean);if(v)return v;const id=String(t?.id||""),ab=String(t?.abbreviation||"").toLowerCase();return l==="ncaaf"?(/^\d+$/.test(id)?"https://a.espncdn.com/i/teamlogos/ncaa/500/"+id+".png":""):(/^[a-z0-9]+$/.test(ab)?"https://a.espncdn.com/i/teamlogos/nfl/500/"+({was:"wsh",jac:"jax"}[ab]||ab)+".png":"")}
 export function leaguePhoto(a,l="nba"){if(l==="nba")return safePhoto(a);const id=String(a?.id||""),p=l==="ncaaf"?"college-football":"nfl";return validate(a?.headshot?.href,new RegExp("^/i/headshots/"+p+"/players/full/\\d{1,12}\\.png$"))||(/^\d{1,12}$/.test(id)?"https://a.espncdn.com/i/headshots/"+p+"/players/full/"+id+".png":"")}
 const shift=(date,n)=>{const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-export function scheduleDates(mode,now=Date.now()){return mode==="active"?windowDates(now):Array.from({length:8},(_,i)=>shift(dayET(now),mode==="results"?i-7:i))}
+export function scheduleDates(mode,now=Date.now()){if(mode==="active")return windowDates(now);if(mode==="next24")return [dayET(now),shift(dayET(now),1)];return Array.from({length:8},(_,i)=>shift(dayET(now),mode==="results"?i-7:i))}
 export function scheduleEvents(boards,mode,now=Date.now()){
  if(mode==="active")return windowEvents(boards,now);
  const set=new Map();for(const b of boards)for(const e of b?.events||[])if(e?.id!=null)set.set(String(e.id),e);
- return [...set.values()].filter(e=>{const c=competition(e),[a,b]=ordered(c),s=c?.status?.type,t=Date.parse(e.date||c?.date||"");if(!a?.team||!b?.team||!Number.isFinite(t)||/cancel|postpon|abandon|suspend/i.test([s?.name,s?.description,s?.detail].join(" ")))return false;return mode==="results"?state(c)==="post"&&t<=now&&t>=now-7*86400000:state(c)==="pre"&&!s?.completed&&t>=now&&t<=now+7*86400000})
+ const end=now+(mode==="next24"?86400000:7*86400000);
+ return [...set.values()].filter(e=>{const c=competition(e),[a,b]=ordered(c),s=c?.status?.type,t=Date.parse(e.date||c?.date||"");if(!a?.team||!b?.team||!Number.isFinite(t)||/cancel|postpon|abandon|suspend/i.test([s?.name,s?.description,s?.detail].join(" ")))return false;return mode==="results"?state(c)==="post"&&t<=now&&t>=now-7*86400000:state(c)==="pre"&&!s?.completed&&t>=now&&t<=end})
 }
 const NFL={KC:99,DAL:98,SF:94,PHI:93,BAL:88,BUF:91,GB:94,PIT:92,DET:89,NE:88,CHI:84,NYG:84,NYJ:82,LAR:86,LAC:77,SEA:84,MIN:82,HOU:79,CIN:85,MIA:85,LV:80,ATL:69,NO:76,DEN:82,WAS:80,WSH:80,IND:68,JAX:67,TB:79,CLE:73,TEN:60,CAR:60,ARI:63};
 const NCAA={ALA:98,UGA:97,OSU:98,MICH:97,TEX:98,ND:96,PSU:91,LSU:93,ORE:90,TENN:90,OU:90,USC:90,FSU:88,MIA:86,CLEM:88,AUB:83,"TA&M":86,TAMU:86,FLA:88,NAVY:79,ARMY:79,NEB:83,WIS:80,IOWA:79,UCLA:82,IND:76,TTU:76,UTAH:78};

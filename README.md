@@ -62,6 +62,8 @@ Ouvre http://localhost:8000. Ne pas ouvrir index.html via file://, car les modul
 - `dist/leagues.js`: routage ESPN, sélection de compétition et classement.
 - `dist/football.html`, `dist/football.js`, `dist/football-data.js`, `dist/football.css`: affichage football.
 - `dist/window.js`: fenêtre glissante de cinq heures et calendrier NBA autour de minuit.
+- `dist/template.js`: sélection stable des layouts de diffusion et historique des dix derniers lives.
+- `dist/countdown.js`: compte à rebours du coup d'envoi pour les pages de match.
 - `dist/potential.js`: score estimatif et classement des rencontres.
 - `dist/youtube.js`: City Edition, générateur de titre/description/tags et export JPEG.
 - `dist/city/`: 30 arrière-plans générés, inspirés des villes NBA (illustrations, pas photographies documentaires).
@@ -96,3 +98,53 @@ Both thumbnail styles show only the league and LIVE for live events; YouTube tit
 
 ## V16
 Removed visible Flagged Out branding from both thumbnail styles only. All other settings and metadata are unchanged.
+
+## V17 — Broadcast template rotation
+- NBA, NFL and NCAAF match pages use 12 broadcast layouts with different panel orders and column proportions, while retaining team-based colors and all existing live data.
+- A new broadcast avoids the templates used in the previous 10 broadcasts. Its layout stays the same through pregame and live play, and page reloads for the same match keep its layout.
+- Studio previews do not advance the saved template history. Recent broadcasts are recorded in the browser's local storage.
+
+## V18 — Pregame motion graphics
+- Before tip-off/kickoff, the match page keeps a live countdown and ticker visible while animated, full-screen segments rotate through standings, recent results, player comparisons, team statistical edges, and availability.
+- Segment order is selected per broadcast, transitions use slide/fade effects, and the same segment sequence stays stable for that game. The live scoreboard takes over when play starts; the information show can return for halftime.
+- Headlines are not fabricated; this build uses the schedule and matchup data already supplied by ESPN.
+
+## V19 — Pregame scene sizing and player matchups
+- Pregame scenes use the available screen height more effectively, with larger standings, recent results, statistical comparisons, and responsive schedule items.
+- NBA includes separate side-by-side season-leader matchups for points, rebounds, and assists, with player headshots and stats. NFL/NCAAF pair available player leaders by category.
+- The rotation includes more distinct stat and matchup scenes while preserving the countdown, ticker, team colors, and automatic transition to live coverage.
+
+## V20 — Recent NBA results and tomorrow's schedule
+- NBA pregame also shows completed league games from the three days before the selected matchup, with both teams, final scores, and the winner's margin, in six-game scenes.
+- Tomorrow's scheduled NBA matchups appear in separate scenes. Matchup-specific scenes remain the larger share of the rotation.
+- The schedule is fetched one day at a time; partial feed failures are shown and retried.
+
+## V21 — Halftime information show
+- During halftime, NBA, NFL, and NCAAF keep the live scoreboard and ticker while rotating the same matchup and league-information scenes used before the game.
+- Live play panels return automatically when the provider reports that the second half has resumed.
+
+## V22 — NBA-wide standings and season leaders
+- NBA pregames add Eastern and Western Conference standings, with the top teams ranked and grouped separately.
+- NBA season leader scenes show the top five players for points, rebounds, and assists when ESPN's league-leader feed is available.
+- “Five notable finals” uses the three-day completed-game results and ranks the five largest wins without inventing headlines or moments.
+- Scene decks remain random per broadcast but never repeat a scene until the complete deck has played.
+
+## V23 — NFL and NCAAF parity
+- NFL/NCAAF pregames use adaptive player matchups, shuffled no-repeat scene decks, halftime scenes, and independent polling intervals.
+- Live football layouts retain the field graphic, latest plays, player box scores, scoring summary, and team totals.
+- Field-position markers use possession and yards-to-end-zone data when available, with a clear fallback when the provider has no position.
+- Pregame football scenes add recent completed games and tomorrow's schedule in large, responsive cards.
+
+## V24 — Larger live football field
+- NFL/NCAAF live layouts give the field and latest plays more horizontal space.
+- The field graphic, yard markers, and drive labels are larger on desktop, with a responsive height on mobile.
+- `dist/football-demo.html` shows an illustrative field position and drive sequence; its data is clearly marked as demo-only.
+
+## V25 — Combined match-priority sorting
+- NBA, NFL, and NCAAF priorities default to highest score first, with the nearest scheduled start breaking ties.
+- The standalone nearest-start order remains available in the sort menu.
+
+## V26 — 24-hour upcoming schedule
+- Match availability now includes a rolling next-24-hours filter for NBA, NFL, and NCAAF, alongside the existing next-7-days view.
+- The 24-hour list includes games starting from now through the next 24 hours, including games across the local calendar-day boundary.
+- Dashboard module URLs are versioned so browsers do not keep an older schedule filter in cache.
