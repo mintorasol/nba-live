@@ -1,4 +1,7 @@
 export const BASE="https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
+// ESPN's reported start time was one hour later than observed tip-off.
+export const MATCH_START_OFFSET_MS=60*60*1000;
+export function scheduledMatchStart(value){const time=Date.parse(value??"");return Number.isFinite(time)?time-MATCH_START_OFFSET_MS:null}
 export const dayET=(date=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(date));
 export function esc(v){return String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]))}
 export function teamCode(v){return ({GS:"GSW",NY:"NYK",NO:"NOP",SA:"SAS",UTAH:"UTA",WSH:"WAS",PHO:"PHX",BRK:"BKN"})[v]||v||"—"}
@@ -17,6 +20,7 @@ export function ordered(c){return [c?.competitors?.find(t=>t.homeAway==="away"),
 export function state(c){return c?.status?.type?.state||"pre"}
 export function record(t){return (t?.record||t?.records||[]).find(x=>x.type==="total")?.summary||"—"}
 export function etTime(d){try{return new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"}).format(new Date(d))+" ET"}catch{return "—"}}
+export function etStartTime(d){const start=scheduledMatchStart(d);if(start===null)return "—";return etTime(start)}
 export function listRows(d,id){const t=(d.boxscore?.players||[]).find(x=>String(x.team?.id)===String(id));if(!t)return [];const rs=[];for(const s of t.statistics||[])for(const row of s.athletes||[]){if(!row.athlete?.id)continue;rs.push({...row,values:Object.fromEntries((s.labels||s.names||[]).map((k,i)=>[k,row.stats?.[i]??"—"]))})}return [...new Map(rs.map(x=>[String(x.athlete.id),x])).values()]}
 export function statsFor(d,id){return (d.boxscore?.teams||[]).find(x=>String(x.team?.id)===String(id))?.statistics||[]}
 export function statValue(d,id,key){return statsFor(d,id).find(x=>x.name===key)?.displayValue??"—"}

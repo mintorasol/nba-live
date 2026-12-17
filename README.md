@@ -157,3 +157,7 @@ Removed visible Flagged Out branding from both thumbnail styles only. All other 
 - NBA, NFL, and NCAAF pregame and halftime scenes cycle through distinct layouts while keeping each scene's information intact.
 - Comparable team-leader cards are regrouped per broadcast: together, in pairs, or separately when data is available.
 - Layout and grouping remain stable during data refreshes and change with the broadcast template or scene cycle.
+
+## V29 — Match start-time correction
+- Upcoming matchup labels and countdowns apply a one-hour earlier adjustment after the ESPN schedule was observed to be one hour later than actual tip-off.
+- The correction is consistent across the dashboard, NBA match page, and NFL/NCAAF match pages. Live game status and timestamps are not adjusted.

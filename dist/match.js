@@ -1,7 +1,7 @@
-import {dayET,esc,teamCode,safeLogo,safePhoto,img,color,pale,fetchJson,loadSummary,loadBoard,competition,ordered,state,record,etTime,listRows,statsFor,statValue} from "./data.js";
+import {dayET,esc,teamCode,safeLogo,safePhoto,img,color,pale,fetchJson,loadSummary,loadBoard,competition,ordered,state,record,etStartTime,listRows,statsFor,statValue} from "./data.js?v=29";
 import {createAudioPlayer,audioSettings} from "./audio.js";
 import {arrangeTemplate,selectBroadcastTemplate,shuffledSceneDeck,sceneVariant,leaderGroupSizes} from "./template.js?v=28";
-import {pregameCountdown} from "./countdown.js";
+import {pregameCountdown} from "./countdown.js?v=29";
 const $=document.getElementById("stage"),q=new URLSearchParams(location.search),sample=["pre","live","halftime"].includes(q.get("sample"))?q.get("sample"):null;
 const game=q.get("game")||"",date=/^\d{4}-\d{2}-\d{2}$/.test(q.get("date")||"")?q.get("date"):dayET(),refresh=q.get("v")==="2"&&[5,10,20,30].includes(+q.get("interval"))?+q.get("interval"):5;
 const showCourt=q.get("court")!=="0",showTicker=q.get("ticker")!=="0",density=["starters","compact"].includes(q.get("density"))?q.get("density"):"full";
@@ -32,7 +32,7 @@ function columns(layout){return layout.map(group=>'<div class="column">'+group.j
 function compTeam(d,id){return ordered(competition(d)).find(t=>String(t?.team?.id)===String(id))?.team||{}}
 function statPair(d,a,b,key){return [statValue(d,a,key),statValue(d,b,key)]}
 function scorebar(c,d){
- const [away,home]=ordered(c),st=state(c),time=st==="pre"?(sample?etTime(c.date):pregameCountdown(c.date)):c.status?.displayClock||"—";
+ const [away,home]=ordered(c),st=state(c),time=st==="pre"?(sample?etStartTime(c.date):pregameCountdown(c.date)):c.status?.displayClock||"—";
  const homeAwayTeam=(x,side)=>'<div class="teamhead '+(side?"home":"")+'">'+logo(x.team)+'<div><h1>'+esc(x.team.name||x.team.displayName)+'</h1><p>'+esc(x.team.location||"")+' · '+esc(record(x))+'</p></div>'+(st==="pre"?"":'<div class="scoreval">'+esc(x.score??"—")+'</div>')+'</div>';
  const ls=[away.linescores||[],home.linescores||[]];let cols=Math.max(4,ls[0].length,ls[1].length);let qtr=st==="pre"?"":'<table class="quartertable"><thead><tr><th></th>'+Array.from({length:cols},(_,i)=>'<th>'+(i<4?i+1:"OT"+(i-3))+'</th>').join("")+'<th>T</th></tr></thead><tbody>'+[away,home].map((x,i)=>'<tr><td>'+esc(teamCode(x.team.abbreviation))+'</td>'+Array.from({length:cols},(_,k)=>'<td>'+esc(ls[i][k]?.displayValue??ls[i][k]?.value??"–")+'</td>').join("")+'<td>'+esc(x.score??"—")+'</td></tr>').join("")+'</tbody></table>';
  const status=c.status?.type?.description||"Scheduled",period=c.status?.period,periodText=isHalftime(c)?"HALFTIME":st==="in"&&period?("Q"+period+" · "+status):status;
@@ -40,7 +40,7 @@ function scorebar(c,d){
  return '<div class="scorebar">'+homeAwayTeam(away,0)+middle+homeAwayTeam(home,1)+'</div>';
 }
 function otherGames(){if(!showTicker)return "";let all=(board?.events||[]).filter(e=>String(e.id)!==String(game||summary?.header?.id));const capacity=portrait?Math.max(2,Math.floor(virtualW/150)):Math.max(4,Math.min(12,Math.floor(virtualW/227)));let maxStart=Math.max(0,all.length-capacity),numPages=Math.max(1,Math.ceil(all.length/capacity)),from=Math.min(maxStart,(tickerIndex%numPages)*capacity);let take=all.slice(from,from+capacity);if(!take.length)return "";
- return '<div class="ticker">'+take.map(e=>{let c=competition(e),[a,b]=ordered(c);if(!a||!b)return "";let s=state(c);const label=s==="pre"?etTime(e.date):s==="post"?"FINAL":'Q'+(c.status?.period||"")+" · "+(c.status?.displayClock||"");return '<div class="tickerItem"><div class="smallStatus '+esc(s)+'">'+esc(label)+'</div><span>'+logo(a.team,"")+' '+esc(teamCode(a.team.abbreviation))+'</span><b>'+esc(s==="pre"?record(a):a.score)+'</b><span>'+logo(b.team,"")+' '+esc(teamCode(b.team.abbreviation))+'</span><b>'+esc(s==="pre"?record(b):b.score)+'</b></div>'}).join("")+'</div>'
+ return '<div class="ticker">'+take.map(e=>{let c=competition(e),[a,b]=ordered(c);if(!a||!b)return "";let s=state(c);const label=s==="pre"?etStartTime(e.date):s==="post"?"FINAL":'Q'+(c.status?.period||"")+" · "+(c.status?.displayClock||"");return '<div class="tickerItem"><div class="smallStatus '+esc(s)+'">'+esc(label)+'</div><span>'+logo(a.team,"")+' '+esc(teamCode(a.team.abbreviation))+'</span><b>'+esc(s==="pre"?record(a):a.score)+'</b><span>'+logo(b.team,"")+' '+esc(teamCode(b.team.abbreviation))+'</span><b>'+esc(s==="pre"?record(b):b.score)+'</b></div>'}).join("")+'</div>'
 }
 const preMetrics=[["avgPoints","Points / game"],["avgPointsAgainst","Points allowed"],["fieldGoalPct","Field goal %"],["threePointFieldGoalPct","3-point %"],["avgRebounds","Rebounds"],["avgAssists","Assists"],["avgBlocks","Blocks"],["avgSteals","Steals"],["avgTeamTurnovers","Team turnovers"],["avgTotalTurnovers","Total turnovers"]];
 const liveMetrics=[["fieldGoalPct","Field goal %"],["threePointFieldGoalPct","3-point %"],["freeThrowPct","Free throw %"],["totalRebounds","Rebounds"],["offensiveRebounds","Off. rebounds"],["defensiveRebounds","Def. rebounds"],["assists","Assists"],["steals","Steals"],["blocks","Blocks"],["totalTurnovers","Turnovers"],["fastBreakPoints","Fast break points"],["pointsInPaint","Points in paint"],["fouls","Fouls"],["largestLead","Largest lead"],["leadChanges","Lead changes"]];
@@ -98,7 +98,7 @@ function playerMatchupScenes(d,a,b,makeScene){
 function scheduleScene(){
  const events=(board?.events||[]).filter(event=>String(event.id)!==String(game)).map(event=>({event,competition:competition(event)})).filter(item=>item.competition).sort((left,right)=>Date.parse(left.event.date)-Date.parse(right.event.date));
  if(!events.length)return notAvailable("No other games are listed on today's schedule.");
- return '<div class="pregame-schedule-grid">'+events.slice(0,8).map(({event,competition:c})=>{const [away,home]=ordered(c),status=state(c),when=status==="pre"?etTime(event.date):status==="post"?"FINAL":(c.status?.period?"Q"+c.status.period+" · ":"")+(c.status?.displayClock||"LIVE");return '<div class="pregame-schedule-item"><small>'+esc(when)+'</small><div>'+logo(away.team)+'<strong>'+esc(teamCode(away.team.abbreviation))+'</strong><b>'+esc(status==="pre"?record(away):away.score??"—")+'</b></div><div>'+logo(home.team)+'<strong>'+esc(teamCode(home.team.abbreviation))+'</strong><b>'+esc(status==="pre"?record(home):home.score??"—")+'</b></div></div>'}).join("")+'</div>';
+ return '<div class="pregame-schedule-grid">'+events.slice(0,8).map(({event,competition:c})=>{const [away,home]=ordered(c),status=state(c),when=status==="pre"?etStartTime(event.date):status==="post"?"FINAL":(c.status?.period?"Q"+c.status.period+" · ":"")+(c.status?.displayClock||"LIVE");return '<div class="pregame-schedule-item"><small>'+esc(when)+'</small><div>'+logo(away.team)+'<strong>'+esc(teamCode(away.team.abbreviation))+'</strong><b>'+esc(status==="pre"?record(away):away.score??"—")+'</b></div><div>'+logo(home.team)+'<strong>'+esc(teamCode(home.team.abbreviation))+'</strong><b>'+esc(status==="pre"?record(home):home.score??"—")+'</b></div></div>'}).join("")+'</div>';
 }
 function halftimeQuarterScore(d,a,b){
  const [away,home]=ordered(competition(d));
@@ -173,7 +173,7 @@ function upcomingGameCard(event){
  const c=competition(event),[away,home]=ordered(c);
  if(!away?.team||!home?.team)return "";
  const row=competitor=>'<div class="pregame-schedule-team">'+logo(competitor.team)+'<strong>'+esc(teamCode(competitor.team.abbreviation))+'</strong><b>'+esc(record(competitor))+'</b></div>';
- return '<article class="pregame-tomorrow-game"><small>'+esc(etTime(c.date||event.date))+'</small>'+row(away)+row(home)+'</article>';
+ return '<article class="pregame-tomorrow-game"><small>'+esc(etStartTime(c.date||event.date))+'</small>'+row(away)+row(home)+'</article>';
 }
 function aroundLeagueScenes(makeScene){
  if(!aroundLeagueLoaded)return [];

@@ -1,8 +1,7 @@
 // Dashboard-only countdown and sorting; neither affects the broadcast or score.
-import {competition,state} from "./data.js";
+import {competition,state,scheduledMatchStart} from "./data.js?v=29";
 export function scheduledStart(event){
- const t=Date.parse(event?.date||competition(event)?.date||"");
- return Number.isFinite(t)?t:null;
+ return scheduledMatchStart(event?.date||competition(event)?.date||"");
 }
 export function countdownText(start,now=Date.now()){
  if(start===null||start===""||!Number.isFinite(Number(start)))return "Time unavailable";

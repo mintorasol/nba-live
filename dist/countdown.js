@@ -1,6 +1,8 @@
+import {scheduledMatchStart} from "./data.js?v=29";
+
 export function pregameCountdown(date) {
- const start = Date.parse(date);
- if (!Number.isFinite(start)) return "—";
+ const start = scheduledMatchStart(date);
+ if (start === null) return "—";
 
  const remaining = Math.ceil((start - Date.now()) / 1000);
  if (remaining <= 0) return "AWAITING TIP-OFF";

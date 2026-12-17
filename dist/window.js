@@ -1,4 +1,4 @@
-import {competition,dayET,ordered,state} from "./data.js";
+import {competition,dayET,ordered,state,scheduledMatchStart,MATCH_START_OFFSET_MS} from "./data.js?v=29";
 
 export const WINDOW_MS=5*60*60*1000;
 // Give an overdue, not-yet-started game a short grace period for provider lag.
@@ -10,7 +10,7 @@ function previousDay(date){
 }
 export function windowDates(now=Date.now()){
   const today=dayET(now);
-  return [...new Set([previousDay(today),today,dayET(now+WINDOW_MS)])];
+  return [...new Set([previousDay(today),today,dayET(now+WINDOW_MS+MATCH_START_OFFSET_MS)])];
 }
 export function eventDate(event){
   const time=Date.parse(event?.date||competition(event)?.date||"");
@@ -23,8 +23,8 @@ export function eventWindow(event,now=Date.now()){
   if(status?.completed||st==="post"||/cancel|postpon|suspend|abandon/i.test([status?.name,status?.description,status?.detail].join(" ")))return null;
   if(st==="in")return "live";
   if(st!=="pre")return null;
-  const start=Date.parse(event.date||c.date||"");
-  if(!Number.isFinite(start))return null;
+  const start=scheduledMatchStart(event.date||c.date||"");
+  if(start===null)return null;
   const remaining=start-now;
   return remaining>=-START_GRACE_MS&&remaining<=WINDOW_MS?"upcoming":null;
 }
@@ -36,9 +36,9 @@ export function windowEvents(boards,now=Date.now()){
   return [...games.values()].filter(e=>eventWindow(e,now));
 }
 export function startsIn(event,now=Date.now()){
-  const start=Date.parse(event.date||competition(event)?.date||"");
+  const start=scheduledMatchStart(event.date||competition(event)?.date||"");
+  if(start===null)return "Time unavailable";
   const mins=Math.ceil((start-now)/60000);
-  if(!Number.isFinite(mins))return "Time unavailable";
   if(mins<=0)return "Awaiting tip-off";
   if(mins<60)return "Starts in "+mins+"m";
   const h=Math.floor(mins/60),m=mins%60;

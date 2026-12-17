@@ -1,9 +1,9 @@
 import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc} from "./data.js";
 import {setupYoutube} from "./youtube.js";
-import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=27";
-import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
+import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=29";
+import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js?v=29";
 import {createAudioPlayer} from "./audio.js";
-import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
+import {scheduledStart,countdownText,sortPriorities} from "./priority.js?v=29";
 const $=id=>document.getElementById(id),game=$("game"),preview=$("preview"),settingKeys=["theme","interval","density","mv","sv"];
 let events=[],rankings=[],epoch=0,loadingBoard=false,league=leagueKey(new URLSearchParams(location.search).get("league")),mode="active",lastFetch=0,sortBy="score";
 const selections=new Map();const selectionKey=()=>league+":"+mode;
