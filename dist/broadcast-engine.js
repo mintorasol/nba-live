@@ -1,15 +1,21 @@
-// Independent visual replay queue. The authoritative scoreboard is never delayed.
+// Ordered replay queue; each released play shares its score and data.
+export const MAX_FIELD_DELAY_SECONDS=600;
+export function normalizeFieldDelay(value,fallback=0){
+ if(value==null||String(value).trim()==='')return fallback;
+ const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(MAX_FIELD_DELAY_SECONDS,Math.round(n))):fallback
+}
 export class FieldBuffer {
- constructor(delay=0){this.delay=Math.max(0,delay)*1000;this.queue=[];this.seen=new Set();this.current=null;this.readyAt=0}
+ constructor(delay=0,orderedReplay=false){this.orderedReplay=orderedReplay;this.delay=normalizeFieldDelay(delay)*1000;this.queue=[];this.seen=new Set();this.current=null;this.readyAt=0}
  reset(history,snapshot,now=Date.now()){this.seen=new Set(history.map(x=>x.key).filter(Boolean));this.queue=[];this.current=snapshot;this.readyAt=now;return snapshot}
  ingest(history,now=Date.now()){
   for(const x of history){if(!x.key||this.seen.has(x.key))continue;this.seen.add(x.key);this.queue.push({...x,releaseAt:now+this.delay})}
-  // Preserve order, with a bounded visual backlog to avoid minutes of stale field.
-  if(this.queue.length>24)this.queue=this.queue.slice(-24)
+  // Longer selected delays need a larger queue; preserve received play order.
+  const capacity=Math.max(this.orderedReplay?128:24,Math.ceil(this.delay/1000*3)+24);
+  if(this.queue.length>capacity)this.queue=this.queue.slice(-capacity)
  }
  take(now=Date.now()){
-  if(!this.queue.length||this.queue[0].releaseAt>now||(this.delay>0&&now<this.readyAt))return null;
-  this.current=this.delay===0?this.queue.pop():this.queue.shift();if(this.delay===0)this.queue.length=0;this.readyAt=now+(this.queue.length>6?1300:this.queue.length>2?2200:3500);return this.current
+  if(!this.queue.length||this.queue[0].releaseAt>now||((this.delay>0||this.orderedReplay)&&now<this.readyAt))return null;
+  const direct=this.delay===0&&!this.orderedReplay;this.current=direct?this.queue.pop():this.queue.shift();if(direct)this.queue.length=0;this.readyAt=now+(this.orderedReplay?(this.current.play?.scoringPlay?3100:this.queue.length>6?800:this.queue.length>2?1250:2000):(this.queue.length>6?1300:this.queue.length>2?2200:3500));return this.current
  }
 }
 export const allowedShot=p=>p?.shootingPlay===true&&Number.isFinite(p.coordinate?.x)&&Number.isFinite(p.coordinate?.y)&&p.coordinate.x>=0&&p.coordinate.x<=50&&p.coordinate.y>=0&&p.coordinate.y<=47;

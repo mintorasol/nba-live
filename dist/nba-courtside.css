@@ -1,0 +1,219 @@
+/* Flagged Out V2.6 • original courtside broadcast layout */
+.show[data-sport="basketball"][data-scene="field"][data-phase="live"]{grid-template-rows:14% 76% 3% 7%}
+.show[data-sport="basketball"][data-scene="field"][data-phase="live"][data-ticker="hidden"]{grid-template-rows:14% 83% 3% 0}
+.show[data-sport="basketball"][data-scene="field"] .scene-head{min-height:0;flex:none}
+.show[data-sport="basketball"][data-scene="field"] .scene-head h1{font-size:calc(1.55 * var(--fo-unit));line-height:1.06}
+.show[data-sport="basketball"][data-scene="field"] .scene-head .sub{font-size:calc(.73 * var(--fo-unit))}
+.nba-courtside-layout{grid-template-columns:minmax(0,3.18fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,28%);gap:calc(.44 * var(--fo-unit));min-height:0}
+.nba-court-panel{grid-column:1;grid-row:1;grid-template-rows:auto minmax(0,1fr) auto!important;gap:calc(.27 * var(--fo-unit));padding:calc(.33 * var(--fo-unit));border:1px solid #a5cbef55;border-radius:calc(.45 * var(--fo-unit));background:linear-gradient(120deg,#0e1929,#172f45);overflow:hidden}
+.nba-court-panel .field-top{justify-content:space-between;gap:calc(.4 * var(--fo-unit))}
+.nba-court-title{display:flex;align-items:center;gap:calc(.45 * var(--fo-unit));min-width:0;flex-wrap:wrap}
+.nba-court-title strong{font-size:calc(1.12 * var(--fo-unit));font-weight:1000;letter-spacing:.06em;white-space:nowrap;color:#f3f8fc}
+.nba-court-title small{font-size:calc(.78 * var(--fo-unit));color:#a6bdcf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nba-court-tag{font-size:calc(.68 * var(--fo-unit));line-height:1.2;white-space:nowrap;color:#bbd3df;font-weight:900;letter-spacing:.04em}
+.nba-arena-view{border-radius:calc(.32 * var(--fo-unit));isolation:isolate;overflow:hidden;background:#0c1624}
+.nba-arena-view::before{background:linear-gradient(180deg,#06111d15,#020b1244),url('stadium/basketball-interior.webp') center 48%/cover no-repeat!important;filter:none!important;opacity:1!important;animation:none!important}
+.nba-arena-view .arena-light-glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 2%,#b1d4f02c,transparent 48%);pointer-events:none;z-index:-1}
+.nba-arena-view .court{width:94%!important;height:76%!important;transform:perspective(1600px) rotateX(19deg);transform-origin:50% 59%;border:calc(.18 * var(--fo-unit)) solid #f9f0cb;border-radius:calc(.12 * var(--fo-unit));background:linear-gradient(100deg,#d5ac7620,#fff4d235 50%,#d1a87515),repeating-linear-gradient(0deg,#e6c697 0 calc(.44 * var(--fo-unit)),#d7b481 calc(.44 * var(--fo-unit)) calc(.47 * var(--fo-unit)),#e4c696 calc(.47 * var(--fo-unit)) calc(.91 * var(--fo-unit)))!important;box-shadow:0 0 0 calc(.72 * var(--fo-unit)) color-mix(in srgb,var(--b) 86%,#1a2530),0 calc(.9 * var(--fo-unit)) 0 calc(.73 * var(--fo-unit)) #0d1420,0 calc(1.1 * var(--fo-unit)) calc(1.6 * var(--fo-unit)) #000d;z-index:2}
+.nba-arena-view .court .mid{background:#463629b0;width:calc(.11 * var(--fo-unit))}
+.nba-arena-view .court .circle{border-color:#4e3b2bbf;width:12%;height:26%;aspect-ratio:auto;border-width:calc(.11 * var(--fo-unit))}
+.nba-arena-view .court .key{width:20%;height:36%;top:32%;border-color:#3c342c8c;background:color-mix(in srgb,var(--b) 58%,#d6b77f);border-width:calc(.12 * var(--fo-unit))}
+.nba-arena-view .court .key.left{background:color-mix(in srgb,var(--b) 58%,#d6b77f)}
+.nba-arena-view .court .arc{width:29%;height:94%;top:3%;border-color:#4e3b2bbf;border-width:calc(.11 * var(--fo-unit))}
+.nba-arena-view .free-circle{position:absolute;width:11%;height:25%;top:37.5%;border:calc(.10 * var(--fo-unit)) solid #4e3b2bbf;border-radius:50%;pointer-events:none;left:14.5%}
+.nba-arena-view .free-circle.right{left:auto;right:14.5%}
+.nba-arena-view .court-center{width:16%;height:42%;left:42%;top:29%;opacity:.96;filter:drop-shadow(0 1px 1px #735b49)}
+.nba-arena-view .court .hoop{z-index:3;border-color:#bd5624;background:#c25728}
+.nba-arena-view .court .shot{opacity:.8;width:calc(.53 * var(--fo-unit));height:calc(.53 * var(--fo-unit));border-color:#fff;box-shadow:0 1px 2px #0006}
+.nba-arena-view .court .shot.latest{width:calc(.97 * var(--fo-unit));height:calc(.97 * var(--fo-unit));opacity:1;box-shadow:0 0 0 calc(.33 * var(--fo-unit)) #fff9,0 0 14px #ffedbd}
+.court-apron{position:absolute;inset:0 auto 0 calc(-.68 * var(--fo-unit));width:calc(.6 * var(--fo-unit));display:grid;place-items:center;color:#fffc;font-size:calc(.58 * var(--fo-unit));writing-mode:vertical-rl;letter-spacing:.22em}
+.court-apron.right{inset:0 calc(-.68 * var(--fo-unit)) 0 auto;transform:rotate(180deg)}
+.arena-rail{position:absolute;display:flex;justify-content:space-around;align-items:center;left:7%;right:7%;height:5.5%;z-index:1;background:linear-gradient(90deg,#111f2d,color-mix(in srgb,var(--b) 65%,#13293d),#111f2d);font-size:calc(.62 * var(--fo-unit));font-weight:950;color:#f6faff;text-transform:uppercase;letter-spacing:.10em;box-shadow:0 0 calc(.45 * var(--fo-unit)) #c9e4fd44;border-top:1px solid #a9c8e26b}
+.arena-rail.back{top:3.2%}.arena-rail.front{bottom:2.8%;height:4.8%;left:3%;right:3%}
+.nba-arena-view .shot-legend{z-index:4;left:1%;bottom:1.4%;font-size:calc(.71 * var(--fo-unit));background:#091424d9}
+.nba-arena-view .field-popup{z-index:10;max-width:36%;background:linear-gradient(135deg,color-mix(in srgb,var(--pc) 48%,#101d31),#0b1829)}
+.nba-court-bottom{display:flex;justify-content:space-between;align-items:center;gap:calc(.35 * var(--fo-unit));font-size:calc(.77 * var(--fo-unit));color:#bacddd}
+.nba-court-bottom>span{font-size:calc(.73 * var(--fo-unit));min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.nba-court-bottom b{font-size:calc(.93 * var(--fo-unit));color:#f3f8ff}
+.nba-livefeed{grid-column:2;grid-row:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:calc(.34 * var(--fo-unit));min-width:0;min-height:0;background:#0e1a2b;border:1px solid #9bb6d251;border-radius:calc(.45 * var(--fo-unit));padding:calc(.42 * var(--fo-unit));color:#f3f8fd}
+.nba-livefeed>header{display:flex;align-items:center;justify-content:space-between;gap:calc(.2 * var(--fo-unit));padding:calc(.12 * var(--fo-unit)) 0}
+.nba-livefeed>header b{font-size:calc(1.16 * var(--fo-unit));font-weight:1000;white-space:nowrap}
+.nba-livefeed>header span{font-size:calc(.6 * var(--fo-unit));color:#a9bdd0;font-weight:800;white-space:nowrap}
+.nba-recent-plays{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:calc(.32 * var(--fo-unit));min-height:0}
+.nba-play-card{min-height:0;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:calc(.19 * var(--fo-unit));padding:calc(.42 * var(--fo-unit));background:linear-gradient(125deg,color-mix(in srgb,var(--pc) 35%,#23354c),#101c2d 83%);border:1px solid #9ebcd43f;border-left:calc(.21 * var(--fo-unit)) solid var(--pc);border-radius:calc(.27 * var(--fo-unit));}
+.nba-play-card>div{display:flex;align-items:center;gap:calc(.28 * var(--fo-unit))}
+.nba-play-card .logo-wrap{width:calc(1.35 * var(--fo-unit));height:calc(1.35 * var(--fo-unit));flex:none}
+.nba-play-card small{font-size:calc(.74 * var(--fo-unit));color:#b3cade;font-weight:800;white-space:nowrap}
+.nba-latest{margin-left:auto;background:#ffbd65;color:#142234;padding:1px calc(.23 * var(--fo-unit));border-radius:3px;font-weight:950;font-size:calc(.59 * var(--fo-unit))}
+.nba-play-card>b{font-size:calc(1.04 * var(--fo-unit));font-weight:1000;line-height:1.03;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nba-play-card p{margin:0;font-size:calc(.89 * var(--fo-unit));color:#e1eaf2;font-weight:730;line-height:1.18;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nba-quarter-panel{padding:calc(.34 * var(--fo-unit));background:#192a3d;border:1px solid #b1cced35;border-radius:calc(.3 * var(--fo-unit));min-width:0;overflow:hidden}
+.nba-quarter-panel h2{font-size:calc(.96 * var(--fo-unit));font-weight:900;margin:0 0 calc(.15 * var(--fo-unit))}
+.nba-quarter-panel .quarter-table{color:#f8fbff;font-size:calc(.85 * var(--fo-unit));font-weight:800}
+.nba-quarter-panel .quarter-table th{color:#b5c9dc;font-size:calc(.64 * var(--fo-unit))}
+.nba-quarter-panel .quarter-table td,.nba-quarter-panel .quarter-table th{border-color:#e5f1ff1c;padding:calc(.17 * var(--fo-unit)) calc(.15 * var(--fo-unit))}
+.nba-lead-note{font-size:calc(.9 * var(--fo-unit));font-weight:950;text-align:center;color:#ffe5ba;margin-top:calc(.15 * var(--fo-unit))}
+.nba-lineups{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(.5 * var(--fo-unit));min-height:0}
+.nba-team-rail{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;background:color-mix(in srgb,var(--tc) 22%,#0d192a);border:1px solid color-mix(in srgb,var(--tc) 64%,#92b2d0);border-radius:calc(.36 * var(--fo-unit));padding:calc(.26 * var(--fo-unit));gap:calc(.24 * var(--fo-unit));color:white;}
+.nba-team-rail>header{display:flex;align-items:center;gap:calc(.26 * var(--fo-unit));min-width:0;padding:0 calc(.22 * var(--fo-unit))}
+.nba-team-rail>header .logo-wrap{width:calc(1.4 * var(--fo-unit));height:calc(1.4 * var(--fo-unit))}
+.nba-team-rail>header b{font-size:calc(1.04 * var(--fo-unit));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:1000}
+.nba-team-rail>header span:not(.logo-wrap):not(.logo-fallback){margin-left:auto;font-size:calc(.66 * var(--fo-unit));font-weight:900;color:#d9e6f4;white-space:nowrap}
+.nba-player-grid{display:grid;grid-template-columns:repeat(var(--players,5),minmax(0,1fr));gap:calc(.27 * var(--fo-unit));min-height:0;min-width:0}
+.nba-player-card{display:grid;grid-template-rows:minmax(0,1fr) auto auto;min-width:0;min-height:0;background:linear-gradient(158deg,color-mix(in srgb,var(--tc) 49%,#14263c) 0%,#112139 75%);border:1px solid #c9ddf244;border-bottom:calc(.15 * var(--fo-unit)) solid color-mix(in srgb,var(--tc) 72%,#ddefff);border-radius:calc(.31 * var(--fo-unit));padding:calc(.13 * var(--fo-unit)) calc(.23 * var(--fo-unit));position:relative;isolation:isolate;overflow:hidden;animation:fo-roster-in .6s ease-out both}
+.nba-player-portrait{position:relative;min-height:0;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#f2f8ff25,transparent 72%)}
+.nba-player-portrait img{width:97%;height:115%;max-height:115%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 3px #020b18aa)}
+.nba-player-number{position:absolute;top:calc(.11 * var(--fo-unit));right:calc(.09 * var(--fo-unit));font-size:calc(.66 * var(--fo-unit));font-weight:800;background:#0c1728bc;color:#cce0f2;border-radius:3px;padding:1px 3px;z-index:2}
+.nba-player-name{font-size:calc(1.03 * var(--fo-unit));font-weight:1000;text-align:center;line-height:1.05;color:#fff;min-height:calc(1.1 * var(--fo-unit));display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:normal;overflow-wrap:anywhere}
+.nba-player-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(.1 * var(--fo-unit));margin-top:calc(.12 * var(--fo-unit))}
+.nba-player-stats span{background:#07172655;border:1px solid #adbfdf25;border-radius:3px;display:grid;text-align:center;padding:calc(.09 * var(--fo-unit)) 0;line-height:1}
+.nba-player-stats strong{font-size:calc(1.21 * var(--fo-unit));font-weight:1000;color:#fff;line-height:1.05;font-variant-numeric:tabular-nums}
+.nba-player-stats small{font-size:calc(.57 * var(--fo-unit));font-weight:850;color:#acc6db}
+.nba-lineup-empty{display:flex;align-items:center;justify-content:center;gap:calc(.6 * var(--fo-unit));flex-wrap:wrap;color:#d8e7f7;font-size:calc(.94 * var(--fo-unit))}
+.nba-lineup-empty .logo-wrap{width:calc(3.5 * var(--fo-unit));height:calc(3.5 * var(--fo-unit))}
+.nba-lineup-empty small{font-size:calc(.74 * var(--fo-unit))}
+.nba-plays-pending{font-size:calc(.88 * var(--fo-unit));font-weight:800;color:#dbe7f4}
+
+/* A quiet studio-light sweep. Different from the score changes; doesn't cover readable text. */
+.nba-player-card::after,.nba-play-card::after,.show[data-phase="pre"] .pre-record-card::after,.show[data-phase="pre"] .matchup-player::after,.show[data-phase="pre"] .team-hero::after,.show[data-phase="timeout"] .timeout-star::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 26%,#d2eaff09 38%,#e8f8ff1a 45%,#d2eaff06 52%,transparent 63%);transform:translateX(-125%);animation:fo-panel-sweep 14s cubic-bezier(.4,0,.4,1) infinite;animation-delay:calc(var(--card-i,0)*.7s);z-index:4}
+@keyframes fo-panel-sweep{0%,54%{transform:translateX(-125%)}78%,100%{transform:translateX(125%)}}
+@keyframes fo-roster-in{from{opacity:.5;filter:brightness(1.35)}to{opacity:1;filter:brightness(1)}}
+.pre-record-card{position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:calc(.55 * var(--fo-unit));background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 30%,#f7fbff),#f1f5fa 66%)!important;border-top:calc(.3 * var(--fo-unit)) solid var(--tc)}
+.pre-record-hero{display:flex;align-items:center;justify-content:space-around;gap:calc(.6 * var(--fo-unit));min-height:0}
+.pre-record-hero .logo-wrap{width:42%;height:70%;max-height:100%;flex:none}.pre-record-hero>div{display:grid;gap:calc(.4 * var(--fo-unit));align-content:center}.pre-record-hero small{font-size:calc(1.03 * var(--fo-unit));font-weight:950;color:#36546b}.pre-record-hero strong{font-size:calc(5.2 * var(--fo-unit));font-weight:1000;line-height:1}
+.pre-record-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(.4 * var(--fo-unit))}
+.pre-record-stats>div{background:color-mix(in srgb,var(--tc) 13%,#fff);border:1px solid #98b2c75e;border-radius:calc(.4 * var(--fo-unit));padding:calc(.9 * var(--fo-unit)) calc(.25 * var(--fo-unit));display:grid;gap:calc(.25 * var(--fo-unit));text-align:center}
+.pre-record-stats small{font-size:calc(.88 * var(--fo-unit));font-weight:900;color:#526d81}.pre-record-stats b{font-size:calc(2.2 * var(--fo-unit));font-weight:1000}.pre-record-footer{font-size:calc(.86 * var(--fo-unit));text-align:center;color:#486479;font-weight:800}
+.match-record-rank{display:flex;align-items:center;gap:calc(.7 * var(--fo-unit));padding:calc(.7 * var(--fo-unit));background:#dfe9f3;border-radius:calc(.4 * var(--fo-unit));margin-bottom:calc(.5 * var(--fo-unit))}.match-record-rank>b{font-size:calc(3 * var(--fo-unit));font-weight:1000}.match-record-rank>small{font-size:calc(1.2 * var(--fo-unit));font-weight:850}
+.show[data-sport="basketball"][data-scene="field"] .deskbar{height:100%;min-height:0;overflow:hidden}
+.show[data-sport="basketball"][data-scene="field"] .deskbar small{font-size:calc(.57 * var(--fo-unit));line-height:1}
+.show[data-sport="basketball"][data-scene="field"] .ticker-card .ticker-team{padding:0 calc(.15 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .ticker-card .logo-wrap{width:calc(1.9 * var(--fo-unit));height:calc(1.9 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .ticker-card .ticker-team{grid-template-columns:calc(1.9 * var(--fo-unit)) minmax(0,1fr) auto}
+.show[data-sport="basketball"][data-scene="field"] .ticker-card .tstatus{font-size:calc(.68 * var(--fo-unit))}
+@media (max-aspect-ratio:5/4){.nba-courtside-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,28%) minmax(0,33%)}.nba-court-panel{grid-column:1;grid-row:1}.nba-livefeed{grid-column:1;grid-row:2;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr)}.nba-livefeed>header{grid-column:1/-1}.nba-recent-plays{grid-template-rows:1fr;grid-template-columns:repeat(3,minmax(0,1fr))}.nba-quarter-panel{min-width:0}.nba-lineups{grid-column:1;grid-row:3;grid-template-columns:1fr;grid-template-rows:1fr 1fr}.nba-player-name{font-size:calc(.94 * var(--fo-unit))}}
+@media(prefers-reduced-motion:reduce){.nba-player-card,.nba-player-card::after,.nba-play-card::after,.pre-record-card::after,.matchup-player::after,.team-hero::after,.timeout-star::after{animation:none!important}}
+/* Backboards, visible rims and nets: independent illustrative court geometry. */
+.nba-arena-view .court .hoop{width:2.1%;height:5.8%;top:47.1%;border:calc(.18 * var(--fo-unit)) solid #e4511e;background:#fff2;border-radius:50%;z-index:6;box-shadow:0 2px 2px #0007}
+.nba-arena-view .court .hoop.left{left:2.7%}.nba-arena-view .court .hoop.right{right:2.7%}
+.nba-arena-view .court .hoop::before{content:"";position:absolute;top:-95%;bottom:-95%;width:calc(.32 * var(--fo-unit));background:linear-gradient(90deg,#d6e7ea,#fdfdfd);border:1px solid #263e4bd0;box-shadow:1px 2px 2px #0006;left:calc(-.58 * var(--fo-unit));border-radius:calc(.07 * var(--fo-unit))}
+.nba-arena-view .court .hoop.right::before{left:auto;right:calc(-.58 * var(--fo-unit))}
+.nba-arena-view .court .hoop::after{content:"";position:absolute;left:5%;right:5%;top:46%;height:calc(.95 * var(--fo-unit));border:1px solid #f8f8f8c0;clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);background:repeating-linear-gradient(55deg,transparent 0 3px,#fff9 3px 4px),repeating-linear-gradient(125deg,transparent 0 3px,#fff9 3px 4px);filter:drop-shadow(0 1px 1px #2f2b25)}
+/* Football stadium desk: wide field, one reported play feed, six leaders or team stats. */
+.show[data-sport="football"][data-scene="field"][data-phase="live"]{grid-template-rows:14% 76% 3% 7%}
+.show[data-sport="football"][data-scene="field"][data-phase="live"][data-ticker="hidden"]{grid-template-rows:14% 83% 3% 0}
+.show[data-sport="football"][data-scene="field"] .scene-head h1{font-size:calc(1.55 * var(--fo-unit));line-height:1.06}
+.show[data-sport="football"][data-scene="field"] .scene-head{min-height:0;flex:none}
+.stadium-arena-view::before{background:linear-gradient(180deg,#0412250a,#020b1244),url('stadium/football-interior.webp') center 50%/cover no-repeat!important;filter:none!important;opacity:1!important;animation:none!important}
+.stadium-field-panel .field-top .nba-court-title strong{font-size:calc(1.26 * var(--fo-unit))}
+.show[data-sport="football"] .stadium-arena-view .field{width:94%!important;height:77%!important;transform:perspective(1250px) rotateX(18deg);box-shadow:0 0 0 calc(.45 * var(--fo-unit)) #173a28,0 calc(.7 * var(--fo-unit)) calc(.8 * var(--fo-unit)) #071714e0;border-width:calc(.16 * var(--fo-unit))}
+.stadium-arena-view .yardline span{font-size:calc(1.02 * var(--fo-unit));font-weight:1000;text-shadow:0 1px 3px #0c2b17,0 1px 1px #07190b}
+.stadium-arena-view .field .endzone b{font-size:calc(1.12 * var(--fo-unit));font-weight:1000}
+.stadium-arena-view .field .goal-post{position:absolute;width:calc(1.45 * var(--fo-unit));height:calc(3.5 * var(--fo-unit));top:37%;z-index:8;border-left:calc(.2 * var(--fo-unit)) solid #fbd64d;border-right:calc(.2 * var(--fo-unit)) solid #fbd64d;border-bottom:calc(.2 * var(--fo-unit)) solid #fbd64d;border-radius:0 0 2px 2px;filter:drop-shadow(1px 2px 1px #14330d);transform:rotateZ(90deg)}
+.stadium-arena-view .field .goal-post::after{content:"";position:absolute;left:calc(50% - .1 * var(--fo-unit));top:100%;width:calc(.2 * var(--fo-unit));height:calc(1.2 * var(--fo-unit));background:#fbd64d}
+.stadium-arena-view .field .goal-post.left{left:0}.stadium-arena-view .field .goal-post.right{right:0;transform:rotateZ(-90deg)}
+.stadium-arena-view .offense-tag{z-index:9;top:2%;padding:calc(.25 * var(--fo-unit)) calc(.45 * var(--fo-unit));font-size:calc(1.08 * var(--fo-unit));font-weight:1000}
+.stadium-arena-view .field-popup{width:31%;max-width:38%;z-index:12}
+.football-leader-card{grid-template-columns:minmax(0,43%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:calc(.22 * var(--fo-unit));padding:calc(.26 * var(--fo-unit))}
+.football-leader-card .nba-player-portrait img{width:100%;height:100%;max-height:100%}
+.football-leader-info{display:grid;align-content:center;gap:calc(.26 * var(--fo-unit));min-width:0}
+.football-leader-info small{font-size:calc(.67 * var(--fo-unit));font-weight:900;color:#b8d3e8;text-transform:uppercase}
+.football-leader-info b{font-size:calc(1.04 * var(--fo-unit));line-height:1.05;font-weight:1000;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.football-leader-info strong{font-size:calc(1.0 * var(--fo-unit));font-weight:1000;color:#ffe8a9;line-height:1.12}
+.football-stat-card{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(.4 * var(--fo-unit))}
+.football-stat-card small{font-size:calc(.87 * var(--fo-unit));font-weight:850;line-height:1.13;color:#dce9f9}
+.football-stat-card strong{font-size:calc(1.85 * var(--fo-unit));font-weight:1000}
+.show[data-sport="football"][data-scene="field"] .deskbar small{font-size:calc(.57 * var(--fo-unit));line-height:1}
+.show[data-sport="football"][data-scene="field"] .ticker-card .ticker-team{padding:0 calc(.15 * var(--fo-unit));grid-template-columns:calc(1.9 * var(--fo-unit)) minmax(0,1fr) auto}
+.show[data-sport="football"][data-scene="field"] .ticker-card .logo-wrap{width:calc(1.9 * var(--fo-unit));height:calc(1.9 * var(--fo-unit))}
+.show[data-sport="football"][data-scene="field"] .ticker-card .tstatus{font-size:calc(.68 * var(--fo-unit))}
+/* Typography and status safety: never let a word-sized clock expand the score row. */
+#top{min-width:0;min-height:0;overflow:hidden;align-items:stretch}
+#top .clock-area{min-width:0;min-height:0;overflow:hidden;padding:calc(.23 * var(--fo-unit)) calc(.38 * var(--fo-unit));text-align:center;gap:calc(.23 * var(--fo-unit))}
+#top .clock-area #clock-value{display:block;max-width:100%;min-width:0;white-space:nowrap;line-height:1.05}
+#top .clock-area #clock-value.clock-status{font-size:calc(1.93 * var(--fo-unit));font-weight:1000;letter-spacing:-.025em;text-transform:uppercase;white-space:normal;overflow-wrap:normal;line-height:1.03}
+#top .clock-area small,#top .clock-area span{flex-shrink:0;max-width:100%;font-weight:950;line-height:1.1;letter-spacing:.015em}
+#top .clock-area small{font-size:calc(.98 * var(--fo-unit))}
+#top .clock-area span{font-size:calc(.88 * var(--fo-unit));white-space:normal}
+.show[data-phase="pre"] #top .clock-area{justify-content:center}
+.show[data-phase="pre"] .scene-head{min-height:0;flex-shrink:0;position:relative;z-index:1}
+.show[data-phase="pre"] .scene-head h1{line-height:1.05}
+.show[data-phase="pre"] .scene-brand{max-width:44%}
+.show[data-phase="pre"] .scene-count{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.show[data-sport="football"] .stadium-arena-view .field{position:absolute;top:19%;left:3%;height:74%!important;width:94%!important;max-height:none;transform-origin:50% 50%}
+.play-context>div{display:flex;justify-content:space-between;font-size:calc(1.22 * var(--fo-unit));font-weight:1000;color:#f5faff}
+.nba-play-card small,.nba-livefeed>header span,.nba-quarter-panel .quarter-table th,.nba-team-rail>header span:not(.logo-wrap):not(.logo-fallback),.nba-player-stats small,.nba-court-tag,.nba-player-number{font-weight:950;color:#d6e7f5}
+.nba-player-stats small{font-size:calc(.69 * var(--fo-unit))}
+.nba-quarter-panel .quarter-table th{font-size:calc(.77 * var(--fo-unit))}
+.nba-quarter-panel .quarter-table{font-size:calc(.96 * var(--fo-unit))}
+.nba-livefeed>header span{font-size:calc(.7 * var(--fo-unit))}
+.nba-court-bottom>span{font-weight:850;color:#dce8f4}
+.nba-court-title small{font-weight:850;color:#dce8f4}
+.show[data-phase="pre"] .scene-head .sub,.show[data-phase="pre"] .scene-count{font-weight:850}
+@media(max-aspect-ratio:5/4){#top .clock-area #clock-value.clock-status{font-size:calc(1.55 * var(--fo-unit))}#top .clock-area small,#top .clock-area span{font-size:calc(.72 * var(--fo-unit))}}
+/* Independent ambient photo movement only. Score, cards and field geometry stay readable. */
+.show[data-look]::before{background-size:cover!important;background-position:var(--bg-anchor,50% 50%)!important;animation:fo-backdrop-breath var(--bg-motion-duration,43s) ease-in-out infinite alternate;transform-origin:var(--bg-anchor,50% 50%)}
+.show[data-look="arena"]::before,.show[data-look="analysis"]::before{
+ background-image:linear-gradient(112deg,color-mix(in srgb,var(--a) 36%,#08162bdc),#091a2be0 49%,color-mix(in srgb,var(--b) 36%,#09162bdc)),var(--stadium)!important
+}
+.show[data-look="focus"]::before,.show[data-look="light"]::before{
+ background-image:linear-gradient(112deg,color-mix(in srgb,var(--a) 16%,#f1f5fbef),#f1f5fbee 49%,color-mix(in srgb,var(--b) 17%,#f3f6faef)),var(--stadium)!important
+}
+.show[data-atmosphere="1"][data-look="arena"]::before{background-image:linear-gradient(155deg,color-mix(in srgb,var(--b) 45%,#091a2bdb),#0e1e37d9 50%,color-mix(in srgb,var(--a) 36%,#07162bdb)),var(--stadium)!important}
+.show[data-atmosphere="2"][data-look="arena"]::before{background-image:radial-gradient(ellipse at 18% 8%,color-mix(in srgb,var(--a) 50%,#102345cc),#081426e3 76%),var(--stadium)!important}
+.show[data-atmosphere="3"][data-look="arena"]::before{background-image:linear-gradient(64deg,color-mix(in srgb,var(--a) 43%,#0d1c34d9),#0c1a2de0 44%,color-mix(in srgb,var(--b) 43%,#0d1631dc)),var(--stadium)!important}
+.nba-arena-view::before{background:linear-gradient(112deg,color-mix(in srgb,var(--a) 16%,#04102025),#06111d15 50%,color-mix(in srgb,var(--b) 17%,#06122133)),var(--venue-interior,url('stadium/basketball-interior.webp')) var(--bg-anchor,50% 48%)/cover no-repeat!important}
+.stadium-arena-view::before{background:linear-gradient(112deg,color-mix(in srgb,var(--a) 15%,#07132335),#07132312 50%,color-mix(in srgb,var(--b) 16%,#07132335)),var(--venue-interior,url('stadium/football-interior.webp')) var(--bg-anchor,50% 50%)/cover no-repeat!important}
+.nba-arena-view::before,.stadium-arena-view::before{animation:fo-backdrop-breath var(--bg-motion-duration,43s) ease-in-out infinite alternate!important;transform-origin:var(--bg-anchor,50% 50%);filter:blur(.8px)!important;will-change:transform}
+@keyframes fo-backdrop-breath{0%{transform:scale(1.035) translate(0,0)}100%{transform:scale(1.13) translate(var(--bg-drift-x,2%),var(--bg-drift-y,-1%))}}
+@media(prefers-reduced-motion:reduce){.show[data-look]::before,.nba-arena-view::before,.stadium-arena-view::before{animation:none!important;transform:none!important;will-change:auto}}
+
+/* V2.7 — court renderer is a separate layer projected from floor and upright
+   basket geometry. No play notification covers the court. */
+.show[data-sport="basketball"][data-scene="field"] .scene-head{display:none}
+.show[data-sport="basketball"][data-scene="field"] .nba-courtside-layout{grid-template-rows:minmax(0,1fr) minmax(0,31%);grid-template-columns:minmax(0,3.02fr) minmax(0,1fr)}
+.show[data-sport="basketball"][data-scene="field"] .nba-court-panel{grid-template-rows:auto minmax(0,1fr) auto!important;border:1px solid #99b1cf85}
+.nba-arena-view{display:block;position:relative;min-height:0}
+.court-model{position:absolute;inset:0;z-index:2;pointer-events:none;transform-origin:50% 55%;overflow:visible}
+.court-model canvas{display:block;width:100%;height:100%}
+.nba-arena-view .arena-rail.back{top:2%;height:6%;left:4%;right:4%;font-size:calc(.82 * var(--fo-unit));text-shadow:0 1px 4px #000;z-index:3}
+.nba-arena-view .shot-legend{font-size:calc(.83 * var(--fo-unit));font-weight:900;bottom:1.35%;padding:calc(.13 * var(--fo-unit)) calc(.35 * var(--fo-unit));background:#091525ec}
+.arena-illustration{position:absolute;right:1.2%;bottom:1.4%;z-index:4;color:#f7fbff;background:#0b192ce8;font-weight:850;font-size:calc(.73 * var(--fo-unit));padding:calc(.14 * var(--fo-unit)) calc(.32 * var(--fo-unit));border-radius:4px}
+.show[data-sport="basketball"][data-scene="field"] .field-top .nba-court-title strong{font-size:calc(1.30 * var(--fo-unit))}
+.nba-court-panel .nba-court-title small{font-size:calc(.94 * var(--fo-unit));font-weight:900}
+.nba-court-panel .nba-court-tag .brand-sign{font-size:calc(.75 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-court-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding:0}
+.nba-event-ribbon{display:grid;grid-template-columns:calc(3.8 * var(--fo-unit)) minmax(0,1fr) auto;align-items:center;gap:calc(.48 * var(--fo-unit));height:calc(3.05 * var(--fo-unit));background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 50%,#162b43),#102031 55%);border:1px solid #9ab6d454;border-left:calc(.32 * var(--fo-unit)) solid var(--pc);border-radius:calc(.30 * var(--fo-unit));overflow:hidden;padding:0 calc(.45 * var(--fo-unit)) 0 calc(.23 * var(--fo-unit))}
+.nba-ribbon-portrait{height:100%;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.nba-ribbon-portrait img{height:100%;width:100%;object-fit:contain;object-position:50% 80%;max-height:calc(3.1 * var(--fo-unit))}
+.nba-ribbon-main{min-width:0;display:grid;gap:calc(.17 * var(--fo-unit));line-height:1.1}
+.nba-ribbon-main small{font-size:calc(.78 * var(--fo-unit));font-weight:900;color:#cfe2f7;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nba-ribbon-main b{font-size:calc(1.06 * var(--fo-unit));font-weight:950;color:#fff;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.nba-ribbon-stats{display:flex;gap:calc(.35 * var(--fo-unit))}
+.nba-ribbon-stats span{display:grid;text-align:center;min-width:calc(2.0 * var(--fo-unit));line-height:1.08}
+.nba-ribbon-stats strong{font-size:calc(1.16 * var(--fo-unit));font-weight:1000;color:white}
+.nba-ribbon-stats small{font-size:calc(.72 * var(--fo-unit));font-weight:900;color:#d3e5f7}
+.nba-court-meta{display:flex;align-items:center;justify-content:space-between;gap:calc(.45 * var(--fo-unit));padding:calc(.15 * var(--fo-unit)) calc(.2 * var(--fo-unit)) 0;font-weight:900;font-size:calc(.72 * var(--fo-unit));color:#e0edfd;white-space:nowrap}
+.show[data-sport="basketball"][data-scene="field"] .nba-player-card{background:radial-gradient(ellipse at 45% 22%,color-mix(in srgb,var(--tc) 45%,#8393a9) 0%,color-mix(in srgb,var(--tc) 39%,#13273b) 48%,#122337 88%);border-color:#adbed473}
+.show[data-sport="basketball"][data-scene="field"] .nba-player-portrait img{width:100%;height:118%;max-height:118%;object-position:50% 100%}
+.show[data-sport="basketball"][data-scene="field"] .nba-player-name{font-size:calc(1.18 * var(--fo-unit));min-height:calc(1.25 * var(--fo-unit));font-weight:1000}
+.show[data-sport="basketball"][data-scene="field"] .nba-player-stats strong{font-size:calc(1.45 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-player-stats small{font-size:calc(.80 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-player-number{font-size:calc(.74 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-team-rail>header b{font-size:calc(1.17 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card>b{font-size:calc(1.20 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card p{font-size:calc(1.02 * var(--fo-unit));font-weight:800}
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card small{font-size:calc(.85 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-quarter-panel h2{font-size:calc(1.10 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-quarter-panel .quarter-table{font-size:calc(1.02 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-quarter-panel .quarter-table th{font-size:calc(.83 * var(--fo-unit))}
+.show[data-sport="basketball"][data-scene="field"] .nba-quarter-panel .quarter-table td{font-weight:950}
+@media(max-aspect-ratio:5/4){.show[data-sport="basketball"][data-scene="field"] .nba-courtside-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,27%) minmax(0,33%)}.nba-ribbon-stats{display:none}}
+/* Compact, complete play cards at both browser and OBS aspect ratios. */
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card{padding:calc(.27 * var(--fo-unit)) calc(.44 * var(--fo-unit));gap:calc(.11 * var(--fo-unit));justify-content:flex-start}
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card>div{flex:0 0 auto;line-height:1}
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card>b{flex:0 0 auto;line-height:1.05}
+.show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card p{font-size:calc(.98 * var(--fo-unit));line-height:1.12;-webkit-line-clamp:2;flex:none;max-height:2.24em}
+.show[data-sport="basketball"][data-scene="field"] .nba-court-title{flex:1;min-width:0;flex-wrap:nowrap}
+.show[data-sport="basketball"][data-scene="field"] .nba-court-title small{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.show[data-sport="basketball"][data-scene="field"] .nba-court-panel .wp-mini{flex:0 1 35%}

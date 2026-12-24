@@ -1,26 +1,35 @@
+import {PRESET_COUNT,presetLabel,normalizePresentation} from './pregame-presentation.js?v=3.6';
 import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc} from "./data.js";
+import {normalizeFieldDelay} from "./broadcast-engine.js?v=3.2";
 import {setupYoutube} from "./youtube.js";
-import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=2.5";
+import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=2.6";
 import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
 import {createAudioPlayer} from "./audio.js";
 import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
-import {DashboardClock,setMoroccoOffset,getMoroccoOffset,offsetLabel} from "./dashboard-clock.js";
-const $=id=>document.getElementById(id),game=$("game"),preview=$("preview"),settingKeys=["theme","interval","density","mv","sv","ticker-mode","ticker-speed"];
+import {DashboardClock,setMoroccoOffset,getMoroccoOffset,offsetLabel} from "./dashboard-clock.js?v=2.6";
+const $=id=>document.getElementById(id),game=$("game"),preview=$("preview"),settingKeys=["theme","interval","density","mv","sv","ticker-mode","ticker-speed","shotTraceMode","camera","preStyle"];
+for(let i=0;i<PRESET_COUNT;i++)$("preStyle").add(new Option(presetLabel(i),String(i)));
 let events=[],rankings=[],epoch=0,loadingBoard=false,league=leagueKey(new URLSearchParams(location.search).get("league")),mode="active",lastFetch=0,sortBy="soonest";
 const selections=new Map();const selectionKey=()=>league+":"+mode;
 const boardCache=new Map();
 const dashboardClock=new DashboardClock(), dashboardNow=()=>dashboardClock.now();
-try{setMoroccoOffset(localStorage.getItem("fo2-morocco-offset")||"60")}catch{}
-const clockUrl=()=>{const u=new URL("index.html",location.href);u.searchParams.set("clock",String(Date.now()));return u.href};
+try{setMoroccoOffset(localStorage.getItem("fo2-morocco-clock-v26")||"auto")}catch{}
+const clockUrl=()=>new URL("index.html",location.href).href;
 let updatedAt=null,updatedPartial=false;
-function renderClock(){const el=$("morocco-now");if(el)el.textContent=casablancaTime(dashboardNow())+" "+offsetLabel();$("clock-source").textContent=dashboardClock.synced?"Synced with site clock":"Device clock";if(updatedAt!=null)$("priority-updated").textContent=(updatedPartial?"Partial feed · ":"Updated ")+casablancaTime(updatedAt)+" "+offsetLabel()}
-async function syncDashboardClock(force=false){await dashboardClock.sync(clockUrl(),force);renderClock()}
+function clockSuspect(){return !dashboardClock.synced&&events.some(e=>state(competition(e))==="in"&&(scheduledStart(e)??-Infinity)>dashboardNow()+120000)}
+function dashboardCountdown(start){return clockSuspect()?"Clock check needed":countdownText(start,dashboardNow())}
+function renderClock(){const el=$("morocco-now");if(el)el.textContent=casablancaTime(dashboardNow())+" "+offsetLabel(dashboardNow());const cs=$("clock-source"),drift=Math.round(Math.abs(dashboardClock.drift)/60000);cs.textContent=dashboardClock.synced?(dashboardClock.source==="server"?"Server clock synced":"Site clock synced")+(drift>=1?" · device differed by "+drift+"m":""):(clockSuspect()?"Clock mismatch · check device":"Device clock · not verified");cs.classList.toggle("clock-warning",!dashboardClock.synced);if(updatedAt!=null)$("priority-updated").textContent=(updatedPartial?"Partial feed · ":"Updated ")+casablancaTime(updatedAt)+" "+offsetLabel(updatedAt)}
+async function syncDashboardClock(force=false){const before=dashboardNow(),wasSynced=dashboardClock.synced;await dashboardClock.sync(clockUrl(),force,new URL("api/time",location.href).href);const correction=dashboardNow()-before;if(!wasSynced&&dashboardClock.synced&&updatedAt!=null&&Math.abs(correction)>30000)updatedAt+=correction;updateCountdowns()}
 
 try{if(localStorage.getItem("fo2-priority-sort")==="score")sortBy="score"}catch{}
 const youtube=setupYoutube(()=>events.find(e=>String(e.id)===game.value),config,()=>league);
-try{let saved=JSON.parse(localStorage.getItem("flagged-out-broadcast-v2")||"{}");for(let k of settingKeys)if(saved[k]!==undefined)$(k).value=saved[k];for(let k of ["ticker","court","music","sfx","recap"])if(typeof saved[k]==="boolean")$(k).checked=saved[k]}catch{}
-const readDelay=()=>{try{const x=localStorage.getItem("fo2-field-delay-"+league);return x===null?(league==="nba"?"0":"10"):x}catch{return league==="nba"?"0":"10"}};
-function config(){return {recap:$("recap").checked,fieldDelay:$("field-delay").value,tickerMode:$("ticker-mode").value,tickerSpeed:$("ticker-speed").value,theme:$("theme").value,interval:$("interval").value,density:$("density").value,ticker:$("ticker").checked,court:$("court").checked,music:$("music").checked,mv:Number($("mv").value),sfx:$("sfx").checked,sv:Number($("sv").value)}}
+try{let saved=JSON.parse(localStorage.getItem("flagged-out-broadcast-v2")||"{}");for(let k of settingKeys)if(saved[k]!==undefined)$(k).value=saved[k];for(let k of ["ticker","music","sfx","recap","shotTrace","shotZoom"])if(typeof saved[k]==="boolean")$(k).checked=saved[k]}catch{}
+$("preStyle").value=normalizePresentation($("preStyle").value);
+const readDelay=()=>{const fallback=league==="nba"?0:10;try{return normalizeFieldDelay(localStorage.getItem("fo2-field-delay-"+league),fallback)}catch{return fallback}};
+function setDelayControls(){const delay=String(readDelay()),select=$("field-delay");const preset=[...select.options].some(o=>o.value===delay);select.value=preset?delay:"custom";$("custom-delay").value=preset?(delay==="0"?"50":delay):delay;$("custom-delay-wrap").hidden=preset}
+function selectedDelay(){return normalizeFieldDelay($("field-delay").value==="custom"?$("custom-delay").value:$("field-delay").value,readDelay())}
+function saveDelay(){const delay=selectedDelay();$("custom-delay").value=String(delay);try{localStorage.setItem("fo2-field-delay-"+league,String(delay))}catch{}sync()}
+function config(){return {preStyle:normalizePresentation($("preStyle").value),camera:$("camera").value,recap:$("recap").checked,shotTrace:$("shotTrace").checked,shotZoom:$("shotZoom").checked,shotTraceMode:$("shotTraceMode").value,fieldDelay:selectedDelay(),tickerMode:$("ticker-mode").value,tickerSpeed:$("ticker-speed").value,theme:$("theme").value,interval:$("interval").value,density:$("density").value,ticker:$("ticker").checked,music:$("music").checked,mv:Number($("mv").value),sfx:$("sfx").checked,sv:Number($("sv").value)}}
 const audition=createAudioPlayer({settings:config(),preview:true,onError:()=>{$("audio-feedback").textContent="Audio preview unavailable. Try again."}});
 function updateAudioControls(){
  const c=config();audition.update(c);$("mv-value").textContent=c.mv+"%";$("sv-value").textContent=c.sv+"%";
@@ -30,8 +39,8 @@ function updateAudioControls(){
 function stopAudition(){audition.stopMusic();updateAudioControls()}
 $("music-preview").onclick=async()=>{if(audition.playing){stopAudition();$("audio-feedback").textContent="Music preview stopped."}else{const ok=await audition.startMusic();updateAudioControls();$("audio-feedback").textContent=ok?"Playing background music at selected volume.":"Audio preview could not start."}};
 $("sfx-preview").onclick=async()=>{const ok=await audition.testCue();$("audio-feedback").textContent=ok?"Gentle three-point notification.":"Audio preview could not start."};
-function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","25");for(let k in c){if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
-function sync(){highlightRanking();try{localStorage.setItem("flagged-out-broadcast-v2",JSON.stringify({...config(),"ticker-mode":$("ticker-mode").value,"ticker-speed":$("ticker-speed").value}))}catch{}updateAudioControls();if(game.value&&events.some(e=>String(e.id)===game.value)){let next=url(undefined,true);if(preview.src!==next)preview.src=next;$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=false;selections.set(selectionKey(),game.value);youtube.selectionChanged(league+":"+game.value);$("previewstatus").textContent=mode==="results"?"Final game report":"Match feed · active"}else{$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=true;preview.src=url("pre",true);$("previewstatus").textContent="No active matchup";youtube.selectionChanged("")}}
+function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","35");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&league!=="nba")continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
+function sync(){$("shotTraceMode").disabled=!$("shotTrace").checked;highlightRanking();try{localStorage.setItem("flagged-out-broadcast-v2",JSON.stringify({...config(),"ticker-mode":$("ticker-mode").value,"ticker-speed":$("ticker-speed").value}))}catch{}updateAudioControls();if(game.value&&events.some(e=>String(e.id)===game.value)){let next=url(undefined,true);if(preview.src!==next)preview.src=next;$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=false;selections.set(selectionKey(),game.value);youtube.selectionChanged(league+":"+game.value);$("previewstatus").textContent=mode==="results"?"Final game report":"Match feed · active"}else{$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=true;preview.src=url("pre",true);$("previewstatus").textContent="No active matchup";youtube.selectionChanged("")}}
 updateAudioControls();
 function logoFor(team){const u=leagueLogo(team,league);return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':""}
 function rankLabel(item){return item.score===null?item.tier:item.score+"% · "+item.tier}
@@ -44,9 +53,9 @@ function renderRanking(){
   const e=item.event,c=competition(e),[a,b]=ordered(c);const score=item.score;
   const value=score===null?"—":score+"%";
   const level=item.level||"closed",pre=state(c)==="pre",start=scheduledStart(e);
-  const countdown=pre?'<div class="priority-timing"><span class="priority-local-time">'+esc(item.localTime)+'</span><span class="priority-countdown" role="timer" aria-live="off" data-countdown="'+(start??"")+'">'+esc(countdownText(start,dashboardNow()))+'</span></div>':"";
+  const countdown=pre?'<div class="priority-timing"><span class="priority-local-time">'+esc(item.localTime)+'</span><span class="priority-countdown" role="timer" aria-live="off" data-countdown="'+(start??"")+'">'+esc(dashboardCountdown(start))+'</span></div>':"";
   const context=pre?'<div class="priority-context"><span>Scheduled</span><span>'+esc(item.reason)+'</span></div>':'<div class="priority-context"><span>'+esc(item.status)+'</span><span>'+esc(item.reason)+'</span></div>';
-  return '<button type="button" class="priority-item '+level+'" data-game="'+esc(String(e.id))+'" aria-pressed="false" title="'+esc(rankTitle(item))+'"><div class="priority-match">'+logoFor(a.team)+'<strong>'+esc(leagueCode(a.team,league))+'</strong><span class="match-vs">vs</span>'+logoFor(b.team)+'<strong>'+esc(leagueCode(b.team,league))+'</strong></div><div class="priority-score"><strong>'+esc(value)+'</strong><span>'+esc(item.tier)+'</span></div>'+context+countdown+(!pre&&mode==="active"&&item.localTime!==item.status?'<div class="priority-schedule">'+esc("Scheduled · "+item.localTime)+'</div>':'')+'<div class="priority-meter"><i style="width:'+(score??0)+'%"></i></div></button>'
+  return '<button type="button" class="priority-item '+level+'" data-game="'+esc(String(e.id))+'" aria-pressed="false" title="'+esc(rankTitle(item))+'"><div class="priority-match">'+logoFor(a.team)+'<strong>'+esc(leagueCode(a.team,league))+'</strong><span class="match-vs">vs</span>'+logoFor(b.team)+'<strong>'+esc(leagueCode(b.team,league))+'</strong></div><div class="priority-score"><strong>'+esc(value)+'</strong><span>'+esc(item.tier)+'</span></div>'+context+countdown+(!pre&&mode==="active"&&state(c)==="in"?'<div class="priority-schedule">'+esc(c.status?.type?.shortDetail||c.status?.type?.detail||"In progress")+'</div>':'')+'<div class="priority-meter"><i style="width:'+(score??0)+'%"></i></div></button>'
  }).join("");
  for(const el of root.querySelectorAll("button[data-game]"))el.onclick=()=>{game.value=el.dataset.game;sync();};
  highlightRanking();
@@ -54,7 +63,7 @@ function renderRanking(){
 function updateCountdowns(){
  renderClock();const now=dashboardNow();
  for(const el of $("priority-list").querySelectorAll("[data-countdown]")){
-  const value=countdownText(el.dataset.countdown,now);
+  const value=dashboardCountdown(el.dataset.countdown);
   if(el.textContent!==value)el.textContent=value;
  }
 }
@@ -71,15 +80,16 @@ function setRankTimestamp(partial=false){updatedAt=dashboardNow();updatedPartial
 function emptyMessage(){return mode==="active"?"No live games or games starting within 5 hours.":mode==="upcoming"?"No upcoming games in the next 7 days.":"No completed games within the past 7 days."}
 function setWorkspace(){
  const label=leagueInfo(league).label,football=league!=="nba";
- $("field-delay").value=readDelay();$("delay-league").textContent=label;
+ $("nba-trace-setting").hidden=football;
+ setDelayControls();$("delay-league").textContent=label;
  for(const b of document.querySelectorAll("[data-league]")){const active=b.dataset.league===league;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active))}
- $("priority-title").textContent=label+(mode==="results"?" results":" match priorities");$("priority-subtitle").textContent=(mode==="active"?"Live and starting within 5 hours · estimated live potential":mode==="upcoming"?"Next 7 days · estimated live potential":"Completed games · past 7 days")+" · Casablanca "+offsetLabel();
+ $("priority-title").textContent=label+(mode==="results"?" results":" match priorities");$("priority-subtitle").textContent=(mode==="active"?"Live and starting within 5 hours · estimated live potential":mode==="upcoming"?"Next 7 days · estimated live potential":"Completed games · past 7 days")+" · Casablanca "+offsetLabel(dashboardNow());
  $("interval").querySelector('option[value="5"]').textContent=football?"Fast · 3s scoreboard / 5s stats":"Fast · 5 sec";
  $("broadcast-note").textContent=football?"Open a match in a browser or OBS. In Fast mode the scoreboard is checked about every 3 seconds and full stats every 5 seconds during play. ESPN can report events later. The field depicts only reported positions and last-play data; it is not player tracking. Team graphics and player photos are editorial references.":"Choose a match and open its own page in a browser or OBS. The match page has no studio controls. Fast mode checks every 5 seconds. The provider may cache updates or report them later; a recorded sample is visibly labeled. Team graphics and player images are editorial references from ESPN and their respective rights holders.";
- $("ticker-label").textContent="Show cross-league scores and headlines";$("court-label").textContent=football?"Show game field with reported drive position":"Show shot location inside play-by-play";
+ $("ticker-label").textContent="Show cross-league scores and headlines";
  $("preview-pre-label").textContent=football?"Pre-game desk, standings, leaders and injury report when available.":"Season leaders, team statistics, injury report, last five, season series.";
- $("preview-live-label").textContent=football?"Persistent field, buffered event popups, drive and offense leaders.":"Persistent shot chart, on-court players, temporary play popups and recent plays.";
- $("sample-actions").hidden=false;$("schedule-mode").value=mode;$("priority-sort-wrap").hidden=mode==="results";$("priority-sort").value=sortBy;
+ $("preview-live-label").textContent=football?"Persistent field, buffered event popups, drive and offense leaders.":"Persistent illustrated court, on-court player stats, reported shots and recent plays.";
+ $("sample-actions").hidden=false;$("shot-demo").hidden=league!=="nba";$("schedule-mode").value=mode;$("priority-sort-wrap").hidden=mode==="results";$("priority-sort").value=sortBy;
 }
 async function refresh({quiet=false,force=false}={}){
  if(loadingBoard&&!force)return;const e=++epoch,l=league,m=mode,chosen=game.value||selections.get(selectionKey());loadingBoard=true;lastFetch=Date.now();
@@ -96,7 +106,7 @@ async function refresh({quiet=false,force=false}={}){
  }
  $("conn").textContent=failures.length===dates.length?"Stale · last known":failures.length?"Partial feed":"Feed connected";renderRanking();setRankTimestamp(failures.length>0);sync();
 }
-function changeWorkspace(l,m){if(l===league&&m===mode)return;if(game.value)selections.set(selectionKey(),game.value);league=l;mode=m;$("field-delay").value=readDelay();events=[];rankings=[];game.textContent="";sync();setWorkspace();const u=new URL(location.href);u.searchParams.set("league",league);history.replaceState(null,"",u);void refresh({force:true})}
+function changeWorkspace(l,m){if(l===league&&m===mode)return;if(game.value)selections.set(selectionKey(),game.value);league=l;mode=m;setDelayControls();events=[];rankings=[];game.textContent="";sync();setWorkspace();const u=new URL(location.href);u.searchParams.set("league",league);history.replaceState(null,"",u);void refresh({force:true})}
 for(const b of document.querySelectorAll("[data-league]"))b.onclick=()=>changeWorkspace(leagueKey(b.dataset.league),"active");
 $("schedule-mode").onchange=()=>changeWorkspace(league,$("schedule-mode").value);
 $("priority-sort").onchange=()=>{
@@ -107,13 +117,13 @@ $("priority-sort").onchange=()=>{
  rankings=sortPriorities(rankings,mode,sortBy);
  rebuildGameOptions(chosen);renderRanking();
 };
-$("refresh").onclick=()=>refresh({force:true});game.onchange=sync;for(let k of [...settingKeys,"ticker","court","music","sfx","recap"])$(k).onchange=sync;for(let k of ["mv","sv"])$(k).oninput=sync; $("field-delay").onchange=()=>{try{localStorage.setItem("fo2-field-delay-"+league,$("field-delay").value)}catch{}sync()};
-$("open").onclick=()=>{stopAudition();window.open(url(),"_blank","noopener")};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url());$("feedback").textContent="OBS URL copied."}catch{$("feedback").textContent=url()}};$("replay").onclick=()=>{stopAudition();window.open(url("live"),"_blank","noopener")};$("pregame").onclick=()=>{stopAudition();window.open(url("pre"),"_blank","noopener")};$("half-demo").onclick=()=>{stopAudition();window.open(url("half"),"_blank","noopener")};$("timeout-demo").onclick=()=>{stopAudition();window.open(url("timeout"),"_blank","noopener")};$("final-demo").onclick=()=>{stopAudition();window.open(url("final"),"_blank","noopener")};
+$("refresh").onclick=async()=>{await syncDashboardClock(true);return refresh({force:true})};game.onchange=sync;for(let k of [...settingKeys,"ticker","music","sfx","recap","shotTrace","shotZoom"])$(k).onchange=sync;for(let k of ["mv","sv"])$(k).oninput=sync; $("field-delay").onchange=()=>{const custom=$("field-delay").value==="custom";$("custom-delay-wrap").hidden=!custom;if(custom){$("custom-delay").focus();$("custom-delay").select()}saveDelay()};$("custom-delay").onchange=saveDelay;$("custom-delay").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveDelay();$("custom-delay").blur()}};
+$("open").onclick=()=>{stopAudition();window.open(url(),"_blank","noopener")};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url());$("feedback").textContent="OBS URL copied."}catch{$("feedback").textContent=url()}};$("replay").onclick=()=>{stopAudition();window.open(url("live"),"_blank","noopener")};$("pregame").onclick=()=>{stopAudition();window.open(url("pre"),"_blank","noopener")};$("shot-demo").onclick=()=>{stopAudition();const u=new URL(url("shot",true));u.searchParams.set("league","nba");u.searchParams.set("fieldDelay","0");u.searchParams.set("shotTrace","1");u.searchParams.set("shotTraceMode","made");u.searchParams.set("shotZoom","1");window.open(u.href,"_blank","noopener")};$("half-demo").onclick=()=>{stopAudition();window.open(url("half"),"_blank","noopener")};$("timeout-demo").onclick=()=>{stopAudition();window.open(url("timeout"),"_blank","noopener")};$("final-demo").onclick=()=>{stopAudition();window.open(url("final"),"_blank","noopener")};
 $("morocco-offset").value=String(getMoroccoOffset());
-$("morocco-offset").onchange=()=>{setMoroccoOffset($("morocco-offset").value);try{localStorage.setItem("fo2-morocco-offset",String(getMoroccoOffset()))}catch{}setWorkspace();if(events.length){const chosen=game.value;rankings=sortPriorities(rankLeague(events,league,mode,dashboardNow()),mode,sortBy);rebuildGameOptions(chosen);renderRanking()}renderClock()};
+$("morocco-offset").onchange=()=>{setMoroccoOffset($("morocco-offset").value);try{localStorage.setItem("fo2-morocco-clock-v26",String(getMoroccoOffset()))}catch{}setWorkspace();if(events.length){const chosen=game.value;rankings=sortPriorities(rankLeague(events,league,mode,dashboardNow()),mode,sortBy);rebuildGameOptions(chosen);renderRanking()}renderClock()};
 setWorkspace();renderClock();syncDashboardClock(true).then(()=>refresh());
 
 const countdownTimer=setInterval(updateCountdowns,1000);
-const rankingTimer=setInterval(()=>{if(mode==="active"||Date.now()-lastFetch>=120000)refresh({quiet:true});void syncDashboardClock()},30000);
+const rankingTimer=setInterval(async()=>{await syncDashboardClock();if(mode==="active"||Date.now()-lastFetch>=120000)refresh({quiet:true})},30000);
 addEventListener("visibilitychange",()=>{if(!document.hidden){updateCountdowns();syncDashboardClock().then(()=>refresh({quiet:true}))}});
 addEventListener("pagehide",()=>{clearInterval(rankingTimer);clearInterval(countdownTimer);audition.stop()});

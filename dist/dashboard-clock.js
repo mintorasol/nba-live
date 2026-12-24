@@ -1,44 +1,22 @@
-// Dashboard presentation is independent from the UTC game instant.
-// The preferred offset is explicitly chosen by the operator, not inferred from
-// a stale timezone database. A same-origin server Date is used if available.
-export const DEFAULT_MOROCCO_OFFSET=60;
+export const DEFAULT_MOROCCO_OFFSET='auto';
 let offset=DEFAULT_MOROCCO_OFFSET;
-export function setMoroccoOffset(value){offset=String(value)==='0'?0:60;return offset}
+export function setMoroccoOffset(value){const v=String(value);offset=v==='0'||v==='60'?v:'auto';return offset}
 export const getMoroccoOffset=()=>offset;
-export const offsetLabel=()=>offset===60?'UTC+1':'UTC+0';
-const dateFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-export function formatMoroccoTime(value,minutes=offset){
- const t=value==null?NaN:new Date(value).getTime();
- if(!Number.isFinite(t))return 'Time unavailable';
- const p=Object.fromEntries(dateFmt.formatToParts(new Date(t+minutes*60000)).map(({type,value})=>[type,value]));
- return p.weekday+' '+p.day+' '+p.month+' · '+p.hour+':'+p.minute;
-}
-export function serverInstant(header,rtt,age=0){
- const date=Date.parse(header||'');
- if(!Number.isFinite(date)||!Number.isFinite(rtt)||rtt<0||rtt>5000||age>0)return null;
- // HTTP Date has second precision. Use the middle of the second and estimate
- // half the observed round-trip latency.
- return date+500+rtt/2;
-}
+const opts={weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
+const utcFmt=new Intl.DateTimeFormat('en-GB',{...opts,timeZone:'UTC'}),maFmt=new Intl.DateTimeFormat('en-GB',{...opts,timeZone:'Africa/Casablanca'}),zoneFmt=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',timeZoneName:'shortOffset'});
+export function offsetLabel(value=Date.now(),mode=offset){if(String(mode)==='0')return 'UTC+0';if(String(mode)==='60')return 'UTC+1';const z=zoneFmt.formatToParts(new Date(value)).find(p=>p.type==='timeZoneName')?.value||'GMT';return z==='GMT'||z==='UTC'?'UTC+0':z.replace('GMT','UTC').replace('−','-')}
+export function formatMoroccoTime(value,mode=offset){const t=value==null?NaN:new Date(value).getTime();if(!Number.isFinite(t))return 'Time unavailable';const v=String(mode),auto=v!=='0'&&v!=='60',p=Object.fromEntries((auto?maFmt:utcFmt).formatToParts(new Date(t+(auto?0:Number(v)*60000))).map(({type,value})=>[type,value]));return p.weekday+' '+p.day+' '+p.month+' · '+p.hour+':'+p.minute}
+export function serverInstant(header,rtt,age=0){const d=Date.parse(header||'');if(!Number.isFinite(d)||!Number.isFinite(rtt)||rtt<0||rtt>5000||!Number.isFinite(age)||age<0||age>5)return null;return d+age*1000+500+rtt/2}
+function fresh(url){return url+(url.includes('?')?'&':'?')+'clock='+Date.now()+'-'+Math.random().toString(36).slice(2)}
+function plausible(t,wall){return Number.isFinite(t)&&t>0&&Math.abs(t-wall)<7*86400000}
 export class DashboardClock{
- constructor({wall=()=>Date.now(),mono=()=>performance.now(),fetcher=(u,o)=>fetch(u,o)}={}){
-  this.wall=wall;this.mono=mono;this.fetcher=fetcher;this.anchor=null;this.pending=null;this.lastAttempt=-Infinity;
- }
+ constructor({wall=()=>Date.now(),mono=()=>performance.now(),fetcher=(u,o)=>fetch(u,o)}={}){this.wall=wall;this.mono=mono;this.fetcher=fetcher;this.anchor=null;this.pending=null;this.lastAttempt=-Infinity;this.source=null}
  now(){return this.anchor?this.anchor.utc+(this.mono()-this.anchor.mono):this.wall()}
  get synced(){return !!this.anchor}
- sync(url,force=false){
-  if(this.pending)return this.pending;
-  if(!force&&this.mono()-this.lastAttempt<5*60000)return Promise.resolve(this.synced);
-  this.lastAttempt=this.mono();
-  this.pending=(async()=>{
-   try{
-    const start=this.mono(),res=await this.fetcher(url,{method:'HEAD',cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(2500)}),end=this.mono();
-    if(!res.ok)return this.synced;
-    const utc=serverInstant(res.headers.get('date'),end-start,Number(res.headers.get('age')||0));
-    // An unexpectedly ancient response may be stale instead of a valid clock.
-    if(utc!==null&&Math.abs(utc-this.wall())<86400000)this.anchor={utc,mono:end};
-   }catch{}return this.synced;
-  })().finally(()=>{this.pending=null});
-  return this.pending;
- }
+ get drift(){return this.now()-this.wall()}
+ async request(url,method,json=false){const start=this.mono(),r=await this.fetcher(fresh(url),{method,cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(2500)});if(!r.ok)return false;let utc,end;
+ if(json){if(!String(r.headers.get('content-type')||'').includes('application/json'))return false;const d=await r.json();end=this.mono();const rtt=end-start;if(d?.source!=='flagged-out-server-clock-v1'||!Number.isFinite(d.epochMs)||rtt<0||rtt>5000||Number(r.headers.get('age')||0)>0)return false;utc=d.epochMs+rtt/2}
+ else{end=this.mono();utc=serverInstant(r.headers.get('date'),end-start,Number(r.headers.get('age')||0))}
+ if(!plausible(utc,this.wall()))return false;this.anchor={utc,mono:end};this.source=json?'server':'http';return true}
+ sync(url,force=false,apiUrl='/api/time'){if(this.pending)return this.pending;if(!force&&this.mono()-this.lastAttempt<(this.synced?300000:30000))return Promise.resolve(this.synced);this.lastAttempt=this.mono();this.pending=(async()=>{if(apiUrl){try{if(await this.request(apiUrl,'GET',true))return true}catch{}}for(const method of ['HEAD','GET'])try{if(await this.request(url,method))return true}catch{}return this.synced})().finally(()=>{this.pending=null});return this.pending}
 }

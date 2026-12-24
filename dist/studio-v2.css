@@ -12,3 +12,7 @@ body.studio{background:#eaf0f2;color:#17252d;font-family:Inter,Arial,sans-serif}
 .priority-clocks .priority-updated{max-width:100%;font-size:11px;white-space:normal}
 .clock-offset{display:flex!important;align-items:center;gap:6px;font-size:11px!important;margin:0!important;color:#60748c}
 .clock-offset select{width:auto!important;min-width:0;padding:4px 6px!important;font-size:11px;border-radius:5px}
+.now-clock small.clock-warning{color:#ad5e16;font-size:11px}
+
+.delay-input{display:flex;align-items:center;gap:8px}.delay-input input{width:100%;min-width:0;padding:10px 12px;border:1px solid #adbdce;border-radius:7px;background:#fff;color:#17394a;font:800 15px Inter,Arial,sans-serif}.delay-input span{font-size:12px;font-weight:800;color:#435d70}
+#custom-delay-wrap[hidden]{display:none}#nba-trace-setting #shotZoom{margin-right:3px}

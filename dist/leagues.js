@@ -1,7 +1,7 @@
 import {fetchJson,safeLogo,safePhoto,teamCode,competition,ordered,state,record,dayET,etTime} from "./data.js";
 import {windowDates,windowEvents,windowStatus} from "./window.js";
 import {rankedMatches} from "./potential.js";
-import {formatMoroccoTime} from "./dashboard-clock.js";
+import {formatMoroccoTime} from "./dashboard-clock.js?v=2.6";
 export const LEAGUES=Object.freeze({nba:{label:"NBA",sport:"basketball",path:"basketball/nba"},nfl:{label:"NFL",sport:"football",path:"football/nfl"},ncaaf:{label:"NCAAF",sport:"football",path:"football/college-football"}});
 export const leagueKey=v=>Object.hasOwn(LEAGUES,v)?v:"nba",leagueInfo=v=>LEAGUES[leagueKey(v)];
 const base="https://site.api.espn.com/apis/site/v2/sports/";

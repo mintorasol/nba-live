@@ -1,0 +1,91 @@
+/* Flagged Out 2.8 • larger scores, score-state accents and a tactile shot trace. */
+/* Give the score ticker a proper broadcast-sized strip, without letterboxing. */
+.show[data-sport][data-scene="field"][data-phase="live"][data-ticker="visible"]{grid-template-rows:14% 72% 4% 10%}
+.show .ticker-track{padding:calc(.19 * var(--fo-unit)) 0}
+.show .ticker-label{width:calc(7.4 * var(--fo-unit));font-size:calc(1.22 * var(--fo-unit));font-weight:1000;line-height:1.04}
+.show .ticker-label small{font-size:calc(.71 * var(--fo-unit));line-height:1.08;font-weight:900;text-align:center;max-width:95%;letter-spacing:0}
+.show .ticker-brand{width:calc(4.45 * var(--fo-unit))}
+.show .ticker-brand .brand-sign img{width:calc(3.6 * var(--fo-unit));height:calc(3.6 * var(--fo-unit))}
+.show .ticker-lane .ticker-card{width:calc(24.25 * var(--fo-unit));min-width:calc(24.25 * var(--fo-unit));gap:calc(.13 * var(--fo-unit));padding:calc(.17 * var(--fo-unit)) calc(.34 * var(--fo-unit));position:relative;isolation:isolate;overflow:hidden}
+.show .ticker-card header{height:calc(.93 * var(--fo-unit))}
+.show .ticker-card header small{font-size:calc(.76 * var(--fo-unit));line-height:1.1;padding:calc(.06 * var(--fo-unit)) calc(.25 * var(--fo-unit));font-weight:1000}
+.show .ticker-card .tstatus{font-size:calc(.87 * var(--fo-unit));font-weight:950}
+.show .ticker-card section{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(.30 * var(--fo-unit));min-height:0}
+.show[data-sport][data-scene] .ticker-card .ticker-team{grid-template-columns:calc(3.15 * var(--fo-unit)) minmax(0,1fr) auto;gap:calc(.23 * var(--fo-unit));padding:0 calc(.26 * var(--fo-unit));min-width:0;min-height:0;border:1px solid #d8e6f128}
+.show[data-sport][data-scene] .ticker-card .ticker-team .logo-wrap{width:calc(3.15 * var(--fo-unit));height:calc(3.15 * var(--fo-unit));max-height:100%;align-self:center;overflow:visible}
+.show .ticker-card .ticker-team b{font-size:calc(1.13 * var(--fo-unit));font-weight:1000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.show .ticker-card .ticker-team strong{font-size:calc(2.02 * var(--fo-unit));letter-spacing:-.03em;color:#f8fcff;font-weight:1000;font-variant-numeric:tabular-nums;line-height:1;position:relative;z-index:2}
+.show .ticker-card .ticker-team.ticker-leading{background:linear-gradient(120deg,#162d4c,#17273a);border-color:#dcae605e}
+.show .ticker-card .ticker-team.ticker-leading strong{color:#ffdc91}
+.show .ticker-news{width:calc(33.5 * var(--fo-unit));min-width:calc(33.5 * var(--fo-unit))}
+.show .ticker-news b{font-size:calc(1.25 * var(--fo-unit));line-height:1.13}
+.show .ticker-news small{font-size:calc(.83 * var(--fo-unit));font-weight:950}
+/* A compact crown shows only the reported score leader. A final result is distinct. */
+.show #top .team-score .team-city{display:flex;align-items:center;gap:calc(.42 * var(--fo-unit));overflow:visible;line-height:1.15;min-width:0}
+.show #top .team-score.home .team-city{justify-content:flex-end}
+.show #top .team-score .team-city>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead-chip{display:inline-flex;align-items:center;gap:calc(.24 * var(--fo-unit));flex:none;white-space:nowrap;color:#ffe5a4;background:#121f30e5;border:1px solid #ffca6c9d;border-radius:calc(.22 * var(--fo-unit));padding:calc(.09 * var(--fo-unit)) calc(.34 * var(--fo-unit));font-size:calc(.72 * var(--fo-unit));font-weight:1000;letter-spacing:.025em;box-shadow:0 0 calc(.52 * var(--fo-unit)) #ffc56129}
+.lead-crown{position:relative;display:inline-block;width:calc(1.25 * var(--fo-unit));height:calc(.72 * var(--fo-unit));background:linear-gradient(165deg,#fff2a6 10%,#ffcb4f 55%,#dc8627);clip-path:polygon(0 17%,28% 55%,50% 0%,72% 55%,100% 17%,86% 100%,14% 100%);filter:drop-shadow(0 2px 1px #dd9914)}
+.show #top .team-score.scoreboard-leading{border-bottom:calc(.22 * var(--fo-unit)) solid #f6cd80;box-shadow:0 0 calc(.36 * var(--fo-unit)) #ffc75c44,inset 0 -1px #ffdf91}
+.show[data-phase="final"] #top .team-score.scoreboard-leading{border-bottom-color:#ffbd46;box-shadow:inset 0 -2px #ffd475}
+.show[data-phase="final"] .lead-chip{background:#ffce67;color:#102038}
+.show[data-phase="final"] .lead-crown{background:#152941}
+/* Dynamic but restrained graphic sweeps; typography remains on a higher layer. */
+.show #top .team-score{isolation:isolate}
+.show #top .team-score::after{content:"";position:absolute;inset:-1px;pointer-events:none;z-index:1;opacity:.7;background:linear-gradient(113deg,transparent 31%,#d7efff07 41%,#e6f5ff30 48%,#fff5d317 52%,transparent 65%);transform:translateX(-125%);animation:fo-swift-glint 7.5s ease-in-out infinite}
+.show #top .team-score.home::after{animation-delay:1.1s;animation-duration:8.4s}
+.show .nba-player-card::after,.show .nba-play-card::after,.show .pre-record-card::after,.show .matchup-player::after,.show .team-hero::after,.show .timeout-star::after,.show .ticker-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(111deg,transparent 28%,#dceeff08 40%,#eff6ff30 48%,#fff3c00d 54%,transparent 66%);transform:translateX(-125%);animation:fo-swift-glint 7.6s cubic-bezier(.18,.65,.4,1) infinite;animation-delay:calc(var(--card-i,0)*.56s);z-index:3}
+.show .ticker-card:nth-child(2n)::after{animation-delay:1.15s}
+.show .ticker-card:nth-child(3n)::after{animation-delay:2.3s}
+@keyframes fo-swift-glint{0%,53%{transform:translateX(-125%)}69%,100%{transform:translateX(125%)}}
+.show #top .team-score>.logo-wrap{overflow:visible;animation:fo-logo-bounce 8.4s cubic-bezier(.25,.6,.35,1) infinite;transform-origin:center center}
+.show #top .team-score.home>.logo-wrap{animation-duration:9.1s;animation-delay:1.5s}
+.show #top .team-score.scoreboard-leading>.logo-wrap{animation-duration:7.7s}
+@keyframes fo-logo-bounce{0%,73%,100%{transform:translateY(0) scale(1)}79%{transform:translateY(calc(-.16 * var(--fo-unit))) scale(1.055)}84%{transform:translateY(calc(.05 * var(--fo-unit))) scale(.985)}89%{transform:translateY(calc(-.06 * var(--fo-unit))) scale(1.018)}94%{transform:translateY(0) scale(1)}}
+.show .ticker-card .ticker-team .logo-wrap>img{animation:fo-ticker-logo 10s ease-out infinite}
+.show .ticker-card:nth-child(2n) .logo-wrap>img{animation-delay:2s}
+@keyframes fo-ticker-logo{0%,82%,100%{transform:scale(1)}87%{transform:scale(1.10)}92%{transform:scale(.99)}96%{transform:scale(1.02)}}
+/* Separate projected trace overlay; the base court isn't repainted per frame. */
+.court-model .court-base,.court-model .court-trace{position:absolute;inset:0;display:block;width:100%;height:100%}
+.court-model .court-trace{z-index:2;pointer-events:none}
+.court-model .trace-label{display:none;position:absolute;z-index:3;top:10%;right:2%;padding:calc(.24 * var(--fo-unit)) calc(.44 * var(--fo-unit));background:#101a2dea;border:1px solid #eff9ff80;border-radius:calc(.3 * var(--fo-unit));font-size:calc(.84 * var(--fo-unit));font-weight:950;color:#fff;box-shadow:0 2px 8px #0006;letter-spacing:.02em;white-space:nowrap}
+.court-model[data-trace] .trace-label{display:block}
+.court-model[data-trace="made"] .trace-label::after{content:"LAST MADE SHOT · ILLUSTRATED TRAIL"}
+.court-model[data-trace="attempt"] .trace-label::after{content:"LAST ATTEMPT · ILLUSTRATED TRAIL"}
+.court-model[data-trace="score"] .trace-label::after{content:"SCORE REPORTED · LOCATION UNAVAILABLE"}
+@media (prefers-reduced-motion:reduce){.show #top .team-score::after,.show #top .team-score>.logo-wrap,.show .nba-player-card::after,.show .nba-play-card::after,.show .pre-record-card::after,.show .team-hero::after,.show .matchup-player::after,.show .timeout-star::after,.show .ticker-card::after,.show .ticker-card .ticker-team .logo-wrap>img{animation:none!important}}
+
+
+/* Remove the redundant desk title and duplicate branding. Keep essential source
+   and feed information readable, including venue attribution. */
+.show[data-ticker="visible"]{grid-template-rows:15.5% 69.5% 4% 11%}
+.show[data-ticker="hidden"]{grid-template-rows:15.5% 80.5% 4% 0}
+.show[data-phase="half"][data-ticker="visible"],.show[data-phase="final"][data-ticker="visible"]{grid-template-rows:12.5% 72.5% 4% 11%}
+.show[data-phase="half"][data-ticker="hidden"],.show[data-phase="final"][data-ticker="hidden"]{grid-template-rows:12.5% 83.5% 4% 0}
+.show[data-sport][data-scene="field"][data-phase="live"][data-ticker="hidden"]{grid-template-rows:14% 82% 4% 0}
+.show .footer{padding:0 calc(.58 * var(--fo-unit)) calc(.10 * var(--fo-unit));min-height:0}
+.coverage-strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.25fr);align-items:center;gap:calc(.65 * var(--fo-unit));height:100%;padding:0 calc(.62 * var(--fo-unit));background:#102039f7;border:1px solid #9ab6d657;border-radius:calc(.24 * var(--fo-unit));color:#f0f7ff;font-size:calc(1.0 * var(--fo-unit));font-weight:850;line-height:1.12;overflow:hidden}
+.coverage-strip>div{min-width:0;overflow-wrap:anywhere}
+.coverage-strip .feed-status{display:flex;align-items:center;gap:calc(.36 * var(--fo-unit));font-weight:950;color:#e5f2fb}
+.feed-status i{width:calc(.47 * var(--fo-unit));height:calc(.47 * var(--fo-unit));flex:none;border-radius:50%;background:#ffa75e}
+.coverage-source{text-align:center}
+.venue-credit{text-align:right;font-size:calc(.88 * var(--fo-unit));font-weight:800;color:#e2ebf6}
+.show .scene-content>.panel.team-hero{color:#fff;background:linear-gradient(135deg,color-mix(in srgb,var(--tc) 78%,#0e1a2c),color-mix(in srgb,var(--tc) 52%,#071425));border:1px solid #e2f2ff66}
+.show .scene-content>.panel.team-hero h2{color:#fff;font-weight:1000;font-size:calc(2.75 * var(--fo-unit));line-height:1.12;text-shadow:0 2px 5px #0005}
+.show .scene-content>.panel.team-hero .hero-meta{color:#f2f8ff;font-size:calc(1.12 * var(--fo-unit));font-weight:950;line-height:1.2;text-shadow:0 1px 4px #0008}
+@media(max-aspect-ratio:5/4){.coverage-strip{grid-template-columns:1fr 1.2fr 1.2fr;gap:calc(.2 * var(--fo-unit));font-size:calc(.90 * var(--fo-unit))}.venue-credit{font-size:calc(.8 * var(--fo-unit))}}
+
+/* Keep the trail label on the opposite side of the destination basket. */
+.court-model[data-trace-side="right"] .trace-label{right:auto;left:2%}
+
+.court-model[data-trace="location"] .trace-label::after{content:"ILLUSTRATED EVENT LOCATION"}
+
+/* Keep labels in the broadcast plane while the illustrated court camera moves. */
+.nba-arena-view[data-camera-focus] .trace-label{display:none!important}
+.nba-arena-view[data-camera-focus] .arena-illustration{font-size:0}
+.nba-arena-view[data-camera-focus] .arena-illustration::after{font-size:calc(.83 * var(--fo-unit));font-weight:950}
+.nba-arena-view[data-camera-focus="made"] .arena-illustration::after{content:"MADE SHOT · ILLUSTRATED COURT"}
+.nba-arena-view[data-camera-focus="missed"] .arena-illustration::after{content:"MISSED SHOT · ILLUSTRATED COURT"}
+
+.team-score .score-event-badge{position:absolute;bottom:calc(.18 * var(--fo-unit));right:calc(.9 * var(--fo-unit));z-index:6;white-space:nowrap;padding:calc(.12 * var(--fo-unit)) calc(.38 * var(--fo-unit));background:#fff2cb;color:#162538;border-radius:calc(.28 * var(--fo-unit));border:1px solid #f5b750;box-shadow:0 2px 10px #10152070;font-size:calc(.92 * var(--fo-unit));line-height:1.12;font-weight:950;animation:fo-score-badge-in .38s cubic-bezier(.18,.85,.3,1) both}.team-score.home .score-event-badge{right:auto;left:calc(.9 * var(--fo-unit))}@keyframes fo-score-badge-in{from{opacity:0;transform:translateY(6px) scale(.82)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.team-score .score-event-badge{animation:none}}
