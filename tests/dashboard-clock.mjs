@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {formatMoroccoTime,setMoroccoOffset,offsetLabel,DashboardClock,serverInstant} from '../dist/dashboard-clock.js';
+import {countdownText} from '../dist/priority.js';
+const now=Date.parse('2026-12-23T23:00:00Z'),start=Date.parse('2026-12-23T23:30:00Z');
+assert.equal(formatMoroccoTime(now),'Thu 24 Dec · 00:00');
+assert.equal(formatMoroccoTime(start),'Thu 24 Dec · 00:30');
+assert.equal(countdownText(start,now),'In 00:30:00');
+setMoroccoOffset(0);assert.equal(formatMoroccoTime(now),'Wed 23 Dec · 23:00');assert.equal(offsetLabel(),'UTC+0');assert.equal(countdownText(start,now),'In 00:30:00');
+setMoroccoOffset(60);assert.equal(formatMoroccoTime(now),'Thu 24 Dec · 00:00');
+assert.equal(serverInstant('Wed, 23 Dec 2026 23:00:00 GMT',100,10),null);
+let mono=0;const clock=new DashboardClock({wall:()=>now-3600000,mono:()=>mono,fetcher:async()=>{mono+=100;return {ok:true,headers:{get:k=>k==='date'?'Wed, 23 Dec 2026 23:00:00 GMT':null}}}});
+await clock.sync('/index.html?clock=1');assert.equal(clock.synced,true);assert.equal(clock.now(),now+550);assert.equal(countdownText(start,clock.now()),'In 00:30:00');mono+=5000;assert.equal(clock.now(),now+5550);
+console.log('Midnight rollover +1, +0 toggle, absolute countdown, stale Date rejection and clock sync passed.');

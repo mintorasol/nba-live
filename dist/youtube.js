@@ -1,5 +1,6 @@
 import {competition,ordered,state,safeLogo,teamCode,color} from "./data.js";
 import {leagueInfo,leagueKey,leagueLogo,leagueCode,loadLeagueSummary} from "./leagues.js";
+import {createRandomRecipe,renderRandomThumbnail} from "./random-thumbnail.js";
 import {eventVenue,getVenuePhotos,venueCredit,automaticVenueChoices} from "./venue-photos.js";
 
 export const FIXED_TAGS=[
@@ -123,7 +124,7 @@ function logoMark(ctx,img,t,cx,cy,size,cl,league="nba"){
  if(img){ctx.save();ctx.shadowColor="#000e";ctx.shadowBlur=26*ctx.canvas.width/W;ctx.shadowOffsetY=7*ctx.canvas.width/W;contain(ctx,img,cx-size/2,cy-size/2,size,size);ctx.restore();ctx.save();ctx.shadowColor="#ffffff9b";ctx.shadowBlur=9*ctx.canvas.width/W;contain(ctx,img,cx-size/2,cy-size/2,size,size);ctx.restore();}
  else{ctx.fillStyle=mix(cl,"#0d1828",.60);ctx.beginPath();ctx.arc(cx,cy,size*.40,0,Math.PI*2);ctx.fill();sport(ctx,leagueCode(t,league),cx,cy+42,size*.67,116,"#fff",{outline:5});}
 }
-export function thumbnailStyle(value){return String(value)==="2"?"2":"1"}
+export function thumbnailStyle(value){return ["2","3"].includes(String(value))?String(value):"1"}
 // An original, logo-first broadcast composition, separate from Classic.
 export function renderCityClash(canvas,model,assets,resolution="720"){
  const ctx=canvas.getContext("2d"),{a,b,meta}=model,[ca,cb]=colorPair(a,b),size=thumbnailSize(resolution);
@@ -191,7 +192,8 @@ export function renderCityClash(canvas,model,assets,resolution="720"){
  ctx.fillStyle=mix(ca,"#ffffff",.18);ctx.fillRect(0,712,640,8);
  ctx.fillStyle=mix(cb,"#ffffff",.18);ctx.fillRect(640,712,640,8);
 }
-export function renderThumbnail(canvas,model,assets,resolution="720",style="1"){
+export function renderThumbnail(canvas,model,assets,resolution="720",style="1",recipe=null){
+ if(thumbnailStyle(style)==="3"){renderRandomThumbnail(canvas,model,assets,thumbnailSize(resolution),recipe,{colors:colorPair,city,short,code:leagueCode});return}
  if(thumbnailStyle(style)==="2"){renderCityClash(canvas,model,assets,resolution);return}
  const ctx=canvas.getContext("2d"),{a,b,meta}=model,[ca,cb]=colorPair(a,b);
  const size=thumbnailSize(resolution);canvas.width=size.width;canvas.height=size.height;ctx.setTransform(size.scale,0,0,size.scale,0,0);if(size.scale>1)ctx.imageSmoothingQuality="high";ctx.fillStyle="#0b0e15";ctx.fillRect(0,0,W,H);
@@ -236,12 +238,13 @@ export function renderThumbnail(canvas,model,assets,resolution="720",style="1"){
 export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),getLeague=()=>"nba"){
  const $=id=>document.getElementById(id),panel=$("youtube-panel"),can=$("ytcanvas"),gen=$("youtube-generate"),title=$("yt-title-field"),desc=$("yt-description"),tags=$("yt-tags"),dl=$("yt-download"),copyAll=$("yt-copy-all");
  const resolution=$("yt-resolution"),resolutionLabel=$("yt-resolution-label"),styleControl=$("yt-style"),previewStyle=$("yt-preview-style");
+ const shuffle=$("yt-shuffle");
  const venueControls=$("yt-venue-controls"),venueSelect=$("yt-venue-photo"),venueSA=$("yt-venue-sharealike"),venueStatus=$("yt-venue-status"),venueName=$("yt-venue-name"),venueCreditBox=$("yt-venue-credit");
  let selected="",generated="",token=0,filename="nba-live-scoreboard.jpg",ready=false,cachedRender=null,exporting=false,venueState=null,appliedCredit="";
  try{venueSA.checked=localStorage.getItem("cf-venue-sharealike")==="yes"}catch{}
  const style2=()=>thumbnailStyle(styleControl.value)==="2";
  const venueBusy=()=>style2()&&!!venueState?.busy;
- function updateDownload(){dl.disabled=!ready||exporting||venueBusy()}
+ function updateDownload(){dl.disabled=!ready||exporting||venueBusy();shuffle.disabled=!ready||exporting}
  function syncVenueCredit(){
   const photo=style2()&&venueState?.current?venueState.current:null;
   if(appliedCredit&&desc.value.includes(appliedCredit))desc.value=desc.value.replace(appliedCredit,"");
@@ -268,7 +271,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
   venueSA.disabled=exporting||!!state?.busy;
  }
  function updateVenueVisibility(){
-  venueControls.hidden=!style2();
+  venueControls.hidden=!style2();shuffle.hidden=thumbnailStyle(styleControl.value)!=="3";
   if(venueState)venueName.textContent=venueState.venue?.name||"Venue not supplied";
   syncVenueCredit();updateDownload();
  }
@@ -333,10 +336,10 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
   if(venueState?.started)void applyVenueChoice("auto");
  };
  try{if(localStorage.getItem("cf-thumbnail-quality")==="1080")resolution.value="1080";styleControl.value=thumbnailStyle(localStorage.getItem("cf-thumbnail-style"))}catch{}
- previewStyle.value=styleControl.value;
- function showResolution(){const size=thumbnailSize(resolution.value);resolutionLabel.textContent=size.width+" × "+size.height+" · JPG · Style "+thumbnailStyle(styleControl.value);return size}
+ previewStyle.value=styleControl.value;shuffle.hidden=thumbnailStyle(styleControl.value)!=="3";
+ function showResolution(){const size=thumbnailSize(resolution.value);resolutionLabel.textContent=size.width+" × "+size.height+" · JPG · "+(thumbnailStyle(styleControl.value)==="3"?"Random":"Style "+thumbnailStyle(styleControl.value));return size}
  showResolution();
- function renderSelected(){if(!cachedRender)return;ready=false;dl.disabled=true;renderThumbnail(can,cachedRender.model,cachedRender.assets,resolution.value,styleControl.value);can.toDataURL("image/jpeg",.85);ready=true;updateDownload()}
+ function renderSelected(){if(!cachedRender)return;ready=false;dl.disabled=shuffle.disabled=true;if(thumbnailStyle(styleControl.value)==="3"&&!cachedRender.recipe)cachedRender.recipe=createRandomRecipe();renderThumbnail(can,cachedRender.model,cachedRender.assets,resolution.value,styleControl.value,cachedRender.recipe);can.toDataURL("image/jpeg",.85);ready=true;updateDownload()}
  resolution.onchange=()=>{
   const size=showResolution();
   try{localStorage.setItem("cf-thumbnail-quality",String(size.height))}catch{}
@@ -355,6 +358,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
  }
  styleControl.onchange=()=>changeStyle(styleControl.value);
  previewStyle.onchange=()=>changeStyle(previewStyle.value);
+ shuffle.onclick=()=>{if(!cachedRender||!ready||exporting)return;cachedRender.recipe=createRandomRecipe();try{renderSelected();$("yt-status").textContent="New random thumbnail ready."}catch{$("yt-status").textContent="Thumbnail render failed. Try generating again."}};
  function count(){ $("yt-title-count").textContent=title.value.length+"/100";$("yt-tags-count").textContent=tags.value.length+" characters" }
  title.addEventListener("input",count);
  async function copyText(text,el){try{await navigator.clipboard.writeText(text);$("yt-status").textContent="Copied to clipboard."}catch{if(el){el.focus();el.select()}$("yt-status").textContent=el?"Text selected — press Ctrl+C to copy.":"Copy failed; copy the individual fields."}}
@@ -362,8 +366,8 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
  copyAll.onclick=()=>copyText("TITLE\n"+title.value+"\n\nDESCRIPTION\n"+desc.value+"\n\nTAGS\n"+tags.value);
  dl.onclick=async()=>{
   if(!ready||exporting||venueBusy())return;
-  const serial=token,size=thumbnailSize(resolution.value),name=filename.replace(/\.jpg$/i,"") + "_style" + thumbnailStyle(styleControl.value) + "_" + size.label + ".jpg";
-  exporting=true;dl.disabled=true;resolution.disabled=styleControl.disabled=previewStyle.disabled=venueSelect.disabled=venueSA.disabled=true;
+  const serial=token,size=thumbnailSize(resolution.value),randomSuffix=thumbnailStyle(styleControl.value)==="3"&&cachedRender?.recipe?"_"+Object.values(cachedRender.recipe).map(x=>String(x+1).padStart(2,"0")).join(""):"",name=filename.replace(/\.jpg$/i,"") + "_style" + thumbnailStyle(styleControl.value) + randomSuffix + "_" + size.label + ".jpg";
+  exporting=true;dl.disabled=shuffle.disabled=true;resolution.disabled=styleControl.disabled=previewStyle.disabled=venueSelect.disabled=venueSA.disabled=true;
   $("yt-status").textContent="Exporting "+size.label+" thumbnail…";
   try{
    const blob=await encodeThumbnailJpeg(can);
@@ -375,7 +379,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
  };
  async function generate(){
   const event=getEvent();if(!event){return}const league=leagueKey(getLeague()),serial=++token,comp=competition(event),[away,home]=ordered(comp);if(!away?.team||!home?.team)return;
-  selected=league+":"+String(event.id);generated=selected;ready=false;cachedRender=null;venueState=null;appliedCredit="";gen.disabled=true;gen.innerHTML="Preparing YouTube pack…";panel.hidden=false;dl.disabled=true;copyAll.disabled=false;
+  selected=league+":"+String(event.id);generated=selected;ready=false;cachedRender=null;venueState=null;appliedCredit="";gen.disabled=true;shuffle.disabled=true;gen.innerHTML="Preparing YouTube pack…";panel.hidden=false;dl.disabled=true;copyAll.disabled=false;
   let summary=null;
   const nfl=league==="nfl"?nflGameContext(event):null;
   if(nfl&&state(comp)!=="post"&&nfl.phase!=="playoffs"&&(!nfl.week||!nfl.phase)){
@@ -398,5 +402,5 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
   if(style2())void ensureVenuePhotos();
  }
  gen.addEventListener("click",generate);
- return {selectionChanged(id){id=String(id||"");if(id===selected)return;selected=id;if(generated&&id!==generated){token++;ready=false;cachedRender=null;venueState=null;appliedCredit="";panel.hidden=true;dl.disabled=true;copyAll.disabled=true;gen.innerHTML='<span class="yt-icon">▶</span> Generate for YouTube';generated=""}}};
+ return {selectionChanged(id){id=String(id||"");if(id===selected)return;selected=id;if(generated&&id!==generated){token++;ready=false;cachedRender=null;venueState=null;appliedCredit="";shuffle.disabled=true;panel.hidden=true;dl.disabled=true;copyAll.disabled=true;gen.innerHTML='<span class="yt-icon">▶</span> Generate for YouTube';generated=""}}};
 }

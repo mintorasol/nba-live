@@ -1,0 +1,14 @@
+:root{--fo-accent:#e73049}
+body.studio{background:#eaf0f2;color:#17252d;font-family:Inter,Arial,sans-serif} .desk{max-width:1580px}.deskhead{background:#122b35;color:white;padding:20px 24px;border-radius:16px;margin-bottom:16px}.brandmark{background:#ea3d52;color:white;border-radius:6px;letter-spacing:-3px;font-weight:1000}.brand em{color:#ff6577}.league-choice.selected{background:#173c4b;color:white;border-color:#173c4b}.league-choice.selected small{color:#bcd1d8}.primary{background:#163e4c!important}.priority-item.active{border:2px solid #e73049!important}.previewframe{border-radius:12px;overflow:hidden;background:#0b2330}.settings,.priority-panel,.preview{border-radius:14px} 
+.brandmark{font-size:0;background:#07112d url('brand-logo.webp') center/cover no-repeat;border-radius:8px}
+
+#sample-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#sample-actions button{white-space:normal;min-width:0}
+.replay-settings{background:#edf4fa;border:1px solid #cad9e7;border-radius:12px;padding:12px;margin:.75rem 0}.replay-settings select{width:100%}.replay-settings p{margin:.45rem 0 0}.replay-settings label{font-weight:800}
+.priority-header{gap:12px;align-items:flex-start}
+.priority-clocks{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:190px}
+.now-clock{font-weight:900;color:#163b60;font-size:13px;line-height:1.25;text-align:right;font-variant-numeric:tabular-nums}
+.now-clock small{display:block;font-size:10px;font-weight:750;color:#72869a}
+.priority-clocks .priority-updated{max-width:100%;font-size:11px;white-space:normal}
+.clock-offset{display:flex!important;align-items:center;gap:6px;font-size:11px!important;margin:0!important;color:#60748c}
+.clock-offset select{width:auto!important;min-width:0;padding:4px 6px!important;font-size:11px;border-radius:5px}

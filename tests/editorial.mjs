@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {scoringHistory,scoringRun,keyMoments,driveHistory,periodMargins} from '../dist/editorial.js';
+const p=(a,b,t='Score',extra={})=>({awayScore:a,homeScore:b,type:{text:t},...extra});
+const series=scoringHistory([p(null,null),p(0,0),p(0,0),p(2,0),p(2,3),p(2,3),p(2,5)]);
+assert.deepEqual(series.map(z=>[z.a,z.b]),[[0,0],[2,0],[2,3],[2,5]]);
+assert.deepEqual(scoringRun(series),{side:'home',points:5});
+assert.equal(scoringRun(scoringHistory([p(9,7),p(7,7)])),null);
+assert.equal(scoringRun(scoringHistory([p(9,7)])),null);
+assert.equal(keyMoments([{id:1,type:{text:'Rush'},statYardage:25},{id:2,type:{text:'Rush'},statYardage:50,text:'Penalty no play'}],true).length,1);
+assert.equal(driveHistory({drives:{previous:[{id:1},{id:2}],current:{id:2}}}).length,2);
+assert.deepEqual(periodMargins({linescores:[{value:3}]},{linescores:[{value:7}]}),[{period:'Q1',a:3,b:7,diff:-4}]);
+console.log('Editorial history, score runs, key plays, drive deduplication and quarters: all passed');
