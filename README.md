@@ -51,3 +51,6 @@ Scores and headlines stay at the bottom across all 120 presentation presets for 
 
 ### V3.7 – Clean broadcast
 Removed the full-width coverage strip and reclaimed its height for the main scene in every league and match phase. Data and venue attribution stay in the scene header; feed errors and demo labeling remain visible. Scores and news remain fixed to the bottom.
+
+### V3.8 – Sequential NBA shot trail
+Three directional team-color sweeps across a 3.5-second total animation window; the ball and scoring badge represent only one reported shot. Ordered NBA replay gives located shots enough time for the sequence, and reduced-motion users retain a static trail.

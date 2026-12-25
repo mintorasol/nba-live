@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {recentCourtShots,courtProjection,reportedBasketEvent,latestLocatedBasketEvent,shotTrailFrame,shotArcPoint,selectCourtTrace,validCourtPosition,traceGlow} from '../dist/court-renderer.js';
+import {recentCourtShots,courtProjection,reportedBasketEvent,latestLocatedBasketEvent,shotTrailFrame,shotArcPoint,selectCourtTrace,validCourtPosition,TRACE_LIFETIME_MS,TRACE_PASS_MS} from '../dist/court-renderer.js';
 const raw=Array.from({length:30},(_,i)=>({coordinate:{x:25,y:15+i},team:{id:i%2?'home':'away'},scoringPlay:i%2===0}));
 const shots=recentCourtShots(raw,'away');
 assert.equal(shots.length,24);
@@ -44,10 +44,17 @@ assert.equal(choice([first,locatedRebound],'locations').kind,'location');
 assert.equal(choice([first,locatedRebound],'locations').location.x,30);
 assert.equal(choice([first,locatedRebound],'off'),null);
 assert.equal(validCourtPosition({coordinate:{x:-214748340,y:-214748365}}),false);
-assert.ok(shotTrailFrame(2999).visible);assert.equal(shotTrailFrame(3000).visible,false);
-console.log('Made-only, all-shot, all-location and off selections; 3-second cutoff passed');
-
-assert.ok(traceGlow(500)>traceGlow(1000));assert.ok(traceGlow(1500)>traceGlow(2000));assert.ok(traceGlow(2500)>traceGlow(3000));assert.equal(traceGlow(500,true),traceGlow(1500,true));
+assert.equal(TRACE_LIFETIME_MS,3500);
+assert.ok(shotTrailFrame(3499).visible);assert.equal(shotTrailFrame(3500).visible,false);
+for(let i=0;i<3;i++){
+ const start=i*TRACE_PASS_MS;
+ assert.ok(shotTrailFrame(start+.01).progress<.001);
+ assert.ok(shotTrailFrame(start+TRACE_PASS_MS*.4).progress>.5);
+ assert.equal(shotTrailFrame(start+TRACE_PASS_MS*.8).progress,1);
+ assert.ok(shotTrailFrame(start+TRACE_PASS_MS*.97).opacity<.3);
+}
+assert.equal(shotTrailFrame(3500,true).visible,false);
+console.log('Three progressive directional sweeps, team-color path, and 3.5-second cutoff passed.');
 
 const {shotCameraFrame}=await import('../dist/court-renderer.js');
 const P=courtProjection(1,1);

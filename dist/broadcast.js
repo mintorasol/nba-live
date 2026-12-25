@@ -7,9 +7,9 @@ import {liveFootballView,playKey,compareCompetitions,comparePlays} from './footb
 import {nextCameraPreset} from './football-camera.js?v=3.3';
 import {createAudioPlayer,audioSettings} from './audio.js';
 import {eventVenue,getVenuePhotos} from './venue-photos.js';
-import {FieldBuffer,normalizeFieldDelay,allowedShot,statusPhase,tickerPx,timeoutPlay} from './broadcast-engine.js?v=3.2';
+import {FieldBuffer,normalizeFieldDelay,allowedShot,statusPhase,tickerPx,timeoutPlay} from './broadcast-engine.js?v=3.8';
 import {scoringHistory,scoringRun,keyMoments,driveHistory,periodMargins} from './editorial.js';
-import {refreshCourt,recentCourtShots,reportedBasketEvent,selectCourtTrace,validCourtPosition,shotCameraFrame} from './court-renderer.js?v=3.3';
+import {refreshCourt,recentCourtShots,reportedBasketEvent,selectCourtTrace,validCourtPosition,shotCameraFrame,TRACE_LIFETIME_MS} from './court-renderer.js?v=3.8';
 import {replayCompetition,playScore,competitionScore,equalScore,summarySafeForPlay,metadataOnly,replayData,readyCheckpoint} from './replay-sync.js?v=3.2';
 import {pregamePlan,phasePlan,pregameDuration,selectReportedPlayers} from './scene-plan.js?v=3.3';
 import {standingsGroups,standingsPages,leaderCategory,metricGroups,visualStyle,reconcileOrder} from './pregame-editorial.js?v=3.3';
@@ -81,7 +81,7 @@ const fieldBuffer=new FieldBuffer(fieldDelay,true);let replayCheckpoints=[],disp
 const fieldPlay=()=>fieldCurrent?.play||null, fieldSit=()=>fieldCurrent?.sit||null;
 const captureView=()=>({c,d,plays,latest,sit});
 function restoreView(v){if(!v)return;({c,d,plays,latest,sit}=v);[a,b]=ordered(c)}
-function scoringFor(p){const n=Number(p?.scoreValue);return p?.scoringPlay&&[1,2,3,6].includes(n)&&p?.team?.id?{key:playKey(p),teamId:String(p.team.id),points:n,until:Date.now()+3000}:null}
+function scoringFor(p){const n=Number(p?.scoreValue);return p?.scoringPlay&&[1,2,3,6].includes(n)&&p?.team?.id?{key:playKey(p),teamId:String(p.team.id),points:n,until:Date.now()+(football?3000:TRACE_LIFETIME_MS)}:null}
 function makeReplayView(p,history,m,previous){
  if(!p)return captureView();
  const co=replayCompetition(c,p,history,previous?.c),summaryLatest=(football?footballPlays(summary):array(summary.plays)).at(-1);
@@ -168,7 +168,7 @@ function renderCourtCamera(host){
  host.style.transformOrigin='50% 50%';
  const target='translate('+frame.tx*100+'%,'+frame.ty*100+'%) scale('+frame.scale+')',home='translate(0%,0%) scale(1)';
  arena.dataset.cameraFocus='made';
- const anim=host.animate([{transform:from==='none'?home:from,offset:0,easing:'cubic-bezier(.2,.75,.27,1)'},{transform:target,offset:.20},{transform:target,offset:.73,easing:'ease-in-out'},{transform:home,offset:1}],{duration:3000,fill:'none'});
+ const anim=host.animate([{transform:from==='none'?home:from,offset:0,easing:'cubic-bezier(.2,.75,.27,1)'},{transform:target,offset:.20},{transform:target,offset:.73,easing:'ease-in-out'},{transform:home,offset:1}],{duration:TRACE_LIFETIME_MS,fill:'none'});
  courtCameraAnimation=anim;courtCameraHost=host;
  const clear=()=>{if(courtCameraAnimation===anim){delete arena.dataset.cameraFocus;courtCameraAnimation=null}};
  anim.onfinish=clear;anim.oncancel=clear;
@@ -564,4 +564,4 @@ async function init(){if(sample){if(football)demoFootball();else summary=await f
  summary=snap(before);setTimeout(()=>{summary=snap(after);lastChecked=Date.now();applyData()},4500)}
  }lastChecked=Date.now();applyData();try{const sb=await fetch('samples/scoreboard.json').then(r=>r.json());leagueScores=array(sb.events).map(event=>({event,league:'nba'}));if(active){refreshSceneList();renderTicker(true)}}catch{}}else if(game){getBoard();getSummary();refreshAround();refreshStandings();refreshLeagueLeaders()}else stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Select a match in the control room first.</p></div>';if(!preview&&!sample)audio.start()}
 setInterval(()=>{if(!active)return;if(phase==='pre'){const el=document.querySelector('#clock-value');paintClock(el,countdown())}const now=Date.now(),next=fieldBuffer.take(now);if(next)releaseField(next,now);releaseCheckpoint(now);if(scoringBadge&&now>=scoringBadge.until){scoringBadge=null;top.querySelectorAll('.score-event-badge').forEach(el=>el.remove())}if(now>popupUntil){stage.querySelector('.field-popup')?.remove()}if(Number.isFinite(sceneDuration)&&now-sceneStarted>=sceneDuration)rotateScene();const p=document.querySelector('#scene-progress');if(p)p.style.width=Number.isFinite(sceneDuration)?lim((now-sceneStarted)/sceneDuration*100,0,100)+'%':'100%'},500);setInterval(()=>{if(active&&phase==='live'){atmosphereIndex++;show.dataset.atmosphere=String(atmosphereIndex%4);pickVenue()}},65000);setInterval(()=>{if(active&&phase==='live'&&activeScene().id==='field'){sideMode++;renderScene(false)}},23000);
-setInterval(()=>{if(!active||phase!=='live'||activeScene().id!=='field'||cameraAngles.includes(q.get('camera'))||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(courtCameraAnimation||animation?.playState==='running'||performance.now()-courtTraceClock.startedAt<3500||Date.now()<popupUntil)return;cameraIndex++;show.dataset.camera=cameraAngle();renderScene(false)},43000);addEventListener('pagehide',()=>audio.stop());init().catch(e=>{stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Data could not be loaded. Reopen the match page.</p></div>';console.error(e)});
+setInterval(()=>{if(!active||phase!=='live'||activeScene().id!=='field'||cameraAngles.includes(q.get('camera'))||matchMedia('(prefers-reduced-motion: reduce)').matches)return;if(courtCameraAnimation||animation?.playState==='running'||performance.now()-courtTraceClock.startedAt<TRACE_LIFETIME_MS||Date.now()<popupUntil)return;cameraIndex++;show.dataset.camera=cameraAngle();renderScene(false)},43000);addEventListener('pagehide',()=>audio.stop());init().catch(e=>{stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Data could not be loaded. Reopen the match page.</p></div>';console.error(e)});

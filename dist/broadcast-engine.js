@@ -1,3 +1,4 @@
+import {TRACE_LIFETIME_MS} from './court-renderer.js?v=3.8';
 // Ordered replay queue; each released play shares its score and data.
 export const MAX_FIELD_DELAY_SECONDS=600;
 export function normalizeFieldDelay(value,fallback=0){
@@ -15,7 +16,7 @@ export class FieldBuffer {
  }
  take(now=Date.now()){
   if(!this.queue.length||this.queue[0].releaseAt>now||((this.delay>0||this.orderedReplay)&&now<this.readyAt))return null;
-  const direct=this.delay===0&&!this.orderedReplay;this.current=direct?this.queue.pop():this.queue.shift();if(direct)this.queue.length=0;this.readyAt=now+(this.orderedReplay?(this.current.play?.scoringPlay?3100:this.queue.length>6?800:this.queue.length>2?1250:2000):(this.queue.length>6?1300:this.queue.length>2?2200:3500));return this.current
+  const direct=this.delay===0&&!this.orderedReplay;this.current=direct?this.queue.pop():this.queue.shift();if(direct)this.queue.length=0;this.readyAt=now+(this.orderedReplay?(allowedShot(this.current.play)?TRACE_LIFETIME_MS:this.current.play?.scoringPlay?3100:this.queue.length>6?800:this.queue.length>2?1250:2000):(this.queue.length>6?1300:this.queue.length>2?2200:3500));return this.current
  }
 }
 export const allowedShot=p=>p?.shootingPlay===true&&Number.isFinite(p.coordinate?.x)&&Number.isFinite(p.coordinate?.y)&&p.coordinate.x>=0&&p.coordinate.x<=50&&p.coordinate.y>=0&&p.coordinate.y<=47;

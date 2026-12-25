@@ -130,7 +130,9 @@ export function latestLocatedBasketEvent(history,awayId,homeId,keyFor){
  }
  return null;
 }
-export const TRACE_LIFETIME_MS=3000;
+export const TRACE_LIFETIME_MS=3500;
+export const TRACE_PASSES=3;
+export const TRACE_PASS_MS=TRACE_LIFETIME_MS/TRACE_PASSES;
 export function validCourtPosition(p){
  const {x,y}=p?.coordinate||{};
  return Number.isFinite(x)&&Number.isFinite(y)&&x>=0&&x<=50&&y>=0&&y<=47;
@@ -161,12 +163,15 @@ export function selectCourtTrace(history,mode,awayId,homeId,keyFor){
  }
  return null;
 }
+// Three directional sweeps: draw from the reported shot origin to the basket,
+// briefly hold, then fade completely before the next sweep. No global pulsing.
 export function shotTrailFrame(elapsed,reduced=false){
- const t=clamp(elapsed/1050,0,1);
- return {progress:reduced?1:1-Math.pow(1-t,2),moving:!reduced&&t<1,visible:elapsed<TRACE_LIFETIME_MS,opacity:clamp((TRACE_LIFETIME_MS-elapsed)/250,0,1)};
+ const visible=elapsed>=0&&elapsed<TRACE_LIFETIME_MS;
+ if(!visible)return {progress:1,moving:false,visible:false,opacity:0};
+ if(reduced)return {progress:1,moving:false,visible:true,opacity:1};
+ const cycle=elapsed%TRACE_PASS_MS,t=cycle/TRACE_PASS_MS,draw=.72,hold=.85;
+ return {progress:clamp(t/draw,0,1),moving:t<draw,visible,opacity:t<=hold?1:clamp((1-t)/(1-hold),0,1)};
 }
-// Three smooth halo pulses over the three-second lifetime, with no hard flashing.
-export function traceGlow(elapsed,reduced=false){if(reduced)return .35;const t=clamp(elapsed/TRACE_LIFETIME_MS,0,1);return .18+.57*Math.pow(Math.sin(3*Math.PI*t),2)}
 export function shotArcPoint(event,t){
  const s=event.start,e=event.end,d=Math.hypot(s.x-e.x,s.y-e.y);
  const height=clamp(d*.23+3,5,13);
@@ -202,7 +207,7 @@ function traceFrame(host,state,now){
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const P=courtProjection(w,h,state.model?.camera),u=Math.min(w/1050,h/320);
  const frame=shotTrailFrame(elapsed,reduce);
- const badgeActive=!!score?.points&&scoreElapsed<3050;
+ const badgeActive=!!score?.points&&scoreElapsed<TRACE_LIFETIME_MS;
  if(event?.start&&frame.visible){
   g.save();g.globalAlpha=frame.opacity;
   host.dataset.trace=event.made?'made':'attempt';host.dataset.traceSide=event.end.x<47?'left':'right';
@@ -211,9 +216,8 @@ function traceFrame(host,state,now){
   const sketch=(stroke,width)=>{g.beginPath();pts.forEach((pt,i)=>i?g.lineTo(...pt):g.moveTo(...pt));g.lineCap='round';g.lineJoin='round';g.strokeStyle=stroke;g.lineWidth=width;g.stroke()};
   // Team's primary color, with contrasting outer strokes for all jersey colors.
   if(!event.made)g.setLineDash([Math.max(5,9*u),Math.max(3,5*u)]);
-  g.save();g.globalAlpha=traceGlow(elapsed,reduce)*frame.opacity;sketch(event.color||'#28598d',Math.max(12,18*u));g.restore();
-  const pulse=traceGlow(elapsed,reduce);sketch('#102039',Math.max(7,11.2*u));sketch('#ffffff',Math.max(5,(8.0+pulse*1.8)*u));sketch(event.color||'#28598d',Math.max(3.5,(5.4+pulse*1.1)*u));g.save();g.globalAlpha=frame.opacity*pulse*.62;sketch('#ffffff',Math.max(1.2,2.2*u));g.restore();g.setLineDash([]);
-  if(frame.moving){
+  sketch('#102039',Math.max(7,11.2*u));sketch('#ffffff',Math.max(5,8*u));sketch(event.color||'#28598d',Math.max(3.5,5.4*u));g.setLineDash([]);
+  if(frame.moving&&elapsed<TRACE_PASS_MS){
    const [x,y]=pts.at(-1),r=Math.max(4.5,7.4*u);
    g.save();g.translate(x,y);g.rotate(frame.progress*9);
    g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fillStyle='#ff9836';g.fill();g.strokeStyle='#152032';g.lineWidth=Math.max(1.2,1.6*u);g.stroke();
@@ -225,10 +229,10 @@ function traceFrame(host,state,now){
   const [x,y]=P(event.location.x,event.location.y,.1),r=Math.max(7,12*u),pulse=reduce?0:Math.sin(elapsed/175)*2.4*u;
   g.save();g.globalAlpha=frame.opacity;g.beginPath();g.arc(x,y,r+Math.max(0,pulse),0,Math.PI*2);g.fillStyle='#132138d0';g.fill();g.lineWidth=Math.max(2,3*u);g.strokeStyle='#fff';g.stroke();g.beginPath();g.arc(x,y,r*.64,0,Math.PI*2);g.fillStyle=event.color||'#28598d';g.fill();g.restore();
  }else if(badgeActive&&!score.start){host.dataset.trace='score';host.dataset.traceSide=score.end.x<47?'left':'right'}else {delete host.dataset.trace;delete host.dataset.traceSide}
- if(badgeActive&&(!event||score.key!==event.key||frame.progress>=.90||reduce)){
-  const end=P(score.end.x,score.end.y,score.end.z),rise=reduce?0:Math.min(10*u,Math.max(0,scoreElapsed-900)/105);
+ if(badgeActive&&(!event||score.key!==event.key||elapsed>=TRACE_PASS_MS*.72||reduce)){
+  const end=P(score.end.x,score.end.y,score.end.z),rise=reduce?0:Math.min(10*u,Math.max(0,scoreElapsed-TRACE_PASS_MS*.72)/105);
   const badgeX=clamp(end[0]+(score.end.x<47?34:-34)*u,36*u,w-36*u),badgeY=clamp(end[1]-20*u-rise,18*u,h-20*u);
-  g.save();g.globalAlpha=scoreElapsed>2450?clamp((3050-scoreElapsed)/600,0,1):1;g.shadowColor='#ffae28';g.shadowBlur=10*u;
+  g.save();g.globalAlpha=scoreElapsed>TRACE_LIFETIME_MS-400?clamp((TRACE_LIFETIME_MS-scoreElapsed)/400,0,1):1;g.shadowColor='#ffae28';g.shadowBlur=10*u;
   g.beginPath();g.roundRect(badgeX-25*u,badgeY-18*u,50*u,36*u,8*u);g.fillStyle='#15263b';g.fill();g.strokeStyle='#ffcc62';g.lineWidth=Math.max(1.5,2.2*u);g.stroke();g.shadowBlur=0;
   g.fillStyle='#fff3bf';g.font='900 '+Math.max(15,28*u)+'px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('+'+score.points,badgeX,badgeY+1*u);g.restore();
  }
