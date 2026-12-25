@@ -217,3 +217,15 @@
 .show[data-sport="basketball"][data-scene="field"] .nba-court-title{flex:1;min-width:0;flex-wrap:nowrap}
 .show[data-sport="basketball"][data-scene="field"] .nba-court-title small{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .show[data-sport="basketball"][data-scene="field"] .nba-court-panel .wp-mini{flex:0 1 35%}
+
+/* V3.12: NBA-only court-first layout. Two real grid rows, no empty header row. */
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded{grid-template-rows:minmax(0,1fr) auto!important;gap:calc(.18 * var(--fo-unit));padding:calc(.26 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-event-ribbon{height:calc(2.35 * var(--fo-unit));grid-template-columns:calc(2.8 * var(--fo-unit)) minmax(0,1fr) auto;gap:calc(.40 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-portrait img{max-height:calc(2.35 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-main{gap:calc(.08 * var(--fo-unit));line-height:1.08}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-main small{font-size:calc(.72 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-main b{font-size:calc(1.04 * var(--fo-unit));font-weight:950}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-stats{gap:calc(.3 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-stats strong{font-size:calc(1.10 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .nba-ribbon-stats small{font-size:calc(.69 * var(--fo-unit))}
+#show[data-sport="basketball"][data-scene="field"] .nba-court-expanded .arena-illustration{max-width:42%;white-space:normal;text-align:right;line-height:1.1}

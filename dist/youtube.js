@@ -1,3 +1,4 @@
+import {displayText} from "./display-text.js?v=3.12";
 import {competition,ordered,state,safeLogo,teamCode,color} from "./data.js";
 import {leagueInfo,leagueKey,leagueLogo,leagueCode,loadLeagueSummary} from "./leagues.js";
 import {createRandomRecipe,renderRandomThumbnail} from "./random-thumbnail.js";
@@ -21,9 +22,9 @@ export async function encodeThumbnailJpeg(canvas,maxBytes=2000000){
  return blob;
 }
 const code=t=>teamCode(t?.abbreviation);
-const full=t=>t?.displayName||[t?.location,t?.name].filter(Boolean).join(" ")||code(t);
-const short=t=>t?.name||t?.shortDisplayName||full(t).split(" ").at(-1);
-const city=t=>t?.location||full(t).slice(0,Math.max(0,full(t).length-short(t).length)).trim();
+const full=t=>displayText(t?.displayName||[t?.location,t?.name].filter(Boolean).join(" ")||code(t));
+const short=t=>displayText(t?.name||t?.shortDisplayName||full(t).split(" ").at(-1));
+const city=t=>displayText(t?.location||full(t).slice(0,Math.max(0,full(t).length-short(t).length)).trim());
 const dateFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",month:"short",day:"numeric",year:"numeric"});
 const timeFormat=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
 function dateInfo(event){const d=new Date(event.date||competition(event)?.date);return Number.isFinite(d.getTime())?{date:dateFormat.format(d),time:timeFormat.format(d)+" ET"}:{date:"NBA game day",time:"Time to be confirmed"}}
@@ -272,7 +273,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
  }
  function updateVenueVisibility(){
   venueControls.hidden=!style2();shuffle.hidden=thumbnailStyle(styleControl.value)!=="3";
-  if(venueState)venueName.textContent=venueState.venue?.name||"Venue not supplied";
+  if(venueState)venueName.textContent=displayText(venueState.venue?.name)||"Venue not supplied";
   syncVenueCredit();updateDownload();
  }
  async function applyVenueChoice(choice){
@@ -288,7 +289,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
     if(candidates.length===0){
      venueStatus.textContent=v.photos.length?"Photos found with share-alike licenses. Choose a photo or enable share-alike to use it automatically. Illustrative fallback shown.":"No eligible venue photo was found. Illustrative background shown.";
     }else{
-     venueStatus.textContent="Loading photograph of "+v.venue.name+"…";
+     venueStatus.textContent="Loading photograph of "+displayText(v.venue.name)+"…";
      let loaded=null;
      for(const photo of candidates){
       const im=await image(photo.url,6500);
@@ -296,8 +297,8 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
       if(im){loaded={photo,im};break}
      }
      if(loaded){
-      const {photo,im}=loaded;v.current=photo;base.assets.arena=im;base.assets.realVenue=true;base.model.meta.venueName=v.venue.name;
-      venueStatus.textContent="Actual venue photo · "+v.venue.name+" · "+photo.license+". Credit added to description.";
+      const {photo,im}=loaded;v.current=photo;base.assets.arena=im;base.assets.realVenue=true;base.model.meta.venueName=displayText(v.venue.name);
+      venueStatus.textContent="Actual venue photo · "+displayText(v.venue.name)+" · "+photo.license+". Credit added to description.";
      }else venueStatus.textContent="Venue photo could not be loaded or exported. Illustrative background shown.";
     }
    }
@@ -316,10 +317,10 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
     venueStatus.textContent="Checking the match venue…";
     let summary=null;try{summary=await loadLeagueSummary(v.gameId,v.league)}catch{}
     if(v!==venueState)return;
-    v.venue=eventVenue(null,summary);venueName.textContent=v.venue?.name||"Venue not supplied";
+    v.venue=eventVenue(null,summary);venueName.textContent=displayText(v.venue?.name)||"Venue not supplied";
     if(!v.venue){v.busy=false;venueStatus.textContent="No match venue supplied. Illustrative background shown.";updateVenueOptions();updateDownload();return;}
    }
-   venueStatus.textContent="Finding reusable photos of "+v.venue.name+"…";
+   venueStatus.textContent="Finding reusable photos of "+displayText(v.venue.name)+"…";
    const photos=await getVenuePhotos(v.venue);
    if(v!==venueState)return;
    v.photos=photos;v.busy=false;

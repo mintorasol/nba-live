@@ -1,12 +1,14 @@
+import {displayText} from "./display-text.js?v=3.12";
 import {PRESET_COUNT,presetLabel,normalizePresentation} from './pregame-presentation.js?v=3.6';
-import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc} from "./data.js";
+import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc as htmlEscape} from "./data.js";
 import {normalizeFieldDelay} from "./broadcast-engine.js?v=3.2";
-import {setupYoutube} from "./youtube.js";
+import {setupYoutube} from "./youtube.js?v=3.12";
 import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=2.6";
 import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
 import {createAudioPlayer} from "./audio.js";
 import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
 import {DashboardClock,setMoroccoOffset,getMoroccoOffset,offsetLabel} from "./dashboard-clock.js?v=2.6";
+const esc=value=>htmlEscape(displayText(value));
 const $=id=>document.getElementById(id),game=$("game"),preview=$("preview"),settingKeys=["theme","interval","density","mv","sv","ticker-mode","ticker-speed","shotTraceMode","camera","preStyle"];
 for(let i=0;i<PRESET_COUNT;i++)$("preStyle").add(new Option(presetLabel(i),String(i)));
 let events=[],rankings=[],epoch=0,loadingBoard=false,league=leagueKey(new URLSearchParams(location.search).get("league")),mode="active",lastFetch=0,sortBy="soonest";
@@ -39,10 +41,10 @@ function updateAudioControls(){
 function stopAudition(){audition.stopMusic();updateAudioControls()}
 $("music-preview").onclick=async()=>{if(audition.playing){stopAudition();$("audio-feedback").textContent="Music preview stopped."}else{const ok=await audition.startMusic();updateAudioControls();$("audio-feedback").textContent=ok?"Playing background music at selected volume.":"Audio preview could not start."}};
 $("sfx-preview").onclick=async()=>{const ok=await audition.testCue();$("audio-feedback").textContent=ok?"Gentle three-point notification.":"Audio preview could not start."};
-function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","311");u.searchParams.set("motion","full");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&league!=="nba")continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
+function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","312");u.searchParams.set("motion","full");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&league!=="nba")continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
 function sync(){$("shotTraceMode").disabled=!$("shotTrace").checked;highlightRanking();try{localStorage.setItem("flagged-out-broadcast-v2",JSON.stringify({...config(),"ticker-mode":$("ticker-mode").value,"ticker-speed":$("ticker-speed").value}))}catch{}updateAudioControls();if(game.value&&events.some(e=>String(e.id)===game.value)){let next=url(undefined,true);if(preview.src!==next)preview.src=next;$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=false;selections.set(selectionKey(),game.value);youtube.selectionChanged(league+":"+game.value);$("previewstatus").textContent=mode==="results"?"Final game report":"Match feed · active"}else{$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=true;preview.src=url("pre",true);$("previewstatus").textContent="No active matchup";youtube.selectionChanged("")}}
 updateAudioControls();
-function logoFor(team){const u=leagueLogo(team,league);return u?'<img src="'+esc(u)+'" alt="" loading="lazy">':""}
+function logoFor(team){const u=leagueLogo(team,league);return u?'<img src="'+htmlEscape(u)+'" alt="" loading="lazy">':""}
 function rankLabel(item){return item.score===null?item.tier:item.score+"% · "+item.tier}
 function rankTitle(item){const c=item.components;if(!c)return item.reason;return "Estimated score "+item.score+"/100. Editorial team appeal "+c.appeal+"/100, records "+c.quality+"/100, matchup balance "+c.balance+"/100, tip-off time "+c.time+"/100."+(c.rivalry?" Rivalry bonus.":"")+(c.recordsKnown?"":" Missing records use a neutral estimate.")}
 function highlightRanking(){for(const el of $("priority-list").querySelectorAll("button[data-game]")){let chosen=el.dataset.game===game.value;el.classList.toggle("active",chosen);el.setAttribute("aria-pressed",String(chosen))}}
@@ -55,7 +57,7 @@ function renderRanking(){
   const level=item.level||"closed",pre=state(c)==="pre",start=scheduledStart(e);
   const countdown=pre?'<div class="priority-timing"><span class="priority-local-time">'+esc(item.localTime)+'</span><span class="priority-countdown" role="timer" aria-live="off" data-countdown="'+(start??"")+'">'+esc(dashboardCountdown(start))+'</span></div>':"";
   const context=pre?'<div class="priority-context"><span>Scheduled</span><span>'+esc(item.reason)+'</span></div>':'<div class="priority-context"><span>'+esc(item.status)+'</span><span>'+esc(item.reason)+'</span></div>';
-  return '<button type="button" class="priority-item '+level+'" data-game="'+esc(String(e.id))+'" aria-pressed="false" title="'+esc(rankTitle(item))+'"><div class="priority-match">'+logoFor(a.team)+'<strong>'+esc(leagueCode(a.team,league))+'</strong><span class="match-vs">vs</span>'+logoFor(b.team)+'<strong>'+esc(leagueCode(b.team,league))+'</strong></div><div class="priority-score"><strong>'+esc(value)+'</strong><span>'+esc(item.tier)+'</span></div>'+context+countdown+(!pre&&mode==="active"&&state(c)==="in"?'<div class="priority-schedule">'+esc(c.status?.type?.shortDetail||c.status?.type?.detail||"In progress")+'</div>':'')+'<div class="priority-meter"><i style="width:'+(score??0)+'%"></i></div></button>'
+  return '<button type="button" class="priority-item '+level+'" data-game="'+htmlEscape(String(e.id))+'" aria-pressed="false" title="'+esc(rankTitle(item))+'"><div class="priority-match">'+logoFor(a.team)+'<strong>'+esc(leagueCode(a.team,league))+'</strong><span class="match-vs">vs</span>'+logoFor(b.team)+'<strong>'+esc(leagueCode(b.team,league))+'</strong></div><div class="priority-score"><strong>'+esc(value)+'</strong><span>'+esc(item.tier)+'</span></div>'+context+countdown+(!pre&&mode==="active"&&state(c)==="in"?'<div class="priority-schedule">'+esc(c.status?.type?.shortDetail||c.status?.type?.detail||"In progress")+'</div>':'')+'<div class="priority-meter"><i style="width:'+(score??0)+'%"></i></div></button>'
  }).join("");
  for(const el of root.querySelectorAll("button[data-game]"))el.onclick=()=>{game.value=el.dataset.game;sync();};
  highlightRanking();
@@ -72,7 +74,7 @@ function rebuildGameOptions(chosen){
  for(const item of rankings){
   const [a,b]=ordered(competition(item.event)),pre=state(competition(item.event))==="pre";
   const title=(league==="nba"?leagueCode(a.team,league):a.team.displayName||leagueCode(a.team,league))+" @ "+(league==="nba"?leagueCode(b.team,league):b.team.displayName||leagueCode(b.team,league))+" — "+(pre?item.localTime:item.status)+(item.score===null?"":" · "+item.score+"%");
-  game.add(new Option(title,String(item.event.id)));
+  game.add(new Option(displayText(title),String(item.event.id)));
  }
  game.value=rankings.some(x=>String(x.event.id)===chosen)?chosen:String(rankings[0]?.event.id??"");
 }
@@ -85,7 +87,7 @@ function setWorkspace(){
  for(const b of document.querySelectorAll("[data-league]")){const active=b.dataset.league===league;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active))}
  $("priority-title").textContent=label+(mode==="results"?" results":" match priorities");$("priority-subtitle").textContent=(mode==="active"?"Live and starting within 5 hours · estimated live potential":mode==="upcoming"?"Next 7 days · estimated live potential":"Completed games · past 7 days")+" · Casablanca "+offsetLabel(dashboardNow());
  $("interval").querySelector('option[value="5"]').textContent=football?"Fast · 3s scoreboard / 5s stats":"Fast · 5 sec";
- $("broadcast-note").textContent=football?"Open a match in a browser or OBS. In Fast mode the scoreboard is checked about every 3 seconds and full stats every 5 seconds during play. ESPN can report events later. The field depicts only reported positions and last-play data; it is not player tracking. Team graphics and player photos are editorial references.":"Choose a match and open its own page in a browser or OBS. The match page has no studio controls. Fast mode checks every 5 seconds. The provider may cache updates or report them later; a recorded sample is visibly labeled. Team graphics and player images are editorial references from ESPN and their respective rights holders.";
+ $("broadcast-note").textContent=football?"Open a match in a browser or OBS. In Fast mode the scoreboard is checked about every 3 seconds and full stats every 5 seconds during play. The data provider can report events later. The field depicts only reported positions and last-play data; it is not player tracking. Team graphics and player photos are editorial references.":"Choose a match and open its own page in a browser or OBS. The match page has no studio controls. Fast mode checks every 5 seconds. The provider may cache updates or report them later; a recorded sample is visibly labeled. Team graphics and player images are editorial references from their respective rights holders.";
  $("ticker-label").textContent="Show cross-league scores and headlines";
  $("preview-pre-label").textContent=football?"Pre-game desk, standings, leaders and injury report when available.":"Season leaders, team statistics, injury report, last five, season series.";
  $("preview-live-label").textContent=football?"Persistent field, buffered event popups, drive and offense leaders.":"Persistent illustrated court, on-court player stats, reported shots and recent plays.";
