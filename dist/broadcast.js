@@ -1,3 +1,5 @@
+import {footballFeature,touchdownPath,quarterFeature} from './football-features.js?v=3.11';
+import {classifyEvent,NotificationTracker} from './event-notifications.js?v=3.10';
 import {initBroadcastMotion,reducedMotion} from './broadcast-motion.js?v=3.9';
 import {breakLeaders,breakFeature,breakReason,breakLayout} from './break-show.js?v=3.5';
 import {pregamePreset,normalizePresentation,tickerVisibility} from './pregame-presentation.js?v=3.6';
@@ -138,7 +140,7 @@ function releaseCheckpoint(now){
 }
 function posForPlay(){if(football)return fieldSit()?.position;const shot=fieldCurrent?.shots?.at(-1);if(!shot)return null;return String(shot.team?.id)===String(team(a).id)?shot.coordinate.y:100-shot.coordinate.y}
 function eventPopup(){
- const p=fieldPlay();if(!p||Date.now()>popupUntil||timeoutPlay(p))return '';
+ const p=fieldPlay();if(!p||Date.now()>popupUntil||timeoutPlay(p)||(classifyEvent(p,true)&&!footballFeature(p)))return '';
  const x=teamFor(p),ath=findAthlete(p),other=findAthlete(p,1),st=ath&&x?playerGameStats(ath,x).slice(0,3):[],scorePoints=p.scoringPlay&&[1,2,3,6].includes(Number(p.scoreValue))?Number(p.scoreValue):null,gain=football?fieldSit()?.gain:null;
  const title=scorePoints!==null?'+'+scorePoints+' PTS':gain!=null?(gain>0?'+':'')+gain+' YDS':(p.shortDescription||p.type?.text||'Game update');
  const side=(posForPlay()??50)>50?'left':'right';
@@ -492,8 +494,100 @@ function patchField(oldContent,newContent){
  }
 }
 function animateField(){if(!football||activeScene().id!=='field'||reducedMotion())return;const el=stage.querySelector('.field,.court-model');if(!el||!el.animate)return;const preset=nextCameraPreset(football?(fieldSit()?.position??50):(posForPlay()??50),Math.random,cameraAngle()==='overhead'?0:cameraAngle()==='high'?8:18);animation?.cancel();const kf=football?preset.keyframes:[{transform:'scale(1)'},{transform:'scale(1.012)',offset:.48},{transform:'scale(1)'}];animation=el.animate(kf,{duration:preset.duration,easing:preset.easing});el.querySelector('.trail')?.animate([{opacity:.2,scale:'0 1'},{opacity:1,scale:'1 1'}],{duration:950,easing:'ease-out'});const f=fieldSit(),ball=el.querySelector('.football-ball');if(football&&ball&&f?.trail&&f.position===f.trail.to){const delta=(f.trail.from-f.trail.to)*.83334/100*el.clientWidth;ball.animate([{translate:delta+'px 0'},{translate:'0 0'}],{duration:1100,easing:'cubic-bezier(.25,.72,.4,1)'})}}
-function important(p){return p?.scoringPlay||/touchdown|interception|fumble|field goal good|red zone|three point|3-point|technical foul|timeout|end of/i.test((p?.type?.text||'')+' '+pstr(p))}
-function eventAlert(p){if(!p||!important(p))return;const title=(p.type?.text||p.shortDescription||'Game update').toUpperCase();const x=teamFor(p),ath=findAthlete(p);alertEl.dataset.side=(posForPlay()??50)>50?'left':'right';alertEl.style.setProperty('--event-color',color(team(x),'#173640'));alertEl.innerHTML=(ath?'<div class="alert-portrait">'+photo(ath)+'</div>':'')+'<div><strong>'+esc(title)+'</strong><small>'+esc(pstr(p).slice(0,145))+'</small></div>';alertEl.hidden=false;clearTimeout(alertTimer);alertTimer=setTimeout(()=>alertEl.hidden=true,3800)}
+// Major football events occupy the main stage while the live clock and crawl
+// remain visible. Any newly released play or phase change dismisses stale graphics.
+const featureEl=document.querySelector('#football-feature');
+let featureTimer=null,featureKey='',featureSeen=new Set(),priorGameStatus=null;
+function hideFootballFeature(){clearTimeout(featureTimer);featureKey='';if(featureEl){featureEl.hidden=true;featureEl.innerHTML=''}}
+function featureShell(html,kind,x){
+ featureEl.dataset.kind=kind;featureEl.style.setProperty('--feature-team',color(team(x),'#315d81'));
+ featureEl.innerHTML=html+(sample?'<span class="feature-demo">DEMO · NOT LIVE</span>':'');featureEl.hidden=false;
+ if(!reducedMotion()&&featureEl.animate)featureEl.animate([{opacity:.25,transform:'scale(.99)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});
+}
+function yardLabel(position){if(position===0)return ab(a)+' GOAL';if(position===100)return ab(b)+' GOAL';if(position===50)return 'MIDFIELD';return (position<50?ab(a):ab(b))+' '+Math.round(Math.min(position,100-position))}
+function illustratedFootballReplay(path,event,p,x){
+ const pos=v=>8.333+v*.83334,from=pos(path.from),to=pos(path.to);
+ return '<div class="football-feature-head"><div><small>PLAY RECONSTRUCTION · REPORTED YARD POSITIONS</small><h1>'+esc(event.title)+'</h1></div><div class="football-feature-points">'+esc(event.value||'')+'</div></div><div class="feature-replay-field" style="--replay-focus:'+((from+to)/2)+'%"><div class="replay-endzone replay-away" style="--tc:'+color(team(a))+'">'+logo(team(a))+'<b>'+esc(ab(a))+'</b></div><div class="replay-endzone replay-home" style="--tc:'+color(team(b))+'">'+logo(team(b))+'<b>'+esc(ab(b))+'</b></div>'+Array.from({length:11},(_,i)=>'<div class="replay-yard" style="left:'+pos(i*10)+'%"><span>'+ (i===0||i===10?'':Math.min(i*10,100-i*10))+'</span><span>'+ (i===0||i===10?'':Math.min(i*10,100-i*10))+'</span></div>').join('')+'<div class="replay-center">'+logo(team(b))+'</div><div class="replay-path" style="--from:'+from+'%;--to:'+to+'%;--path-left:'+Math.min(from,to)+'%;--path-width:'+Math.abs(to-from)+'%;--path-origin:'+(path.direction===1?'left':'right')+'"><i class="replay-line"></i><i class="replay-ball"><span></span></i><span class="replay-start" style="left:'+from+'%">START</span><span class="replay-end" style="left:'+to+'%">TD</span></div></div><div class="football-feature-summary"><strong>'+esc(path.yards!=null?path.yards+' YDS':yardLabel(path.from)+' → '+yardLabel(path.to))+'</strong><span>'+esc(pstr(p))+'</span><small>Illustrated yard-axis movement · not player tracking</small></div>';
+}
+function majorFootballSpotlight(p,event,x,ath){
+ const rawName=ath?.displayName||ath?.fullName||ath?.shortName||'';
+ const stats=ath&&x?playerGameStats(ath,x).slice(0,6):[];
+ return '<div class="football-feature-head"><div><small>FLAGGED OUT · '+(event.kind==='score'?'SCORING MOMENT':'GAME CHANGER')+'</small><h1>'+esc(event.title)+'</h1></div><div class="football-feature-points">'+esc(event.value||'')+'</div></div><div class="football-feature-hero"><div class="football-feature-info"><div class="football-feature-team">'+(x?logo(team(x)):'')+'<span>'+esc(x?name(x):'Reported play')+'</span></div><h2>'+esc(rawName||event.title)+'</h2><p>'+esc(pstr(p))+'</p><div class="football-feature-stats">'+stats.map(st=>'<div><b>'+esc(st.value)+'</b><span>'+esc(st.label)+'</span></div>').join('')+'</div>'+(stats.length?'<small>Reported game statistics</small>':'')+'</div><div class="football-feature-athlete">'+(x?'<div class="football-feature-watermark">'+logo(team(x))+'</div>':'')+(ath?photo(ath):x?logo(team(x)):'')+'</div></div>';
+}
+function startFootballFeature(p,key,event){
+ if(!event||featureSeen.has(key))return;
+ featureSeen.add(key);hideFootballFeature();featureKey=key;clearNotifications();
+ let x=teamFor(p);
+ // For turnover plays the first participant may be the passer or ball carrier.
+ // Show the confirmed action text rather than mislabel their photo/team.
+ const ath=event.kind==='defense'?null:findAthlete(p);
+ if(event.kind==='defense')x=null;
+ const spotlight=()=>{if(featureKey!==key)return;featureShell(majorFootballSpotlight(p,event,x,ath),'spotlight',x);featureTimer=setTimeout(hideFootballFeature,3500)};
+ const path=touchdownPath(p,team(a),team(b));
+ if(path){
+  featureShell(illustratedFootballReplay(path,event,p,x),'replay',x);
+  featureTimer=setTimeout(spotlight,2100);
+ }else spotlight();
+}
+function showQuarterFeature(z){
+ hideFootballFeature();featureKey=z.key;featureSeen.add(z.key);clearNotifications();
+ featureShell('<div class="football-quarter-kicker">'+esc(z.kicker)+'</div><div class="football-quarter-match"><div style="--tc:'+color(team(a))+'">'+logo(team(a))+'<strong>'+esc(ab(a))+'</strong></div><div class="football-quarter-score"><b>'+esc(a.score??'—')+' – '+esc(b.score??'—')+'</b><span>'+esc(z.title)+'</span></div><div style="--tc:'+color(team(b))+'">'+logo(team(b))+'<strong>'+esc(ab(b))+'</strong></div></div>','quarter',null);
+ featureTimer=setTimeout(hideFootballFeature,3000);
+}
+function observeFootballFeature(oldPhase,oldKey,brandNew){
+ if(!football||!featureEl)return;
+ const newStatus={...c.status};const before=priorGameStatus;priorGameStatus=newStatus;
+ if(phase==='final'||phase==='half'||phase==='pre'){hideFootballFeature();return}
+ if(brandNew&&featureKey||oldPhase!==phase&&featureKey)hideFootballFeature();
+ const quarter=quarterFeature(before,newStatus,latest,phase);
+ const event=brandNew&&phase==='live'?footballFeature(latest):null;
+ if(event){startFootballFeature(latest,lastPlayKey,event);return}
+ if(quarter&&!featureSeen.has(quarter.key))showQuarterFeature(quarter);
+}
+// Only events released by the replay buffer can trigger these overlays.
+const notificationTracker=new NotificationTracker();
+let notificationQueue=[],notificationBusy=false;
+function clearNotifications(){clearTimeout(alertTimer);alertEl.hidden=true;notificationQueue=[];notificationBusy=false}
+function nextNotification(){
+ if(phase!=='live'||football&&featureKey){clearNotifications();return}
+ const now=Date.now();notificationQueue=notificationQueue.filter(x=>now-x.received<8500);
+ const item=notificationQueue.shift();
+ if(!item){notificationBusy=false;alertEl.hidden=true;return}
+ notificationBusy=true;
+ const p=item.play;let x=item.teamId?[a,b].find(t=>String(team(t).id)===String(item.teamId)):item.side?(item.side==='away'?a:b):teamFor(p);
+ // A blocked attempt or turnover can name the shooter/ball handler first.
+ // Avoid attaching a misleading portrait unless the event identifies the actor.
+ const explicitActor=!p||item.kind!=='defense'||/^(block|steal|sack|interception)$/i.test(String(p.type?.text||''));
+ const ath=item.athlete||(item.secondary?findAthlete(p,1):explicitActor?findAthlete(p):null);
+ if(item.kind==='defense'&&!football){const confirmed=ath&&[a,b].find(t=>listRows(d,team(t).id).some(r=>String(r.athlete.id)===String(ath.id)));x=confirmed||(explicitActor?x:null)}
+ const assister=item.assisted?findAthlete(p,1):null;
+ const assistName=assister?.displayName||assister?.fullName||assister?.shortName||'';
+ const person=ath?.displayName||ath?.fullName||ath?.shortName||'';
+ const detail=item.stats||(p?pstr(p):'');
+ const stats=ath&&x&&p?playerGameStats(ath,x).slice(0,3):[];
+ alertEl.dataset.side=(posForPlay()??50)>50?'left':'right';
+ alertEl.dataset.kind=item.kind;
+ alertEl.style.setProperty('--event-color',color(team(x),'#173640'));
+ alertEl.innerHTML='<div class="event-notification-accent"></div><div class="event-notification-top"><span>'+esc(item.title)+'</span>'+(item.value?'<b>'+esc(item.value)+'</b>':'')+'</div><div class="event-notification-body">'+(ath?'<div class="alert-portrait">'+photo(ath)+'</div>':x?'<div class="alert-portrait">'+logo(team(x))+'</div>':'')+'<div class="event-notification-copy">'+(person?'<strong>'+esc(person)+'</strong>':'')+(x?'<small>'+esc(name(x))+'</small>':'')+(item.assisted?'<span class="event-notification-assist">ASSIST'+(assistName?' · '+esc(assistName):'')+'</span>':'')+(detail?'<p>'+esc(detail)+'</p>':'')+'</div></div>'+(stats.length?'<div class="event-notification-stats">'+stats.map(st=>'<span><b>'+esc(st.value)+'</b> '+esc(st.label)+'</span>').join('')+'</div>':'');
+ alertEl.hidden=false;
+ // Restart the entrance even if the next event replaces the previous event.
+ alertEl.getAnimations?.().forEach(a=>a.cancel());
+ if(!reducedMotion()&&alertEl.animate)alertEl.animate([{opacity:0,transform:'translateX('+ (alertEl.dataset.side==='left'?'-12px':'12px')+') scale(.97)'},{opacity:1,transform:'none',offset:.12},{opacity:1,transform:'none',offset:.91},{opacity:0,transform:'translateY(-5px)'}],{duration:3900,fill:'none',easing:'ease-out'});
+ clearTimeout(alertTimer);alertTimer=setTimeout(()=>{alertEl.hidden=true;notificationBusy=false;nextNotification()},3900);
+}
+function observeNotifications(){
+ const rows=football?[]:[a,b].flatMap(t=>listRows(d,team(t).id).map(r=>({...r,teamId:team(t).id})));
+ const output=notificationTracker.observe({rows,history:plays,play:latest,key:playKey(latest),football,allowPlay:phase==='live'?(sample&&!active?'demo':true):false});
+ if(phase!=='live')return;
+ const now=Date.now();
+ for(const item of output){
+  if(football&&featureKey&&item.play&&playKey(item.play)===featureKey)continue;
+  // Keep each actual event once, rather than repeatedly announcing stale feed rows.
+  notificationQueue.push({...item,received:now});
+ }
+ notificationQueue=notificationQueue.slice(-3);
+ if(!notificationBusy&&notificationQueue.length)nextNotification();
+}
 function refreshSceneList(keep=true){const key=activeScene()?.key;const counts={};const next=buildScenes().map(s=>({...s,key:s.id+'-'+(counts[s.id]=(counts[s.id]||0)+1)}));sceneList=keep&&(phase==='pre'||phase==='timeout')?reconcileOrder(sceneList,next):next;const i=keep?sceneList.findIndex(x=>x.key===key):-1;sceneIndex=i>=0?i:0}
 function applyData(){const priorDisplayed=displayView;if(football){const v=liveFootballView(summary,event);c=v.competition;d=v.data;plays=footballPlays(d);latest=v.latest||plays.at(-1)}else {const sc=competition(summary),bc=competition(event);c=sc||bc;d=summary;if(sc&&bc){if(compareCompetitions(bc,sc)>0)c={...sc,...bc,competitors:bc.competitors.map(t=>({...sc.competitors.find(x=>String(x.team?.id)===String(t.team?.id)),...t}))};}plays=array(summary.plays);latest=plays.at(-1)}if(!c)return;[a,b]=ordered(c);if(!a?.team||!b?.team)return;sit=football?driveSituation(d,event,team(a),team(b)):null;
  syncField();
@@ -504,7 +598,7 @@ function applyData(){const priorDisplayed=displayView;if(football){const v=liveF
  presentView();
 }
 function presentView(){const oldPhase=phase,oldKey=lastPlayKey,oldScore=lastScore;phase=status();lastPlayKey=playKey(latest);lastScore=String(a.score)+'-'+String(b.score);const fp=JSON.stringify([phase,c.status,lastScore,lastPlayKey,latest?.text,sit?.position,sit?.down,d.boxscore?.teams,d.leaders]);if(fp!==renderFingerprint){lastChange=Date.now();renderFingerprint=fp}
-setTheme();updateVenue();const phaseChanged=oldPhase!==phase;if(phaseChanged){preCycle=0;preAvoid='';if(phase==='timeout')breakOrdinal++;alertEl.hidden=true;clearTimeout(alertTimer)}const brandNew=oldKey&&lastPlayKey&&oldKey!==lastPlayKey;refreshSceneList(!phaseChanged);if(phaseChanged){sceneIndex=0;if(sample&&q.has('side')&&Number.isFinite(Number(q.get('side'))))sideMode=Math.max(0,Math.floor(Number(q.get('side'))));if(sample&&q.has('scene')){const chosen=sceneList.findIndex(s=>s.id===q.get('scene')||s.id.startsWith(q.get('scene')+'-'));if(chosen>=0)sceneIndex=chosen}renderScene(true)}else renderScene(false);if(!sample)audio.observe({...d,competitions:[c],plays});active=true}
+setTheme();updateVenue();const phaseChanged=oldPhase!==phase;if(phaseChanged){preCycle=0;preAvoid='';if(phase==='timeout')breakOrdinal++;clearNotifications()}const brandNew=oldKey&&lastPlayKey&&oldKey!==lastPlayKey;refreshSceneList(!phaseChanged);if(phaseChanged){sceneIndex=0;if(sample&&q.has('side')&&Number.isFinite(Number(q.get('side'))))sideMode=Math.max(0,Math.floor(Number(q.get('side'))));if(sample&&q.has('scene')){const chosen=sceneList.findIndex(s=>s.id===q.get('scene')||s.id.startsWith(q.get('scene')+'-'));if(chosen>=0)sceneIndex=chosen}renderScene(true)}else renderScene(false);observeFootballFeature(oldPhase,oldKey,brandNew);observeNotifications();if(!sample)audio.observe({...d,competitions:[c],plays});active=true}
 function rotateScene(){if(!active||!sceneList.length)return;if(sceneList.length>1&&sceneIndex+1>=sceneList.length){preAvoid=activeScene().id;preCycle++;refreshSceneList(false);sceneIndex=0}else sceneIndex=(sceneIndex+1)%sceneList.length;renderScene(true)}
 let scoresOffset=0,newsOffset=0;const tickerBatch=(rows,offset,count)=>rows.length<=count?rows:Array.from({length:count},(_,i)=>rows[(offset+i)%rows.length]);
 function tickerScores(){const cards=tickerBatch(leagueScores.filter(z=>String(z.event.id)!==String(game||c?.id||'')),scoresOffset,6).map(({event:e,league:l})=>{const cc=competition(e),[x,y]=ordered(cc);if(!x?.team||!y?.team)return '';const st=state(cc),score=z=>st==='pre'?'—':z.score??'—',sx=num(x.score),sy=num(y.score),lead=st!=='pre'&&sx!==null&&sy!==null&&sx!==sy?(sx>sy?x:y):null;return '<div class="ticker-card" data-status="'+esc(st)+'" style="--ta:'+color(team(x))+';--tb:'+color(team(y))+'"><header><small>'+esc(feedInfo(l).label)+'</small><span class="tstatus">'+esc(cc.status?.type?.shortDetail||cc.status?.type?.description||'')+'</span></header><section><div class="ticker-team'+(lead===x?' ticker-leading':'')+'">'+logo(team(x),l)+'<b>'+esc(leagueCode(team(x),l))+'</b><strong>'+esc(score(x))+'</strong></div><div class="ticker-team'+(lead===y?' ticker-leading':'')+'">'+logo(team(y),l)+'<b>'+esc(leagueCode(team(y),l))+'</b><strong>'+esc(score(y))+'</strong></div></section></div>'}).filter(Boolean);return cards.length?cards.join(''):'<div class="ticker-news"><b>League scores · awaiting feed</b></div>'}
@@ -564,6 +658,6 @@ async function init(){if(sample){if(football)demoFootball();else summary=await f
  const recorded=summary,index=recorded.plays.findIndex(p=>p.id.endsWith('225'));
  if(index>0){const before=recorded.plays.slice(0,index),after=recorded.plays.slice(0,index+1);const snap=rows=>({...metadataOnly(recorded),header:{...recorded.header,competitions:[replayCompetition(competition(recorded),rows.at(-1),rows)]},plays:rows});
  summary=snap(before);setTimeout(()=>{summary=snap(after);lastChecked=Date.now();applyData()},4500)}
- }lastChecked=Date.now();applyData();try{const sb=await fetch('samples/scoreboard.json').then(r=>r.json());leagueScores=array(sb.events).map(event=>({event,league:'nba'}));if(active){refreshSceneList();renderTicker(true)}}catch{}}else if(game){getBoard();getSummary();refreshAround();refreshStandings();refreshLeagueLeaders()}else stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Select a match in the control room first.</p></div>';if(!preview&&!sample)audio.start()}
+ }lastChecked=Date.now();applyData();if(sample==='feature'&&football){setTimeout(()=>{const co=competition(summary),[away,home]=ordered(co);const prior=summary.plays.at(-1);const p={...prior,id:'demo-td',type:{text:'Rushing Touchdown'},text:'Demo: 18-yard rushing touchdown.',clock:{displayValue:'6:42'},scoringPlay:true,scoreValue:6,statYardage:18,start:{team:{id:away.team.id},yardLineText:home.team.abbreviation+' 18'},end:{team:{id:away.team.id},yardsToEndzone:0},participants:[{athlete:{id:'demo-'+away.team.id+'-RB'}}],awayScore:Number(away.score)+6,homeScore:Number(home.score)};away.score=String(p.awayScore);co.status={...co.status,displayClock:p.clock.displayValue};co.situation={lastPlay:p,possession:away.team.id,yardsToEndzone:0};summary.plays=[...summary.plays,p];summary.drives.current.plays=summary.plays;lastChecked=Date.now();applyData()},3500)}try{const sb=await fetch('samples/scoreboard.json').then(r=>r.json());leagueScores=array(sb.events).map(event=>({event,league:'nba'}));if(active){refreshSceneList();renderTicker(true)}}catch{}}else if(game){getBoard();getSummary();refreshAround();refreshStandings();refreshLeagueLeaders()}else stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Select a match in the control room first.</p></div>';if(!preview&&!sample)audio.start()}
 setInterval(()=>{if(!active)return;if(phase==='pre'){const el=document.querySelector('#clock-value');paintClock(el,countdown())}const now=Date.now(),next=fieldBuffer.take(now);if(next)releaseField(next,now);releaseCheckpoint(now);if(scoringBadge&&now>=scoringBadge.until){scoringBadge=null;top.querySelectorAll('.score-event-badge').forEach(el=>el.remove())}if(now>popupUntil){stage.querySelector('.field-popup')?.remove()}if(Number.isFinite(sceneDuration)&&now-sceneStarted>=sceneDuration)rotateScene();const p=document.querySelector('#scene-progress');if(p)p.style.width=Number.isFinite(sceneDuration)?lim((now-sceneStarted)/sceneDuration*100,0,100)+'%':'100%'},500);setInterval(()=>{if(active&&phase==='live'){atmosphereIndex++;show.dataset.atmosphere=String(atmosphereIndex%4);pickVenue()}},65000);setInterval(()=>{if(active&&phase==='live'&&activeScene().id==='field'){sideMode++;renderScene(false)}},23000);
 setInterval(()=>{if(!active||phase!=='live'||activeScene().id!=='field'||cameraAngles.includes(q.get('camera'))||reducedMotion())return;if(courtCameraAnimation||animation?.playState==='running'||performance.now()-courtTraceClock.startedAt<TRACE_LIFETIME_MS||Date.now()<popupUntil)return;cameraIndex++;show.dataset.camera=cameraAngle();renderScene(false)},43000);addEventListener('pagehide',()=>audio.stop());init().catch(e=>{stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Data could not be loaded. Reopen the match page.</p></div>';console.error(e)});
