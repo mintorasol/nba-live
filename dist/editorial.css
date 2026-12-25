@@ -137,7 +137,7 @@
 .final-editorial .insight-list>div{padding:calc(.32 * var(--fo-unit, 1cqw)) calc(.4 * var(--fo-unit, 1cqw))}
 .final-editorial .insight-list b{font-size:calc(.93 * var(--fo-unit, 1cqw))}
 .final-editorial .insight-list small{font-size:calc(.64 * var(--fo-unit, 1cqw))}
-@media(prefers-reduced-motion:reduce){.feature-player:before{animation:none}}
+:where(html[data-motion="reduced"]) .feature-player:before{animation:none}
 /* Give the compact factual takeaways the full available halftime canvas. */
 .editorial-layout .panel:has(>.insight-list):not(:has(>.period-report)):not(:has(>.moment-rows)){display:flex;flex-direction:column}
 .editorial-layout .panel:has(>.insight-list):not(:has(>.period-report)):not(:has(>.moment-rows))>.insight-list{flex:1;min-height:0;grid-auto-rows:1fr;gap:calc(.55 * var(--fo-unit, 1cqw));margin:calc(.25 * var(--fo-unit, 1cqw)) 0}

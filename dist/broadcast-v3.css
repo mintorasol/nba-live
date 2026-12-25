@@ -143,7 +143,7 @@
 .ticker-news b{font-size:calc(1.03 * var(--fo-unit, 1cqw));font-weight:950;line-height:1.12;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .ticker-brand{width:calc(5.6 * var(--fo-unit, 1cqw));background:linear-gradient(150deg,#243b5a,#101b2f);border-left:1px solid #cce5ff30}
 .ticker-brand .brand-sign img{width:calc(3.5 * var(--fo-unit, 1cqw));height:calc(3.5 * var(--fo-unit, 1cqw))}
-@media(prefers-reduced-motion:reduce){.show:after,.motion-lines:before,.motion-lines i,.team-score:before,.show[data-sport="football"] .field,.field-scene:before,.football-ball:after,.live-dot,.field-popup{animation:none!important}}
+:where(html[data-motion="reduced"]) .show:after,:where(html[data-motion="reduced"]) .motion-lines:before,:where(html[data-motion="reduced"]) .motion-lines i,:where(html[data-motion="reduced"]) .team-score:before,:where(html[data-motion="reduced"]) .show[data-sport="football"] .field,:where(html[data-motion="reduced"]) .field-scene:before,:where(html[data-motion="reduced"]) .football-ball:after,:where(html[data-motion="reduced"]) .live-dot,:where(html[data-motion="reduced"]) .field-popup{animation:none!important}
 /* Crop the background logo intentionally, independently of the normal logo. */
 .team-score .score-watermark{inset:-36% 14% -36% 39%;opacity:.28;transform:rotate(-8deg);z-index:0}
 .team-score.home .score-watermark{inset:-36% 39% -36% 14%;transform:scaleX(-1) rotate(-8deg)}

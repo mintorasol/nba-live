@@ -89,7 +89,7 @@
 .show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card .logo-wrap{width:calc(1.05 * var(--fo-unit));height:calc(1.05 * var(--fo-unit))}
 .show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card small{font-size:calc(.78 * var(--fo-unit))}
 .show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card p{font-size:calc(.89 * var(--fo-unit));font-weight:800;line-height:1.16;-webkit-line-clamp:2;max-height:2.32em;min-height:0;overflow:hidden}
-@media(prefers-reduced-motion:reduce){.show .break-feature-hero::after,.show .break-leader-row::after{animation:none}}
+:where(html[data-motion="reduced"]) .show .break-feature-hero::after,:where(html[data-motion="reduced"]) .show .break-leader-row::after{animation:none}
 
 .show[data-phase="timeout"][data-break-layout="left"] .break-feature-layout:has(.break-feature-hero){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(0,1fr)}
 .show[data-phase="timeout"][data-break-layout="left"] .break-feature-hero{order:-1}

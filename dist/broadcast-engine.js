@@ -1,4 +1,4 @@
-import {TRACE_LIFETIME_MS} from './court-renderer.js?v=3.8';
+import {TRACE_LIFETIME_MS} from './court-renderer.js?v=3.9';
 // Ordered replay queue; each released play shares its score and data.
 export const MAX_FIELD_DELAY_SECONDS=600;
 export function normalizeFieldDelay(value,fallback=0){

@@ -60,4 +60,4 @@
 .show .split-records small{font-size:calc(1.55 * var(--fo-unit))}.show .split-records b{font-size:calc(3.2 * var(--fo-unit))}
 .show[data-sport="football"][data-camera="overhead"] .stadium-arena-view .field{transform:perspective(1250px) rotateX(0deg);transition:transform 1s ease-in-out}
 .show[data-sport="football"][data-camera="high"] .stadium-arena-view .field{transform:perspective(1250px) rotateX(8deg);transition:transform 1s ease-in-out}
-@media(prefers-reduced-motion:reduce){.scene-atmosphere::before,.scene-atmosphere::after,.show:not([data-phase="live"]) .scene-content>.panel::after{animation:none!important;opacity:.12}}
+:where(html[data-motion="reduced"]) .scene-atmosphere::before,:where(html[data-motion="reduced"]) .scene-atmosphere::after,:where(html[data-motion="reduced"]) .show:not([data-phase="live"]) .scene-content>.panel::after{animation:none!important;opacity:.12}

@@ -1,3 +1,4 @@
+import {reducedMotion} from './broadcast-motion.js?v=3.9';
 /* Flagged Out • independent, camera-projected half/full court geometry.
    All event markers are reported coordinates, not simulated player tracking. */
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -204,7 +205,7 @@ function traceFrame(host,state,now){
  const dw=Math.round(w*dpr),dh=Math.round(h*dpr);
  if(overlay.width!==dw||overlay.height!==dh){overlay.width=dw;overlay.height=dh}
  const g=overlay.getContext('2d');if(!g)return;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
- const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const reduce=reducedMotion();
  const P=courtProjection(w,h,state.model?.camera),u=Math.min(w/1050,h/320);
  const frame=shotTrailFrame(elapsed,reduce);
  const badgeActive=!!score?.points&&scoreElapsed<TRACE_LIFETIME_MS;

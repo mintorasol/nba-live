@@ -54,3 +54,6 @@ Removed the full-width coverage strip and reclaimed its height for the main scen
 
 ### V3.8 – Sequential NBA shot trail
 Three directional team-color sweeps across a 3.5-second total animation window; the ball and scoring badge represent only one reported shot. Ordered NBA replay gives located shots enough time for the sequence, and reduced-motion users retain a static trail.
+
+### V3.9 – Full motion broadcast / OBS
+The broadcast URL defaults to full motion even when an embedded browser requests reduced motion. CSS and JavaScript share the same explicit mode; generated OBS URLs use motion=full and v=39. Optionally use motion=reduce for a static presentation or motion=auto to honor the system setting.
