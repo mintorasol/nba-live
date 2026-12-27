@@ -20,3 +20,17 @@ export class DashboardClock{
  if(!plausible(utc,this.wall()))return false;this.anchor={utc,mono:end};this.source=json?'server':'http';return true}
  sync(url,force=false,apiUrl='/api/time'){if(this.pending)return this.pending;if(!force&&this.mono()-this.lastAttempt<(this.synced?300000:30000))return Promise.resolve(this.synced);this.lastAttempt=this.mono();this.pending=(async()=>{if(apiUrl){try{if(await this.request(apiUrl,'GET',true))return true}catch{}}for(const method of ['HEAD','GET'])try{if(await this.request(url,method))return true}catch{}return this.synced})().finally(()=>{this.pending=null});return this.pending}
 }
+
+// Absolute UTC duration: timezone preferences never shift countdowns.
+export function broadcastCountdown(start,now){
+ if(start===null||!Number.isFinite(start))return 'Scheduled';
+ const seconds=Math.ceil((start-now)/1000);
+ if(seconds<=0)return 'Awaiting start';
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds/60)%60,s=seconds%60;
+ return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+// Same-origin preview may borrow the parent's synchronized clock;
+// standalone broadcasts (including OBS) synchronize independently.
+export function previewInstant(host){
+ try{const t=host?.flaggedOutSynchronizedNow?.();return Number.isFinite(t)?t:null}catch{return null}
+}

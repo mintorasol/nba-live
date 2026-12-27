@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {footballFeature,touchdownPath,quarterFeature} from '../dist/football-features.js';
+const a={id:'a',abbreviation:'AAA'},b={id:'b',abbreviation:'BBB'};
+const p={type:{text:'Rushing Touchdown'},text:'18-yard touchdown',team:{id:'a'},scoringPlay:true,scoreValue:6,statYardage:18,start:{yardLineText:'BBB 18',team:{id:'a'}},end:{yardsToEndzone:0,team:{id:'a'}}};
+assert.equal(footballFeature(p).title,'TOUCHDOWN');
+assert.deepEqual(touchdownPath(p,a,b),{from:82,to:100,direction:1,yards:18});
+assert.deepEqual(touchdownPath({...p,start:null},a,b),{from:82,to:100,direction:1,yards:18});
+assert.deepEqual(touchdownPath({...p,team:{id:'b'},start:{yardLineText:'AAA 18'},end:{yardsToEndzone:0,team:{id:'b'}}},a,b),{from:18,to:0,direction:-1,yards:18});
+assert.equal(touchdownPath({...p,team:undefined},a,b),null);
+assert.equal(touchdownPath({...p,type:{text:'Interception Return Touchdown'},text:'interception return touchdown',start:null,end:null},a,b),null);
+assert.equal(footballFeature({...p,text:'No play. Touchdown nullified'}),null);
+assert.equal(footballFeature({type:{text:'Pass Reception'},statYardage:21}),null);
+assert.equal(quarterFeature({period:3},{period:3,displayClock:'0:00',type:{name:'STATUS_END_OF_3RD_QUARTER'}},null,'timeout').key,'end:3');
+assert.equal(quarterFeature({period:3},{period:4,displayClock:'15:00'},{period:{number:3},type:{text:'End Period'}},'live').key,'start:4');
+assert.equal(quarterFeature({period:3},{period:4,displayClock:'14:29'},null,'live'),null);
+console.log('Football feature: confirmed TD endpoints, no tracking, quarter boundaries and safe fallback verified');

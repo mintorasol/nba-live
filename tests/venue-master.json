@@ -1,0 +1,1604 @@
+[
+  {
+    "venue": "State Farm Arena",
+    "team": "Atlanta Hawks",
+    "slug": "statefarm",
+    "league": "nba"
+  },
+  {
+    "venue": "TD Garden",
+    "team": "Boston Celtics",
+    "slug": "tdgarden",
+    "league": "nba"
+  },
+  {
+    "venue": "Barclays Center",
+    "team": "Brooklyn Nets",
+    "slug": "barclays",
+    "league": "nba"
+  },
+  {
+    "venue": "Spectrum Center",
+    "team": "Charlotte Hornets",
+    "slug": "spectrum",
+    "league": "nba"
+  },
+  {
+    "venue": "United Center",
+    "team": "Chicago Bulls",
+    "slug": "united",
+    "league": "nba"
+  },
+  {
+    "venue": "Rocket Arena",
+    "team": "Cleveland Cavaliers",
+    "slug": "rocket",
+    "league": "nba"
+  },
+  {
+    "venue": "American Airlines Center",
+    "team": "Dallas Mavericks",
+    "slug": "americanairlines",
+    "league": "nba"
+  },
+  {
+    "venue": "Ball Arena",
+    "team": "Denver Nuggets",
+    "slug": "ball",
+    "league": "nba"
+  },
+  {
+    "venue": "Little Caesars Arena",
+    "team": "Detroit Pistons",
+    "slug": "littlecaesars",
+    "league": "nba"
+  },
+  {
+    "venue": "Chase Center",
+    "team": "Golden State Warriors",
+    "slug": "chase",
+    "league": "nba"
+  },
+  {
+    "venue": "Toyota Center",
+    "team": "Houston Rockets",
+    "slug": "toyota",
+    "league": "nba"
+  },
+  {
+    "venue": "Gainbridge Fieldhouse",
+    "team": "Indiana Pacers",
+    "slug": "gainbridge",
+    "league": "nba"
+  },
+  {
+    "venue": "Intuit Dome",
+    "team": "LA Clippers",
+    "slug": "intuit",
+    "league": "nba"
+  },
+  {
+    "venue": "Crypto.com Arena",
+    "team": "Los Angeles Lakers",
+    "slug": "crypto",
+    "league": "nba"
+  },
+  {
+    "venue": "FedExForum",
+    "team": "Memphis Grizzlies",
+    "slug": "fedex",
+    "league": "nba"
+  },
+  {
+    "venue": "Kaseya Center",
+    "team": "Miami Heat",
+    "slug": "kaseya",
+    "league": "nba"
+  },
+  {
+    "venue": "Fiserv Forum",
+    "team": "Milwaukee Bucks",
+    "slug": "fiserv",
+    "league": "nba"
+  },
+  {
+    "venue": "Target Center",
+    "team": "Minnesota Timberwolves",
+    "slug": "target",
+    "league": "nba"
+  },
+  {
+    "venue": "Smoothie King Center",
+    "team": "New Orleans Pelicans",
+    "slug": "smoothieking",
+    "league": "nba"
+  },
+  {
+    "venue": "Madison Square Garden",
+    "team": "New York Knicks",
+    "slug": "msg",
+    "league": "nba"
+  },
+  {
+    "venue": "Paycom Center",
+    "team": "Oklahoma City Thunder",
+    "slug": "paycom",
+    "league": "nba"
+  },
+  {
+    "venue": "Kia Center",
+    "team": "Orlando Magic",
+    "slug": "kia",
+    "league": "nba"
+  },
+  {
+    "venue": "Xfinity Mobile Arena",
+    "team": "Philadelphia 76ers",
+    "slug": "xfinity",
+    "league": "nba"
+  },
+  {
+    "venue": "Mortgage Matchup Center",
+    "team": "Phoenix Suns",
+    "slug": "mortgage",
+    "league": "nba"
+  },
+  {
+    "venue": "Moda Center",
+    "team": "Portland Trail Blazers",
+    "slug": "moda",
+    "league": "nba"
+  },
+  {
+    "venue": "Golden 1 Center",
+    "team": "Sacramento Kings",
+    "slug": "golden1",
+    "league": "nba"
+  },
+  {
+    "venue": "Frost Bank Center",
+    "team": "San Antonio Spurs",
+    "slug": "frostbank",
+    "league": "nba"
+  },
+  {
+    "venue": "Scotiabank Arena",
+    "team": "Toronto Raptors",
+    "slug": "scotiabank",
+    "league": "nba"
+  },
+  {
+    "venue": "Delta Center",
+    "team": "Utah Jazz",
+    "slug": "delta",
+    "league": "nba"
+  },
+  {
+    "venue": "Capital One Arena",
+    "team": "Washington Wizards",
+    "slug": "capitalone",
+    "league": "nba"
+  },
+  {
+    "venue": "Acrisure Stadium",
+    "team": "Pittsburgh Steelers",
+    "slug": "nfl-acrisure-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Allegiant Stadium",
+    "team": "Las Vegas Raiders",
+    "slug": "nfl-allegiant-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Arrowhead Stadium",
+    "team": "Kansas City Chiefs",
+    "slug": "nfl-arrowhead-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "AT&T Stadium",
+    "team": "Dallas Cowboys",
+    "slug": "nfl-at-t-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Bank of America Stadium",
+    "team": "Carolina Panthers",
+    "slug": "nfl-bank-of-america-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Caesars Superdome",
+    "team": "New Orleans Saints",
+    "slug": "nfl-caesars-superdome",
+    "league": "nfl"
+  },
+  {
+    "venue": "Empower Field at Mile High",
+    "team": "Denver Broncos",
+    "slug": "nfl-empower-field-at-mile-high",
+    "league": "nfl"
+  },
+  {
+    "venue": "EverBank Stadium",
+    "team": "Jacksonville Jaguars",
+    "slug": "nfl-everbank-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Ford Field",
+    "team": "Detroit Lions",
+    "slug": "nfl-ford-field",
+    "league": "nfl"
+  },
+  {
+    "venue": "Gillette Stadium",
+    "team": "New England Patriots",
+    "slug": "nfl-gillette-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Hard Rock Stadium",
+    "team": "Miami Dolphins",
+    "slug": "nfl-hard-rock-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Highmark Stadium",
+    "team": "Buffalo Bills",
+    "slug": "nfl-highmark-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Huntington Bank Field",
+    "team": "Cleveland Browns",
+    "slug": "nfl-huntington-bank-field",
+    "league": "nfl"
+  },
+  {
+    "venue": "Lambeau Field",
+    "team": "Green Bay Packers",
+    "slug": "lambeau",
+    "league": "nfl"
+  },
+  {
+    "venue": "Levi's Stadium",
+    "team": "San Francisco 49ers",
+    "slug": "nfl-levi-s-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Lincoln Financial Field",
+    "team": "Philadelphia Eagles",
+    "slug": "nfl-lincoln-financial-field",
+    "league": "nfl"
+  },
+  {
+    "venue": "Lucas Oil Stadium",
+    "team": "Indianapolis Colts",
+    "slug": "nfl-lucas-oil-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Lumen Field",
+    "team": "Seattle Seahawks",
+    "slug": "nfl-lumen-field",
+    "league": "nfl"
+  },
+  {
+    "venue": "M&T Bank Stadium",
+    "team": "Baltimore Ravens",
+    "slug": "nfl-m-t-bank-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Mercedes-Benz Stadium",
+    "team": "Atlanta Falcons",
+    "slug": "nfl-mercedes-benz-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "MetLife Stadium",
+    "team": "New York Giants / Jets",
+    "slug": "nfl-metlife-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Nissan Stadium",
+    "team": "Tennessee Titans",
+    "slug": "nfl-nissan-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Northwest Stadium",
+    "team": "Washington Commanders",
+    "slug": "nfl-northwest-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Paycor Stadium",
+    "team": "Cincinnati Bengals",
+    "slug": "nfl-paycor-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Raymond James Stadium",
+    "team": "Tampa Bay Buccaneers",
+    "slug": "nfl-raymond-james-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "NRG Stadium",
+    "team": "Houston Texans",
+    "slug": "nfl-nrg-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "SoFi Stadium",
+    "team": "Los Angeles Rams / Chargers",
+    "slug": "sofi",
+    "league": "nfl"
+  },
+  {
+    "venue": "Soldier Field",
+    "team": "Chicago Bears",
+    "slug": "nfl-soldier-field",
+    "league": "nfl"
+  },
+  {
+    "venue": "State Farm Stadium",
+    "team": "Arizona Cardinals",
+    "slug": "nfl-state-farm-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "U.S. Bank Stadium",
+    "team": "Minnesota Vikings",
+    "slug": "nfl-u-s-bank-stadium",
+    "league": "nfl"
+  },
+  {
+    "venue": "Acrisure Bounce House",
+    "city": "Orlando",
+    "state": "FL",
+    "team": "UCF",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-acrisure-bounce-house"
+  },
+  {
+    "venue": "Acrisure Stadium",
+    "city": "Pittsburgh",
+    "state": "PA",
+    "team": "Pittsburgh",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "nfl-acrisure-stadium"
+  },
+  {
+    "venue": "Aggie Memorial Stadium",
+    "city": "Las Cruces",
+    "state": "NM",
+    "team": "New Mexico State",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-aggie-memorial-stadium"
+  },
+  {
+    "venue": "Alamodome",
+    "city": "San Antonio",
+    "state": "TX",
+    "team": "UTSA",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-alamodome"
+  },
+  {
+    "venue": "Husky Stadium",
+    "city": "Seattle",
+    "state": "WA",
+    "team": "Washington",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-husky-stadium"
+  },
+  {
+    "venue": "Albertsons Stadium",
+    "city": "Boise",
+    "state": "ID",
+    "team": "Boise State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-albertsons-stadium"
+  },
+  {
+    "venue": "Allegacy Federal Credit Union Stadium",
+    "city": "Winston-Salem",
+    "state": "NC",
+    "team": "Wake Forest",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-allegacy-federal-credit-union-stadium"
+  },
+  {
+    "venue": "Allegiant Stadium",
+    "city": "Paradise",
+    "state": "NV",
+    "team": "UNLV",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "nfl-allegiant-stadium"
+  },
+  {
+    "venue": "Allen E. Paulson Stadium",
+    "city": "Statesboro",
+    "state": "GA",
+    "team": "Georgia Southern",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-allen-e-paulson-stadium"
+  },
+  {
+    "venue": "Alumni Stadium",
+    "city": "Chestnut Hill",
+    "state": "MA",
+    "team": "Boston College",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-alumni-stadium"
+  },
+  {
+    "venue": "Amon G. Carter Stadium",
+    "city": "Fort Worth",
+    "state": "TX",
+    "team": "TCU",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-amon-g-carter-stadium"
+  },
+  {
+    "venue": "Arthur L. Williams Stadium",
+    "city": "Lynchburg",
+    "state": "VA",
+    "team": "Liberty",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-arthur-l-williams-stadium"
+  },
+  {
+    "venue": "Autzen Stadium",
+    "city": "Eugene",
+    "state": "OR",
+    "team": "Oregon",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-autzen-stadium"
+  },
+  {
+    "venue": "Dowdy–Ficklen Stadium",
+    "city": "Greenville",
+    "state": "NC",
+    "team": "East Carolina",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-dowdy-ficklen-stadium"
+  },
+  {
+    "venue": "Beaver Stadium",
+    "city": "University Park",
+    "state": "PA",
+    "team": "Penn State",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-beaver-stadium"
+  },
+  {
+    "venue": "Yulman Stadium",
+    "city": "New Orleans",
+    "state": "LA",
+    "team": "Tulane",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-yulman-stadium"
+  },
+  {
+    "venue": "Bill Snyder Family Football Stadium",
+    "city": "Manhattan",
+    "state": "KS",
+    "team": "Kansas State",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-bill-snyder-family-football-stadium"
+  },
+  {
+    "venue": "Michie Stadium",
+    "city": "West Point",
+    "state": "NY",
+    "team": "Army",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-michie-stadium"
+  },
+  {
+    "venue": "Doak Campbell Stadium",
+    "city": "Tallahassee",
+    "state": "FL",
+    "team": "Florida State",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-doak-campbell-stadium"
+  },
+  {
+    "venue": "Bobby Dodd Stadium",
+    "city": "Atlanta",
+    "state": "GA",
+    "team": "Georgia Tech",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-bobby-dodd-stadium"
+  },
+  {
+    "venue": "Boone Pickens Stadium",
+    "city": "Stillwater",
+    "state": "OK",
+    "team": "Oklahoma State",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-boone-pickens-stadium"
+  },
+  {
+    "venue": "Bridgeforth Stadium",
+    "city": "Harrisonburg",
+    "state": "VA",
+    "team": "James Madison",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-bridgeforth-stadium"
+  },
+  {
+    "venue": "Huskie Stadium",
+    "city": "DeKalb",
+    "state": "IL",
+    "team": "NIU",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-huskie-stadium"
+  },
+  {
+    "venue": "Wallace Wade Stadium",
+    "city": "Durham",
+    "state": "NC",
+    "team": "Duke",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-wallace-wade-stadium"
+  },
+  {
+    "venue": "Brooks Stadium",
+    "city": "Conway",
+    "state": "SC",
+    "team": "Coastal Carolina",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-brooks-stadium"
+  },
+  {
+    "venue": "AmFirst Stadium",
+    "city": "Jacksonville",
+    "state": "AL",
+    "team": "Jacksonville State",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-amfirst-stadium"
+  },
+  {
+    "venue": "Our Lady of Lourdes Stadium",
+    "city": "Lafayette",
+    "state": "LA",
+    "team": "Louisiana",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-our-lady-of-lourdes-stadium"
+  },
+  {
+    "venue": "California Memorial Stadium",
+    "city": "Berkeley",
+    "state": "CA",
+    "team": "California",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-california-memorial-stadium"
+  },
+  {
+    "venue": "Camp Randall Stadium",
+    "city": "Madison",
+    "state": "WI",
+    "team": "Wisconsin",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-camp-randall-stadium"
+  },
+  {
+    "venue": "Scott Stadium",
+    "city": "Charlottesville",
+    "state": "VA",
+    "team": "Virginia",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-scott-stadium"
+  },
+  {
+    "venue": "Renasant Stadium",
+    "city": "Hattiesburg",
+    "state": "MS",
+    "team": "Southern Miss",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-renasant-stadium"
+  },
+  {
+    "venue": "Casino Del Sol Stadium",
+    "city": "Tucson",
+    "state": "AZ",
+    "team": "Arizona",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-casino-del-sol-stadium"
+  },
+  {
+    "venue": "CEFCU Stadium",
+    "city": "San Jose",
+    "state": "CA",
+    "team": "San Jose State",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-cefcu-stadium"
+  },
+  {
+    "venue": "Centennial Bank Stadium",
+    "city": "Jonesboro",
+    "state": "AR",
+    "team": "Arkansas State",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-centennial-bank-stadium"
+  },
+  {
+    "venue": "Center Parc Stadium",
+    "city": "Atlanta",
+    "state": "GA",
+    "team": "Georgia State",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-center-parc-stadium"
+  },
+  {
+    "venue": "Clarence T. C. Ching Athletics Complex",
+    "city": "Honolulu",
+    "state": "HI",
+    "team": "Hawai ʻ i",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-clarence-t-c-ching-athletics-complex"
+  },
+  {
+    "venue": "Darrell K Royal–Texas Memorial Stadium",
+    "city": "Austin",
+    "state": "TX",
+    "team": "Texas",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-darrell-k-royal-texas-memorial-stadium"
+  },
+  {
+    "venue": "DATCU Stadium",
+    "city": "Denton",
+    "state": "TX",
+    "team": "North Texas",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-datcu-stadium"
+  },
+  {
+    "venue": "David Booth Kansas Memorial Stadium",
+    "city": "Lawrence",
+    "state": "KS",
+    "team": "Kansas",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-david-booth-kansas-memorial-stadium"
+  },
+  {
+    "venue": "Davis Wade Stadium",
+    "city": "Mississippi State",
+    "state": "MS",
+    "team": "Mississippi State",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-davis-wade-stadium"
+  },
+  {
+    "venue": "Delaware Stadium",
+    "city": "Newark",
+    "state": "DE",
+    "team": "Delaware",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-delaware-stadium"
+  },
+  {
+    "venue": "Dix Stadium",
+    "city": "Kent",
+    "state": "OH",
+    "team": "Kent State",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-dix-stadium"
+  },
+  {
+    "venue": "Donald W. Reynolds Razorback Stadium, Frank Broyles Field",
+    "city": "Fayetteville",
+    "state": "AR",
+    "team": "Arkansas",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-donald-w-reynolds-razorback-stadium-frank-broyles-field"
+  },
+  {
+    "venue": "Doyt L. Perry Stadium",
+    "city": "Bowling Green",
+    "state": "OH",
+    "team": "Bowling Green",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-doyt-l-perry-stadium"
+  },
+  {
+    "venue": "Elliott T. Bowers Stadium",
+    "city": "Huntsville",
+    "state": "TX",
+    "team": "Sam Houston",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-elliott-t-bowers-stadium"
+  },
+  {
+    "venue": "Falcon Stadium",
+    "city": "USAF Academy",
+    "state": "CO",
+    "team": "Air Force",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-falcon-stadium"
+  },
+  {
+    "venue": "Fargodome",
+    "city": "Fargo",
+    "state": "ND",
+    "team": "North Dakota State",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-fargodome"
+  },
+  {
+    "venue": "Faurot Field",
+    "city": "Columbia",
+    "state": "MO",
+    "team": "Missouri",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-faurot-field"
+  },
+  {
+    "venue": "Fifth Third Stadium",
+    "city": "Kennesaw",
+    "state": "GA",
+    "team": "Kennesaw State",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-fifth-third-stadium"
+  },
+  {
+    "venue": "FirstBank Stadium",
+    "city": "Nashville",
+    "state": "TN",
+    "team": "Vanderbilt",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-firstbank-stadium"
+  },
+  {
+    "venue": "Folsom Field",
+    "city": "Boulder",
+    "state": "CO",
+    "team": "Colorado",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-folsom-field"
+  },
+  {
+    "venue": "Memorial Stadium",
+    "city": "Clemson",
+    "state": "SC",
+    "team": "Clemson",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-memorial-stadium-clemson"
+  },
+  {
+    "venue": "Mountain America Stadium",
+    "city": "Tempe",
+    "state": "AZ",
+    "team": "Arizona State",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-mountain-america-stadium"
+  },
+  {
+    "venue": "Fred C. Yager Stadium",
+    "city": "Oxford",
+    "state": "OH",
+    "team": "Miami",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-fred-c-yager-stadium"
+  },
+  {
+    "venue": "Galaxy Stadium",
+    "city": "Lubbock",
+    "state": "TX",
+    "team": "Texas Tech",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-galaxy-stadium"
+  },
+  {
+    "venue": "Gaylord Family Oklahoma Memorial Stadium",
+    "city": "Norman",
+    "state": "OK",
+    "team": "Oklahoma",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-gaylord-family-oklahoma-memorial-stadium"
+  },
+  {
+    "venue": "Gerald J. Ford Stadium",
+    "city": "Dallas",
+    "state": "TX",
+    "team": "SMU",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-gerald-j-ford-stadium"
+  },
+  {
+    "venue": "Gies Memorial Stadium",
+    "city": "Champaign",
+    "state": "IL",
+    "team": "Illinois",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-gies-memorial-stadium"
+  },
+  {
+    "venue": "Glass Bowl",
+    "city": "Toledo",
+    "state": "OH",
+    "team": "Toledo",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-glass-bowl"
+  },
+  {
+    "venue": "Hancock Whitney Stadium",
+    "city": "Mobile",
+    "state": "AL",
+    "team": "South Alabama",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-hancock-whitney-stadium"
+  },
+  {
+    "venue": "Hard Rock Stadium",
+    "city": "Miami Gardens",
+    "state": "FL",
+    "team": "Miami",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "nfl-hard-rock-stadium"
+  },
+  {
+    "venue": "Hornet Stadium",
+    "city": "Sacramento",
+    "state": "CA",
+    "team": "Sacramento State",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-hornet-stadium"
+  },
+  {
+    "venue": "Houchens Industries–L. T. Smith Stadium",
+    "city": "Bowling Green",
+    "state": "KY",
+    "team": "Western Kentucky",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-houchens-industries-l-t-smith-stadium"
+  },
+  {
+    "venue": "Flagler Credit Union Stadium",
+    "city": "Boca Raton",
+    "state": "FL",
+    "team": "Florida Atlantic",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-flagler-credit-union-stadium"
+  },
+  {
+    "venue": "Huntington Bank Stadium",
+    "city": "Minneapolis",
+    "state": "MN",
+    "team": "Minnesota",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-huntington-bank-stadium"
+  },
+  {
+    "venue": "InfoCision Stadium–Summa Field",
+    "city": "Akron",
+    "state": "OH",
+    "team": "Akron",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-infocision-stadium-summa-field"
+  },
+  {
+    "venue": "JMA Wireless Dome",
+    "city": "Syracuse",
+    "state": "NY",
+    "team": "Syracuse",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-jma-wireless-dome"
+  },
+  {
+    "venue": "Jack Trice Stadium",
+    "city": "Ames",
+    "state": "IA",
+    "team": "Iowa State",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-jack-trice-stadium"
+  },
+  {
+    "venue": "UFCU Stadium",
+    "city": "San Marcos",
+    "state": "TX",
+    "team": "Texas State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-ufcu-stadium"
+  },
+  {
+    "venue": "Joan C. Edwards Stadium",
+    "city": "Huntington",
+    "state": "WV",
+    "team": "Marshall",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-joan-c-edwards-stadium"
+  },
+  {
+    "venue": "Joe Aillet Stadium",
+    "city": "Ruston",
+    "state": "LA",
+    "team": "Louisiana Tech",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-joe-aillet-stadium"
+  },
+  {
+    "venue": "TDECU Stadium",
+    "city": "Houston",
+    "state": "TX",
+    "team": "Houston",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-tdecu-stadium"
+  },
+  {
+    "venue": "Johnny \"Red\" Floyd Stadium",
+    "city": "Murfreesboro",
+    "state": "TN",
+    "team": "Middle Tennessee",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-johnny-red-floyd-stadium"
+  },
+  {
+    "venue": "War Memorial Stadium",
+    "city": "Laramie",
+    "state": "WY",
+    "team": "Wyoming",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-war-memorial-stadium"
+  },
+  {
+    "venue": "Kelly/Shorts Stadium",
+    "city": "Mount Pleasant",
+    "state": "MI",
+    "team": "Central Michigan",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-kelly-shorts-stadium"
+  },
+  {
+    "venue": "Kenan Stadium",
+    "city": "Chapel Hill",
+    "state": "NC",
+    "team": "North Carolina",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-kenan-stadium"
+  },
+  {
+    "venue": "Kidd Brewer Stadium",
+    "city": "Boone",
+    "state": "NC",
+    "team": "Appalachian State",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-kidd-brewer-stadium"
+  },
+  {
+    "venue": "Kinnick Stadium",
+    "city": "Iowa City",
+    "state": "IA",
+    "team": "Iowa",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-kinnick-stadium"
+  },
+  {
+    "venue": "S.B. Ballard Stadium",
+    "city": "Norfolk",
+    "state": "VA",
+    "team": "Old Dominion",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-s-b-ballard-stadium"
+  },
+  {
+    "venue": "Kroger Field",
+    "city": "Lexington",
+    "state": "KY",
+    "team": "Kentucky",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-kroger-field"
+  },
+  {
+    "venue": "Kyle Field",
+    "city": "College Station",
+    "state": "TX",
+    "team": "Texas A&M",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-kyle-field"
+  },
+  {
+    "venue": "L&N Federal Credit Union Stadium",
+    "city": "Louisville",
+    "state": "KY",
+    "team": "Louisville",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-l-n-federal-credit-union-stadium"
+  },
+  {
+    "venue": "Lane Stadium/Worsham Field",
+    "city": "Blacksburg",
+    "state": "VA",
+    "team": "Virginia Tech",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-lane-stadium-worsham-field"
+  },
+  {
+    "venue": "LaVell Edwards Stadium",
+    "city": "Provo",
+    "state": "UT",
+    "team": "BYU",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-lavell-edwards-stadium"
+  },
+  {
+    "venue": "Lincoln Financial Field",
+    "city": "Philadelphia",
+    "state": "PA",
+    "team": "Temple",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "nfl-lincoln-financial-field"
+  },
+  {
+    "venue": "Los Angeles Memorial Coliseum",
+    "city": "Los Angeles",
+    "state": "CA",
+    "team": "USC",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-los-angeles-memorial-coliseum"
+  },
+  {
+    "venue": "Mackay Stadium",
+    "city": "Reno",
+    "state": "NV",
+    "team": "Nevada",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-mackay-stadium"
+  },
+  {
+    "venue": "FMOL Health/St. Francis Stadium",
+    "city": "Monroe",
+    "state": "LA",
+    "team": "Louisiana-Monroe",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-fmol-health-st-francis-stadium"
+  },
+  {
+    "venue": "Martin Stadium",
+    "city": "Pullman",
+    "state": "WA",
+    "team": "Washington State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-martin-stadium"
+  },
+  {
+    "venue": "Jerry Richardson Stadium",
+    "city": "Charlotte",
+    "state": "NC",
+    "team": "Charlotte",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-jerry-richardson-stadium"
+  },
+  {
+    "venue": "McLane Stadium",
+    "city": "Waco",
+    "state": "TX",
+    "team": "Baylor",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-mclane-stadium"
+  },
+  {
+    "venue": "Memorial Stadium",
+    "city": "Bloomington",
+    "state": "IN",
+    "team": "Indiana",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-memorial-stadium-bloomington"
+  },
+  {
+    "venue": "Memorial Stadium, Tom Osborne Field",
+    "city": "Lincoln",
+    "state": "NE",
+    "team": "Nebraska",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-memorial-stadium-tom-osborne-field"
+  },
+  {
+    "venue": "Maverik Stadium",
+    "city": "Logan",
+    "state": "UT",
+    "team": "Utah State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-maverik-stadium"
+  },
+  {
+    "venue": "Michigan Stadium",
+    "city": "Ann Arbor",
+    "state": "MI",
+    "team": "Michigan",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "michigan"
+  },
+  {
+    "venue": "Milan Puskar Stadium",
+    "city": "Morgantown",
+    "state": "WV",
+    "team": "West Virginia",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-milan-puskar-stadium"
+  },
+  {
+    "venue": "Navy–Marine Corps Memorial Stadium",
+    "city": "Annapolis",
+    "state": "MD",
+    "team": "Navy",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-navy-marine-corps-memorial-stadium"
+  },
+  {
+    "venue": "Neyland Stadium",
+    "city": "Knoxville",
+    "state": "TN",
+    "team": "Tennessee",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-neyland-stadium"
+  },
+  {
+    "venue": "Nippert Stadium",
+    "city": "Cincinnati",
+    "state": "OH",
+    "team": "Cincinnati",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-nippert-stadium"
+  },
+  {
+    "venue": "Notre Dame Stadium",
+    "city": "Notre Dame",
+    "state": "IN",
+    "team": "Notre Dame",
+    "conference": "Independent",
+    "league": "ncaaf",
+    "slug": "fbs-notre-dame-stadium"
+  },
+  {
+    "venue": "Ohio Stadium",
+    "city": "Columbus",
+    "state": "OH",
+    "team": "Ohio State",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-ohio-stadium"
+  },
+  {
+    "venue": "Jordan–Hare Stadium",
+    "city": "Auburn",
+    "state": "AL",
+    "team": "Auburn",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-jordan-hare-stadium"
+  },
+  {
+    "venue": "Peden Stadium",
+    "city": "Athens",
+    "state": "OH",
+    "team": "Ohio",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-peden-stadium"
+  },
+  {
+    "venue": "Pitbull Stadium",
+    "city": "Miami",
+    "state": "FL",
+    "team": "FIU",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-pitbull-stadium"
+  },
+  {
+    "venue": "Pratt & Whitney Stadium at Rentschler Field",
+    "city": "East Hartford",
+    "state": "CT",
+    "team": "UConn",
+    "conference": "Independent",
+    "league": "ncaaf",
+    "slug": "fbs-pratt-whitney-stadium-at-rentschler-field"
+  },
+  {
+    "venue": "Protective Stadium",
+    "city": "Birmingham",
+    "state": "AL",
+    "team": "UAB",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-protective-stadium"
+  },
+  {
+    "venue": "Raymond James Stadium",
+    "city": "Tampa",
+    "state": "FL",
+    "team": "South Florida",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "nfl-raymond-james-stadium"
+  },
+  {
+    "venue": "Reser Stadium",
+    "city": "Corvallis",
+    "state": "OR",
+    "team": "Oregon State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-reser-stadium"
+  },
+  {
+    "venue": "First Community Stadium",
+    "city": "Houston",
+    "state": "TX",
+    "team": "Rice",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-first-community-stadium"
+  },
+  {
+    "venue": "Rice–Eccles Stadium",
+    "city": "Salt Lake City",
+    "state": "UT",
+    "team": "Utah",
+    "conference": "Big 12",
+    "league": "ncaaf",
+    "slug": "fbs-rice-eccles-stadium"
+  },
+  {
+    "venue": "Robert W. Plaster Stadium",
+    "city": "Springfield",
+    "state": "MO",
+    "team": "Missouri State",
+    "conference": "CUSA",
+    "league": "ncaaf",
+    "slug": "fbs-robert-w-plaster-stadium"
+  },
+  {
+    "venue": "Rose Bowl Stadium",
+    "city": "Pasadena",
+    "state": "CA",
+    "team": "UCLA",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-rose-bowl-stadium"
+  },
+  {
+    "venue": "Ross–Ade Stadium",
+    "city": "West Lafayette",
+    "state": "IN",
+    "team": "Purdue",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-ross-ade-stadium"
+  },
+  {
+    "venue": "Ryan Field",
+    "city": "Evanston",
+    "state": "IL",
+    "team": "Northwestern",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-ryan-field"
+  },
+  {
+    "venue": "Rynearson Stadium",
+    "city": "Ypsilanti",
+    "state": "MI",
+    "team": "Eastern Michigan",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-rynearson-stadium"
+  },
+  {
+    "venue": "Bryant–Denny Stadium",
+    "city": "Tuscaloosa",
+    "state": "AL",
+    "team": "Alabama",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-bryant-denny-stadium"
+  },
+  {
+    "venue": "Sanford Stadium",
+    "city": "Athens",
+    "state": "GA",
+    "team": "Georgia",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-sanford-stadium"
+  },
+  {
+    "venue": "Scheumann Stadium",
+    "city": "Muncie",
+    "state": "IN",
+    "team": "Ball State",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-scheumann-stadium"
+  },
+  {
+    "venue": "SECU Stadium",
+    "city": "College Park",
+    "state": "MD",
+    "team": "Maryland",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-secu-stadium"
+  },
+  {
+    "venue": "SHI Stadium",
+    "city": "Piscataway",
+    "state": "NJ",
+    "team": "Rutgers",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-shi-stadium"
+  },
+  {
+    "venue": "Simmons Bank Liberty Stadium",
+    "city": "Memphis",
+    "state": "TN",
+    "team": "Memphis",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-simmons-bank-liberty-stadium"
+  },
+  {
+    "venue": "Skelly Field at H. A. Chapman Stadium",
+    "city": "Tulsa",
+    "state": "OK",
+    "team": "Tulsa",
+    "conference": "American",
+    "league": "ncaaf",
+    "slug": "fbs-skelly-field-at-h-a-chapman-stadium"
+  },
+  {
+    "venue": "Snapdragon Stadium",
+    "city": "San Diego",
+    "state": "CA",
+    "team": "San Diego State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-snapdragon-stadium"
+  },
+  {
+    "venue": "Canvas Stadium",
+    "city": "Fort Collins",
+    "state": "CO",
+    "team": "Colorado State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-canvas-stadium"
+  },
+  {
+    "venue": "Spartan Stadium",
+    "city": "East Lansing",
+    "state": "MI",
+    "team": "Michigan State",
+    "conference": "Big Ten",
+    "league": "ncaaf",
+    "slug": "fbs-spartan-stadium"
+  },
+  {
+    "venue": "Stanford Stadium",
+    "city": "Stanford",
+    "state": "CA",
+    "team": "Stanford",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-stanford-stadium"
+  },
+  {
+    "venue": "Ben Hill Griffin Stadium",
+    "city": "Gainesville",
+    "state": "FL",
+    "team": "Florida",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-ben-hill-griffin-stadium"
+  },
+  {
+    "venue": "Sun Bowl Stadium",
+    "city": "El Paso",
+    "state": "TX",
+    "team": "UTEP",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-sun-bowl-stadium"
+  },
+  {
+    "venue": "Tiger Stadium",
+    "city": "Baton Rouge",
+    "state": "LA",
+    "team": "LSU",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-tiger-stadium"
+  },
+  {
+    "venue": "Broadview Stadium",
+    "city": "Buffalo",
+    "state": "NY",
+    "team": "Buffalo",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-broadview-stadium"
+  },
+  {
+    "venue": "University Stadium",
+    "city": "Albuquerque",
+    "state": "NM",
+    "team": "New Mexico",
+    "conference": "Mountain West",
+    "league": "ncaaf",
+    "slug": "fbs-university-stadium"
+  },
+  {
+    "venue": "Valley Children's Stadium",
+    "city": "Fresno",
+    "state": "CA",
+    "team": "Fresno State",
+    "conference": "Pac-12",
+    "league": "ncaaf",
+    "slug": "fbs-valley-children-s-stadium"
+  },
+  {
+    "venue": "Vaught–Hemingway Stadium",
+    "city": "University",
+    "state": "MS",
+    "team": "Mississippi",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-vaught-hemingway-stadium"
+  },
+  {
+    "venue": "Veterans Memorial Stadium",
+    "city": "Troy",
+    "state": "AL",
+    "team": "Troy",
+    "conference": "Sun Belt",
+    "league": "ncaaf",
+    "slug": "fbs-veterans-memorial-stadium"
+  },
+  {
+    "venue": "Waldo Stadium",
+    "city": "Kalamazoo",
+    "state": "MI",
+    "team": "Western Michigan",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-waldo-stadium"
+  },
+  {
+    "venue": "Warren McGuirk Alumni Stadium",
+    "city": "Hadley",
+    "state": "MA",
+    "team": "UMass",
+    "conference": "MAC",
+    "league": "ncaaf",
+    "slug": "fbs-warren-mcguirk-alumni-stadium"
+  },
+  {
+    "venue": "Carter–Finley Stadium",
+    "city": "Raleigh",
+    "state": "NC",
+    "team": "NC State",
+    "conference": "ACC",
+    "league": "ncaaf",
+    "slug": "fbs-carter-finley-stadium"
+  },
+  {
+    "venue": "Williams–Brice Stadium",
+    "city": "Columbia",
+    "state": "SC",
+    "team": "South Carolina",
+    "conference": "SEC",
+    "league": "ncaaf",
+    "slug": "fbs-williams-brice-stadium"
+  }
+]

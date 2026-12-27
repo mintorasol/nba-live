@@ -12,10 +12,10 @@ const textOf=v=>{
  return s.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
 };
 export function eventVenue(event,summary=null){
- for(const venue of [summary?.gameInfo?.venue,competition(event)?.venue,event?.venue]){
- const name=String(venue?.fullName||venue?.name||"").trim();
+ for(const venue of [summary?.gameInfo?.venue,competition(summary)?.venue,competition(event)?.venue,event?.venue]){
+ const name=String(venue?.fullName||venue?.name||venue?.shortName||(typeof venue==="string"?venue:"")).trim();
  if(!name||name.length>150||/^(?:tbd|tba|unknown|to be determined|arena|stadium|neutral site)$/i.test(name))continue;
- return {name,city:String(venue?.address?.city||"").trim(),state:String(venue?.address?.state||"").trim(),id:String(venue?.id||"")};
+ return {name,city:String(venue?.address?.city||venue?.city||"").trim(),state:String(venue?.address?.state||venue?.state||"").trim(),id:String(venue?.id||"")};
  }
  return null;
 }

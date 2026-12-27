@@ -11,7 +11,7 @@ const src=n=>fs.readFileSync(new URL('../dist/'+n,import.meta.url),'utf8');
 for(const n of ['broadcast.css','broadcast-v3.css','editorial.css','nba-courtside.css','broadcast-polish.css','pregame-motion.css','break-show.css']){
  assert.ok(src(n).includes('html[data-motion="reduced"]'),n);
  assert.ok(!src(n).includes('prefers-reduced-motion'),n);
- assert.ok(src('broadcast.html').includes(n+'?v=3.9'),n);
+ assert.ok(src('broadcast.html').includes(n+'?v='+(['nba-courtside.css','broadcast-polish.css'].includes(n)?'3.12':'3.9')),n);
 }
 for(const n of ['broadcast.js','court-renderer.js']) {
  assert.ok(src(n).includes('reducedMotion()'),n);

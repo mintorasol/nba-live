@@ -2,12 +2,12 @@ import {displayText} from "./display-text.js?v=3.12";
 import {PRESET_COUNT,presetLabel,normalizePresentation} from './pregame-presentation.js?v=3.6';
 import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc as htmlEscape} from "./data.js";
 import {normalizeFieldDelay} from "./broadcast-engine.js?v=3.2";
-import {setupYoutube} from "./youtube.js?v=3.12";
+import {setupYoutube} from "./youtube.js?v=3.23";
 import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=2.6";
 import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
 import {createAudioPlayer} from "./audio.js";
 import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
-import {DashboardClock,setMoroccoOffset,getMoroccoOffset,offsetLabel} from "./dashboard-clock.js?v=2.6";
+import {DashboardClock,setMoroccoOffset,getMoroccoOffset,offsetLabel} from "./dashboard-clock.js?v=3.24";
 const esc=value=>htmlEscape(displayText(value));
 const $=id=>document.getElementById(id),game=$("game"),preview=$("preview"),settingKeys=["theme","interval","density","mv","sv","ticker-mode","ticker-speed","shotTraceMode","camera","preStyle"];
 for(let i=0;i<PRESET_COUNT;i++)$("preStyle").add(new Option(presetLabel(i),String(i)));
@@ -15,6 +15,7 @@ let events=[],rankings=[],epoch=0,loadingBoard=false,league=leagueKey(new URLSea
 const selections=new Map();const selectionKey=()=>league+":"+mode;
 const boardCache=new Map();
 const dashboardClock=new DashboardClock(), dashboardNow=()=>dashboardClock.now();
+window.flaggedOutSynchronizedNow=()=>dashboardClock.synced?dashboardNow():null;
 try{setMoroccoOffset(localStorage.getItem("fo2-morocco-clock-v26")||"auto")}catch{}
 const clockUrl=()=>new URL("index.html",location.href).href;
 let updatedAt=null,updatedPartial=false;
@@ -41,7 +42,7 @@ function updateAudioControls(){
 function stopAudition(){audition.stopMusic();updateAudioControls()}
 $("music-preview").onclick=async()=>{if(audition.playing){stopAudition();$("audio-feedback").textContent="Music preview stopped."}else{const ok=await audition.startMusic();updateAudioControls();$("audio-feedback").textContent=ok?"Playing background music at selected volume.":"Audio preview could not start."}};
 $("sfx-preview").onclick=async()=>{const ok=await audition.testCue();$("audio-feedback").textContent=ok?"Gentle three-point notification.":"Audio preview could not start."};
-function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","312");u.searchParams.set("motion","full");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&league!=="nba")continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
+function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","324");u.searchParams.set("motion","full");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&league!=="nba")continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
 function sync(){$("shotTraceMode").disabled=!$("shotTrace").checked;highlightRanking();try{localStorage.setItem("flagged-out-broadcast-v2",JSON.stringify({...config(),"ticker-mode":$("ticker-mode").value,"ticker-speed":$("ticker-speed").value}))}catch{}updateAudioControls();if(game.value&&events.some(e=>String(e.id)===game.value)){let next=url(undefined,true);if(preview.src!==next)preview.src=next;$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=false;selections.set(selectionKey(),game.value);youtube.selectionChanged(league+":"+game.value);$("previewstatus").textContent=mode==="results"?"Final game report":"Match feed · active"}else{$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=true;preview.src=url("pre",true);$("previewstatus").textContent="No active matchup";youtube.selectionChanged("")}}
 updateAudioControls();
 function logoFor(team){const u=leagueLogo(team,league);return u?'<img src="'+htmlEscape(u)+'" alt="" loading="lazy">':""}

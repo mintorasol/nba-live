@@ -11,3 +11,19 @@ await clock.sync('/index.html',true);assert.equal(clock.synced,true);assert.equa
 let attempts=[];const http=new DashboardClock({wall:()=>now-3600000,mono:()=>mono,fetcher:async(u,o)=>{attempts.push(o.method);mono+=100;return {ok:o.method==='GET'&&!u.includes('/api/'),headers:{get:k=>k==='date'?'Thu, 24 Dec 2026 00:40:00 GMT':null}}}});
 await http.sync('/index.html',true);assert.equal(http.source,'http');assert.deepEqual(attempts,['GET','HEAD','GET']);
 console.log('Casablanca formatting, manual offset, 60-minute device error, Vercel clock and HTTP fallback passed.');
+
+// Broadcast countdown agrees with the dashboard under device skew.
+const {broadcastCountdown,previewInstant}=await import('../dist/dashboard-clock.js');
+const kickoff=Date.parse('2026-12-27T20:30:00Z');
+const realNow=Date.parse('2026-12-27T20:05:00Z');
+assert.equal(broadcastCountdown(kickoff,realNow-3600000),'1:25:00');
+assert.equal(broadcastCountdown(kickoff,realNow),'25:00');
+assert.equal(countdownText(kickoff,realNow),'In 00:25:00');
+assert.equal(broadcastCountdown(kickoff,kickoff),'Awaiting start');
+assert.equal(broadcastCountdown(null,realNow),'Scheduled');
+assert.equal(previewInstant({flaggedOutSynchronizedNow:()=>realNow}),realNow);
+assert.equal(previewInstant({flaggedOutSynchronizedNow:()=>null}),null);
+assert.equal(previewInstant({get flaggedOutSynchronizedNow(){throw new Error('cross-origin')}}),null);
+assert.equal(broadcastCountdown(later,clock.now()),'19:55');
+assert.equal(broadcastCountdown(later,http.now()),'20:00');
+console.log('Broadcast countdown, preview clock, independent HTTP fallback and one-hour skew regression passed.');
