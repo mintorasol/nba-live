@@ -3,6 +3,7 @@ import {generateMetadata,tagCost,TAG_LIMIT} from '../dist/youtube.js';
 const t=(displayName,name,abbreviation)=>({displayName,name,abbreviation});
 const fixtures=[
  ['nba',t('Los Angeles Lakers','Lakers','LAL'),t('Golden State Warriors','Warriors','GSW')],
+ ['ncaam',t('Duke Blue Devils','Blue Devils','DUKE'),t('North Carolina Tar Heels','Tar Heels','UNC')],
  ['nfl',t('Kansas City Chiefs','Chiefs','KC'),t('Pittsburgh Steelers','Steelers','PIT')],
  ['ncaaf',t('Ohio State Buckeyes','Buckeyes','OSU'),t('Michigan Wolverines','Wolverines','MICH')],
  ['ncaaf',t('Louisiana State University Tigers','Tigers','LSU'),t('University of Massachusetts Minutemen','Minutemen','UMASS')]
@@ -19,7 +20,10 @@ for(const [league,a,b] of fixtures) for(const state of ['pre','in','post']){
  assert.ok(arr.includes(a.displayName)&&arr.includes(b.displayName));
  assert.ok(arr.includes(a.displayName+' vs '+b.displayName));
  const hashtagLine=description.split('\n').at(-1);
- const expected=league==='nba'?'#NBA #Basketball #FlaggedOut':league==='nfl'?'#NFL #Football #FlaggedOut':'#NCAAF #CollegeFootball #FlaggedOut';
+ const expected=['#'+a.name.toLowerCase().replace(/[^a-z0-9]/g,''),'#'+b.name.toLowerCase().replace(/[^a-z0-9]/g,''),'#'+league].join(' ');
+ assert.equal(description.split('\n')[0],a.name+' vs '+b.name+' — '+league.toUpperCase()+(state==='post'?' game recap':' live scoreboard'));
+ if(state!=='post')assert.ok(title.endsWith('Live Scoreboard & play_by_play'));
+ if(league==='ncaam'){assert.match(description,/half-by-half/);assert.ok(!description.includes('scoring drives'));assert.ok(description.includes('tip-off:'));}
  assert.equal(hashtagLine,expected);
  const tagLine=description.split('\n').find(x=>x.startsWith('Tags: '));
  assert.ok(tagLine.includes(a.displayName)&&tagLine.includes(b.displayName));
@@ -32,4 +36,4 @@ for(const [league,a,b] of fixtures) for(const state of ['pre','in','post']){
  if(state==='in')all.push(tags);
 }
 assert.equal(new Set(all).size,fixtures.length);
-console.log('NBA, NFL, NCAAF dynamic match tags, final metadata, deduplication, fixed hashtags and character limit passed.');
+console.log('NBA, NFL, NCAAF dynamic match tags, final metadata, deduplication, match-specific hashtags and character limit passed.');

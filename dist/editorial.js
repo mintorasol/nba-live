@@ -1,3 +1,4 @@
+import {periodLabel} from './basketball-rules.js';
 // Fact-based editorial summaries. This module never estimates missing scores,
 // player tracking, possession time or score events.
 const ar=x=>Array.isArray(x)?x:[];
@@ -44,10 +45,10 @@ export function driveHistory(data){
  if(current){const i=all.findIndex(d=>current.id!=null&&String(d.id)===String(current.id));if(i>=0)all.splice(i,1);all.push({...current,active:true})}
  return all.reverse();
 }
-export function periodMargins(a,b){
+export function periodMargins(a,b,league="nba"){
  const x=ar(a?.linescores),y=ar(b?.linescores);
  return Array.from({length:Math.max(x.length,y.length)},(_,i)=>{
   const av=scoreNumber(x[i]?.value??x[i]?.displayValue),bv=scoreNumber(y[i]?.value??y[i]?.displayValue);
-  return av===null||bv===null?null:{period:i<4?'Q'+(i+1):'OT'+(i-3),a:av,b:bv,diff:av-bv};
+  return av===null||bv===null?null:{period:periodLabel(i+1,league),a:av,b:bv,diff:av-bv};
  }).filter(Boolean);
 }

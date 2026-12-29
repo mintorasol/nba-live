@@ -2,6 +2,8 @@
 // the home team: neutral-site and playoff games can be played elsewhere.
 import {competition} from "./data.js";
 import {VENUE_CATALOG} from "./venue-catalog.js";
+import {WNBA_PHOTOS} from "./wnba-venues.js";
+import {COLLEGE_PHOTOS} from "./college-photo-catalog.js";
 const WIKI="https://en.wikipedia.org/w/api.php";
 const COMMONS="https://commons.wikimedia.org/w/api.php";
 const memo=new Map();
@@ -51,7 +53,7 @@ export function photoFromPage(page,rank){
  if(page?.missing||!page?.imageinfo?.length||!Number.isFinite(rank)||rank<0)return null;
  const info=page.imageinfo[0],width=Number(info.width),height=Number(info.height);
  if(!Number.isFinite(width)||!Number.isFinite(height)||width<900||height<470||width/height<1.05||!/^image\/(?:jpeg|png|webp)$/i.test(info.mime||""))return null;
- const url=safeUrl(info.thumburl||info.url,["upload.wikimedia.org"]),source=safeUrl(info.descriptionurl,["commons.wikimedia.org"]);
+ const url=safeUrl(info.thumburl,["upload.wikimedia.org","thumb.wikimedia.org"])||safeUrl(info.url,["upload.wikimedia.org"]),source=safeUrl(info.descriptionurl,["commons.wikimedia.org"]);
  const license=licenseFor(info);
  if(!url||!source||!license)return null;
  const name=textOf(info.extmetadata?.ObjectName?.value||page.title?.replace(/^File:/i,"")).slice(0,170);
@@ -65,13 +67,37 @@ async function query(endpoint,params,signal){
  const result=await response.json();if(result.error)throw new Error("Venue image provider error");
  return result.query?.pages||[];
 }
+async function collegeCommonsSearch(venue){
+ if(!(venue.college||venue.wnba)||venue.ambiguous||!venue.city)return [];
+ const signal=AbortSignal.timeout(7000),name=venue.articleName||venue.name;
+ const pages=await query(COMMONS,{generator:"search",gsrnamespace:"6",gsrlimit:"12",gsrsearch:'"'+name.replace(/"/g,'')+'" "'+venue.city.replace(/"/g,'')+'"',prop:"imageinfo",iiprop:"url|size|mime|extmetadata",iiurlwidth:"1600",iiextmetadatafilter:"LicenseShortName|LicenseUrl|Artist|Credit|ObjectName|Restrictions|ImageDescription"},signal);
+ const key=normalized(name).replace(/ /g,''), city=normalized(venue.city),school=normalized(venue.school);
+ return pages.flatMap(page=>{
+  const file=page.title||'',description=normalized(textOf(page.imageinfo?.[0]?.extmetadata?.ImageDescription?.value)),filename=normalized(file),content=filename+" "+description;
+  if(blockedName.test(file.replace(/[_-]/g," "))||!content.replace(/ /g,'').includes(key)||![city,school].filter(x=>x.length>=3).some(x=>content.includes(x)))return [];
+  const rank=rankVenueFile(file,name,name,true),p=photoFromPage(page,rank);
+  return p?[p]:[];
+ }).sort((a,b)=>b.rank-a.rank).slice(0,5);
+}
 async function resolvePhotos(venue){
  const signal=AbortSignal.timeout(10500);
+ if(venue.college&&venue.ambiguous)return [];
  // Request an exact venue article; redirects handle most sponsor-name changes.
  // Do not fuzzy-search an ambiguous stadium or substitute another team's arena.
- const articles=await query(WIKI,{titles:venue.name,redirects:"1",prop:"pageimages|images|pageprops",piprop:"name",pilicense:"free",imlimit:"50"},signal);
+ const articles=await query(WIKI,{titles:venue.articleName||venue.name,redirects:"1",prop:"pageimages|images|pageprops"+((venue.college||venue.wnba)?"|extracts":""),...((venue.college||venue.wnba)?{exintro:"1",explaintext:"1",exchars:"1200"}:{}),piprop:"name",pilicense:"free",imlimit:"50"},signal);
  const article=articles.find(p=>!p.missing&&p.ns===0&&!Object.hasOwn(p.pageprops||{},"disambiguation"));
  if(!article)return [];
+ // For college sports, validate the article's identity with the reported
+ // city or catalogued school rather than accepting an unrelated arena.
+ if(venue.college||venue.wnba){
+  const key=normalized(article.title),expected=normalized(venue.articleName||venue.name);
+  const intro=normalized(article.extract),city=normalized(venue.city),school=normalized(venue.school);
+  const evidence=[city,school].filter(x=>x.length>=3);
+  const matchName=key===expected||key.includes(expected)||expected.includes(key);
+  const matchLocation=evidence.length>0&&evidence.some(x=>intro.includes(x));
+  if(!matchName&&!matchLocation)return [];
+  if(evidence.length>0&&!matchLocation&&intro)return [];
+ }
  const lead=article.pageimage?"File:"+article.pageimage:null;
  const candidates=[...new Set([lead,...(article.images||[]).map(x=>x.title)].filter(Boolean))];
  const ranked=candidates.map(title=>({title,rank:rankVenueFile(title,venue.name,article.title,title===lead)})).filter(x=>x.rank>=0).sort((a,b)=>b.rank-a.rank).slice(0,16);
@@ -81,12 +107,14 @@ async function resolvePhotos(venue){
  return pages.map(page=>photoFromPage(page,ranking.get(normalized(page.title))??rankVenueFile(page.title,venue.name,article.title,false))).filter(Boolean).sort((a,b)=>Number(a.shareAlike)-Number(b.shareAlike)||b.rank-a.rank).slice(0,8);
 }
 export async function getVenuePhotos(venue){
- if(!venue?.name)return [];
- const key=normalized(venue.name)+"|"+normalized(venue.city);
+ if(!venue?.name||venue.college&&venue.ambiguous)return [];
+ const key=[(venue.college||venue.wnba)?"college":"other",normalized(venue.name),normalized(venue.city),normalized(venue.state)].join("|");
  if(memo.has(key))return memo.get(key);
- const starter=VENUE_CATALOG.filter(p=>p.aliases.some(n=>normalized(n)===normalized(venue.name)));
+ const starter=[...VENUE_CATALOG,...(venue.college?COLLEGE_PHOTOS:[]),...(venue.wnba?WNBA_PHOTOS:[])].filter(p=>p.aliases.some(n=>normalized(n)===normalized(venue.name)||normalized(n)===normalized(venue.articleName))&&(!p.city||!venue.city||normalized(p.city)===normalized(venue.city)));
  const pending=(async()=>{
-  let remote;try{remote=await resolvePhotos(venue)}catch(e){if(!starter.length)throw e;remote=[]}
+  let remote=[];try{remote=await resolvePhotos(venue)}catch(e){if(!starter.length&&!venue.college&&!venue.wnba)throw e}
+  if((venue.college||venue.wnba)&&!remote.length&&!starter.length)try{remote=await collegeCommonsSearch(venue)}catch{}
+  if((venue.college||venue.wnba)&&!remote.length&&!starter.length)throw new Error("No verified reusable venue photograph found");
   const found=new Map();for(const photo of [...starter,...remote])if(!found.has(normalized(photo.id)))found.set(normalized(photo.id),photo);
   return [...found.values()].sort((a,b)=>Number(a.shareAlike)-Number(b.shareAlike)||b.rank-a.rank).slice(0,12);
  })();
@@ -106,4 +134,11 @@ export function venueCredit(photo,venue){
  if(!photo)return "";
  const shareAlike=photo.shareAlike?" The adapted photo background is available under the same "+photo.license+" license; separate team marks remain their respective owners' property.":"";
  return "\n\nThumbnail background: "+(photo.name||venue?.name||"Venue photograph")+" — "+photo.author+" (Wikimedia Commons, "+photo.license+"). Source: "+photo.source+(photo.licenseUrl?" | License: "+photo.licenseUrl:"")+". Archival venue photo, cropped and colour-treated."+shareAlike;
+}
+
+export function collegeThumbnailChoices(photos,gameId,allowShareAlike=false){
+ const allowed=photos.filter(p=>allowShareAlike||!p.shareAlike);
+ const exterior=allowed.filter(p=>p.exterior||/exterior|outside|facade|entrance|plaza/i.test(p.name+' '+p.id));
+ const nonInterior=allowed.filter(p=>!p.interior&&!/interior|inside|court/i.test(p.name+' '+p.id));
+ return automaticVenueChoices(exterior.length?exterior:nonInterior.length?nonInterior:allowed,gameId,allowShareAlike);
 }

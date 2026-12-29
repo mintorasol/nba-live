@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {COLLEGE_VENUES, collegeHomeVenue, collegeVenueProfile, COLLEGE_ILLUSTRATION} from '../dist/college-venues.js';
+import {homeVenueForEvent,homeVenueForTeam} from '../dist/venue-home.js';
+import {COLLEGE_PHOTOS} from '../dist/college-photo-catalog.js';
+import {getVenuePhotos,collegeThumbnailChoices,eventVenue} from '../dist/venue-photos.js';
+assert.equal(new Set(COLLEGE_VENUES.filter(r=>r.primary).map(r=>r.team)).size,365);
+const primary=COLLEGE_VENUES.filter(r=>r.primary);
+for(const r of primary){
+ assert.ok(r.venue&&r.city&&r.state);
+ if(primary.filter(x=>x.team===r.team).length===1)assert.equal(collegeHomeVenue({location:r.team})?.venue,r.venue,r.team);
+}
+assert.equal(collegeHomeVenue({location:'Miami',displayName:'Miami Hurricanes',id:2390})?.venue,'Watsco Center');
+assert.equal(collegeHomeVenue({location:'Miami',displayName:'Miami RedHawks',id:193})?.venue,'Millett Hall');
+assert.equal(collegeHomeVenue({location:'Miami'}),null);
+assert.equal(collegeHomeVenue({location:'UMass Lowell'}),null);
+assert.equal(collegeHomeVenue({location:'Duke'})?.venue,'Cameron Indoor Stadium');
+assert.equal(collegeHomeVenue({location:'North Carolina'})?.venue,'Dean Smith Center');
+assert.equal(homeVenueForTeam({location:'UConn'},'ncaam')?.venue,'Harry A. Gampel Pavilion');
+const game={competitions:[{neutralSite:false,competitors:[{homeAway:'away',team:{location:'Duke'}},{homeAway:'home',team:{location:'North Carolina'}}]}]};
+assert.equal(homeVenueForEvent(game,null,'ncaam')?.name,'Dean Smith Center');
+const neutral={competitions:[{...game.competitions[0],neutralSite:true,venue:{fullName:'Madison Square Garden',address:{city:'New York',state:'NY'}}}]};
+assert.equal(homeVenueForEvent(neutral,null,'ncaam'),null);
+assert.equal(collegeVenueProfile(eventVenue(neutral),{location:'North Carolina'}).name,'Madison Square Garden');
+const dupe=collegeVenueProfile({name:'Cameron Indoor Stadium',city:'Durham',state:'NC'},{location:'North Carolina'});
+assert.equal(dupe.school,'Duke');
+assert.equal(fs.readFileSync(new URL('../dist/'+COLLEGE_ILLUSTRATION,import.meta.url)).subarray(1,4).toString(),'PNG');
+assert.equal(COLLEGE_PHOTOS.length,6);
+assert.equal(collegeThumbnailChoices(COLLEGE_PHOTOS.filter(p=>p.aliases.includes('Cameron Indoor Stadium')),'game').length,1);
+assert.ok(collegeThumbnailChoices(COLLEGE_PHOTOS,'game').every(p=>p.exterior));
+globalThis.fetch=async()=>{throw new Error('offline')};
+const photos=await getVenuePhotos(dupe);
+assert.equal(photos.length,2);
+assert.ok(photos.every(p=>p.aliases.includes('Cameron Indoor Stadium')));
+console.log('365 college programs, unique school routing, neutral venue priority, licensed photo choices and generic fallback passed.');

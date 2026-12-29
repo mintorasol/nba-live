@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {leagueInfo,leagueLogo,leaguePhoto,isBasketball} from '../dist/leagues.js';
+import {regulationPeriods,periodLabel} from '../dist/basketball-rules.js';
+import {WNBA_VENUES,wnbaHomeVenue,wnbaVenueProfile} from '../dist/wnba-venues.js';
+import {homeVenueForEvent} from '../dist/venue-home.js';
+import {collegeDemo} from '../dist/college-demo.js';
+import {generateMetadata,cinematicVenue} from '../dist/youtube.js';
+import {competition,ordered} from '../dist/data.js';
+assert.equal(leagueInfo('wnba').path,'basketball/wnba');
+assert.ok(isBasketball('wnba'));
+assert.equal(regulationPeriods('wnba'),4);
+assert.equal(periodLabel(5,'wnba'),'OT1');
+assert.equal(leagueLogo({abbreviation:'IND'},'wnba'),'https://a.espncdn.com/i/teamlogos/wnba/500/ind.png');
+assert.equal(leaguePhoto({id:123},'wnba'),'https://a.espncdn.com/i/headshots/wnba/players/full/123.png');
+assert.equal(WNBA_VENUES.length,15);
+for(const x of WNBA_VENUES){assert.equal(wnbaHomeVenue({abbreviation:x.codes[0]}),x);assert.ok(x.venue&&x.city);if(x.slug){const art=cinematicVenue(wnbaVenueProfile({name:x.venue}));assert.ok(art?.file);assert.ok(fs.existsSync(new URL('../dist/'+art.file,import.meta.url)))}}
+const demo=collegeDemo('live','wnba'),c=competition(demo);assert.equal(ordered(c)[1].team.name,'Liberty');assert.equal(c.status.displayClock,'8:42');assert.equal(c.competitors[0].score,'21');assert.equal(c.competitors[1].score,'18');
+const event={id:'test',date:new Date().toISOString(),competitions:[{...c,neutralSite:false}]};
+assert.equal(homeVenueForEvent(event,null,'wnba').name,'Barclays Center');
+event.competitions[0].neutralSite=true;assert.equal(homeVenueForEvent(event,null,'wnba'),null);
+const m=generateMetadata(event,{league:'wnba',musicEnabled:false});
+assert.match(m.title,/WNBA/);assert.match(m.title,/Play_by_play/i);assert.match(m.description,/#fever #liberty #wnba/i);
+console.log('WNBA mapping, shared artwork, court demo, metadata and neutral venue checks passed');

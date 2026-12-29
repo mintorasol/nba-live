@@ -73,16 +73,17 @@ export function drawCourt(canvas,model,redraw){
  // Paint and court lines; both keys belong to the home-court motif.
  const key=mix(b,'172035',.15),ink='#fff9ed',lw=Math.max(1.45,2.35*u);
  for(const dir of [1,-1]){const X=x=>dir===1?x:94-x;
-  poly([[X(0),17],[X(19),17],[X(19),33],[X(0),33]],key,ink,lw);
+  const low=model.college?19:17,high=50-low;
+  poly([[X(0),low],[X(19),low],[X(19),high],[X(0),high]],key,ink,lw);
   // Three point arc transitions to the two straight corner segments.
-  const basket=5.25,R=23.75,cut=Math.asin(22/R);
+  const basket=5.25,R=(model.college||model.wnba)?22+1.75/12:23.75,corner=(model.college||model.wnba)?21+7.875/12:22,cut=Math.asin(corner/R);
   const arc=Array.from({length:75},(_,i)=>{const t=-cut+2*cut*i/74;return [X(basket+R*Math.cos(t)),25+R*Math.sin(t)]});
-  line([[X(0),3],...arc,[X(0),47]],ink,lw);
+  line([[X(0),25-corner],...arc,[X(0),25+corner]],ink,lw);
   ring(X(19),25,6,6,0,ink,lw,-Math.PI/2,Math.PI/2);
   // Full free-throw circle is intentionally visible.
   ring(X(19),25,6,6,0,ink,Math.max(1,1.6*u),Math.PI/2,Math.PI*1.5);
   ring(X(5.25),25,4,4,0,ink,Math.max(1,1.65*u),dir===1?-Math.PI/2:Math.PI/2,dir===1?Math.PI/2:Math.PI*1.5);
-  for(const yy of [16.2,33.8])for(const xx of [7,10,13,16])line([[X(xx),yy],[X(xx),yy+(yy<25?-.65:.65)]],ink,lw);
+  for(const yy of [low-.8,high+.8])for(const xx of [7,10,13,16])line([[X(xx),yy],[X(xx),yy+(yy<25?-.65:.65)]],ink,lw);
  }
  poly(rect3(0,0,94,50),null,ink,lw);
  line([[47,0],[47,50]],ink,lw);ring(47,25,6,6,0,ink,lw);

@@ -71,7 +71,7 @@
 .show .break-leader-row:nth-child(2)::after{animation-delay:1.3s}.show .break-leader-row:nth-child(3)::after{animation-delay:2.6s}
 @keyframes break-glint{0%,48%{transform:translateX(-115%)}75%,100%{transform:translateX(115%)}}
 /* Different editorial families for each sport, plus the 120 shared layout combinations. */
-.show[data-league="nba"][data-phase="pre"] .scene-head{border-top:calc(.12 * var(--fo-unit)) solid #f5bd86}
+.show:is([data-league="nba"],[data-league="wnba"],[data-league="ncaam"])[data-phase="pre"] .scene-head{border-top:calc(.12 * var(--fo-unit)) solid #f5bd86}
 .show[data-league="nfl"][data-phase="pre"] .scene-head,.show[data-league="nfl"][data-phase="timeout"] .scene-head{border-radius:calc(.12 * var(--fo-unit));border-top:calc(.15 * var(--fo-unit)) solid #d4e0f0;letter-spacing:.025em}
 .show[data-league="nfl"][data-phase="pre"] .scene-head h1,.show[data-league="nfl"][data-phase="timeout"] .scene-head h1{text-transform:uppercase;font-weight:1000;letter-spacing:.01em}
 .show[data-league="nfl"][data-phase="pre"] .scene-content>.panel,.show[data-league="nfl"][data-phase="timeout"] .break-rail,.show[data-league="nfl"][data-phase="timeout"] .break-feature-hero{border-radius:calc(.15 * var(--fo-unit))}
@@ -82,7 +82,7 @@
 .show[data-league="ncaaf"][data-phase="pre"] .scene-content>.panel:nth-child(even){border-top-color:color-mix(in srgb,var(--b) 65%,#f0d0a6)}
 .show[data-league="ncaaf"][data-phase="timeout"] .break-hero-top>span:not(.logo-wrap){background:#fff0cd;color:#24314b;font-style:italic}
 .show[data-league="ncaaf"][data-phase="timeout"] .break-rail,.show[data-league="ncaaf"][data-phase="timeout"] .break-feature-hero{border-radius:calc(.7 * var(--fo-unit))}
-.show[data-league="nba"][data-phase="timeout"] .break-hero-top>span:not(.logo-wrap){background:#ffcc8c;color:#2f1d10}
+.show:is([data-league="nba"],[data-league="wnba"],[data-league="ncaam"])[data-phase="timeout"] .break-hero-top>span:not(.logo-wrap){background:#ffcc8c;color:#2f1d10}
 .show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card:not(.play-context){display:grid;grid-template-rows:auto auto minmax(0,1fr);align-content:start;gap:calc(.10 * var(--fo-unit));padding:calc(.22 * var(--fo-unit)) calc(.4 * var(--fo-unit))}
 .show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card:not(.play-context)>div{min-height:0}
 .show[data-sport="basketball"][data-scene="field"] .nba-livefeed .nba-play-card>b{font-size:calc(1.08 * var(--fo-unit));line-height:1.04}

@@ -1,9 +1,11 @@
 import {displayText} from "./display-text.js?v=3.12";
 import {competition,ordered,state,safeLogo,teamCode,color} from "./data.js";
-import {leagueInfo,leagueKey,leagueLogo,leagueCode,loadLeagueSummary} from "./leagues.js";
+import {leagueInfo,isBasketball,leagueKey,leagueLogo,leagueCode,loadLeagueSummary} from "./leagues.js?v=3.27";
 import {createRandomRecipe,renderRandomThumbnail} from "./random-thumbnail.js";
-import {eventVenue,getVenuePhotos,venueCredit,automaticVenueChoices} from "./venue-photos.js?v=3.23";
-import {HOME_VENUES,homeVenueForEvent} from "./venue-home.js?v=3.23";
+import {eventVenue,getVenuePhotos,venueCredit,automaticVenueChoices,collegeThumbnailChoices} from "./venue-photos.js?v=3.27";
+import {wnbaVenueProfile} from "./wnba-venues.js";
+import {collegeVenueProfile,COLLEGE_ILLUSTRATION} from "./college-venues.js";
+import {HOME_VENUES,homeVenueForEvent} from "./venue-home.js?v=3.27";
 
 // YouTube's tag budget includes commas and implicit quotes around multiword tags.
 export const TAG_LIMIT=500;
@@ -24,7 +26,7 @@ function boundedTags(items){
  }return result.join(", ");
 }
 function matchTags(a,b,league,event,summary,final){
- const an=full(a),bn=full(b),as=short(a),bs=short(b),label=leagueInfo(league).label,topic=league==="ncaaf"?"college football":label;
+ const an=full(a),bn=full(b),as=short(a),bs=short(b),label=leagueInfo(league).label,topic=league==="ncaaf"?"college football":league==="ncaam"?"college basketball":label;
  const matchup=an+" vs "+bn,shortMatch=as+" vs "+bs,kind=final?"final score":"live score";
  const week=league==="nfl"?nflGameContext(event,summary):null;
  return boundedTags([
@@ -35,17 +37,19 @@ function matchTags(a,b,league,event,summary,final){
   ...(week?.week&&week.phase!=="playoffs"?["NFL Week "+week.week]:[]),
   as+(final?" game recap":" live score"),bs+(final?" game recap":" live score"),
   topic+" scores",topic+" stats", "Flagged Out",label,
-  ...(final?[topic+" results"]: [topic+" live updates",league==="nba"?"basketball live scores":"football live scores"]),
+  ...(final?[topic+" results"]: [topic+" live updates",isBasketball(league)?"basketball live scores":"football live scores"]),
   ...(league==="ncaaf"?["NCAAF scores","CFB "+kind,"college football stats"]:[]),
   ...(final?["game recap","team stats","player stats"]:["live scoreboard","live score updates","game updates","player stats","team stats"])
  ]);
 }
-function matchupHashtags(league){
- return league==="nba"?"#NBA #Basketball #FlaggedOut":league==="nfl"?"#NFL #Football #FlaggedOut":"#NCAAF #CollegeFootball #FlaggedOut";
+function matchupHashtags(a,b,league){
+ const tag=n=>"#"+String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ let x=tag(short(a)),y=tag(short(b));if(x===y)y=tag(full(b));
+ return [x,y,tag(league)].join(" ");
 }
 // An editable matchup keyword line, not the full Studio tags list.
 function descriptionTopics(a,b,league,final){
- const label=leagueInfo(league).label,topic=league==="ncaaf"?"college football":label;
+ const label=leagueInfo(league).label,topic=league==="ncaaf"?"college football":league==="ncaam"?"college basketball":label;
  return uniqueTags([label,full(a),full(b),short(a),short(b),full(a)+" vs "+full(b),short(a)+" vs "+short(b),topic+(final?" final score":" live scoreboard"),topic+" play by play",topic+" game stats",topic+(final?" game recap":" score updates"),short(a)+(final?" final score":" live score"),short(b)+(final?" final score":" live score"),leagueCode(a,league)+" vs "+leagueCode(b,league),topic+" player stats",topic+" team stats"]).join(", ");
 }
 
@@ -94,7 +98,7 @@ function liveLeagueLabel(league,event,summary){
  return "NFL"+(week?" Week "+week:"");
 }
 function liveTitle(a,b,league,event,summary){
- const suffix=" | "+liveLeagueLabel(league,event,summary)+" Live Scoreboard & Play-by-Play";
+ const suffix=" | "+liveLeagueLabel(league,event,summary)+" Live Scoreboard & play_by_play";
  const name=t=>displayText(t?.shortDisplayName||t?.location||short(t));
  const pairs=[[full(a),full(b)],[name(a),name(b)],[short(a),short(b)],[leagueCode(a,league),leagueCode(b,league)]];
  for(const [away,home] of pairs){const title=away+" vs "+home+suffix;if(title.length<=100)return title}
@@ -103,13 +107,13 @@ function liveTitle(a,b,league,event,summary){
  return String(leagueCode(a,league)).slice(0,left)+" vs "+String(leagueCode(b,league)).slice(0,right)+suffix;
 }
 export function generateMetadata(event,{musicEnabled=true,league="nba",summary=null}={}){
- league=leagueKey(league);const label=leagueInfo(league).label,football=league!=="nba";
+ league=leagueKey(league);const label=leagueInfo(league).label,football=!isBasketball(league);
  const c=competition(event),[away,home]=ordered(c),a=away.team,b=home.team,final=state(c)==="post",d=dateInfo(event);
  let title=final?full(a)+" vs "+full(b)+" | "+label+" Final Score, Stats & Game Recap":liveTitle(a,b,league,event,summary);
  if(final&&title.length>100)title=full(a)+" vs "+full(b)+" | "+label+" Final Score & Recap";
  if(final&&title.length>100)title=leagueCode(a,league)+" vs "+leagueCode(b,league)+" | "+label+" Final Score & Recap";
  const description=[
-  (football?"🏈 ":"🏀 ")+(final?full(a)+" vs "+full(b)+" — "+label+" game recap":full(a)+" vs "+full(b)+" — "+label+" live scoreboard"),
+  short(a)+" vs "+short(b)+" — "+label+(final?" game recap":" live scoreboard"),
   "",
   final
    ?"Review how the "+short(a)+" and "+short(b)+" matchup finished, with the final score, game statistics and key plays."
@@ -119,7 +123,7 @@ export function generateMetadata(event,{musicEnabled=true,league="nba",summary=n
   "⏰ Scheduled "+(football?"kickoff: ":"tip-off: ")+d.time,
   "",
   "What to follow in this matchup:",
-  "• "+(final?"Final score and quarter-by-quarter results":"Live scoreboard and quarter-by-quarter scores"),
+  "• "+(final?"Final score and "+(league==="ncaam"?"half-by-half":"quarter-by-quarter")+" results":"Live scoreboard and "+(league==="ncaam"?"half-by-half":"quarter-by-quarter")+" scores"),
   football?"• Passing, rushing, receiving, touchdowns and player stats":"• Player points, assists, rebounds, steals and blocks",
   football?"• Play-by-play updates, scoring drives and field position when available":"• Play-by-play updates and shot locations when available",
   "• Team statistics, matchup insights and game coverage",
@@ -133,7 +137,7 @@ export function generateMetadata(event,{musicEnabled=true,league="nba",summary=n
   ...(musicEnabled?["Music: Yo Picasso — Verified Picasso (YouTube Audio Library).",""]:[]),
   "Tags: "+descriptionTopics(a,b,league,final),
   "",
-  matchupHashtags(league)
+  matchupHashtags(a,b,league)
  ].join("\n");
  const tags=matchTags(a,b,league,event,summary,final);
  return {title,description,tags,date:d.date,time:d.time,final,league,label};
@@ -152,8 +156,8 @@ const CITY_TEAMS=new Set("ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LA
 const CITY_ALIASES={BRK:"BKN",NJN:"BKN",GS:"GSW",NO:"NOP",NY:"NYK",SA:"SAS",WSH:"WAS",PHO:"PHX",UTAH:"UTA"};
 const NFL_CITY={ATL:"ATL",NE:"BOS",NYG:"NYK",NYJ:"NYK",CAR:"CHA",CHI:"CHI",CLE:"CLE",DAL:"DAL",DEN:"DEN",DET:"DET",HOU:"HOU",IND:"IND",LAC:"LAC",LAR:"LAL",MIA:"MIA",MIN:"MIN",NO:"NOP",NOP:"NOP",PHI:"PHI",ARI:"PHX",SF:"GSW",WAS:"WAS",WSH:"WAS"};
 const COLLEGE_CITY={UCLA:"LAL",USC:"LAC",MIA:"MIA",GT:"ATL",BC:"BOS",ASU:"PHX",MINN:"MIN",HOU:"HOU",MEM:"MEM",TEM:"PHI",TEMPLE:"PHI",SMU:"DAL",RICE:"HOU",UTAH:"UTA",MD:"WAS",UNCC:"CHA",CHAR:"CHA",TULN:"NOP",TULANE:"NOP",UCF:"ORL"};
-function cityAsset(t,league="nba"){let k=String(leagueCode(t,league)).toUpperCase();if(league==="nfl")k=NFL_CITY[k]||"";else if(league==="ncaaf")k=COLLEGE_CITY[k]||"";else k=CITY_ALIASES[k]||k;return CITY_TEAMS.has(k)?"city/"+k+".jpg":league==="nba"?"":"stadium/football.jpg";}
-const LEAGUE_MARKS={nba:"https://a.espncdn.com/i/teamlogos/leagues/500/nba.png",nfl:"https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png",ncaaf:"https://a.espncdn.com/i/espn/misc_logos/500/ncaa.png"};
+function cityAsset(t,league="nba"){let k=String(leagueCode(t,league)).toUpperCase();if(league==="wnba")k=({GS:"GSW",GSV:"GSW",NY:"BKN",NYL:"BKN",LA:"LAL",LAS:"LAL",WSH:"WAS",PHO:"PHX",TO:"TOR",PDX:"POR"}[k]||k);else if(league==="nfl")k=NFL_CITY[k]||"";else if(league==="ncaaf"||league==="ncaam")k=COLLEGE_CITY[k]||"";else k=CITY_ALIASES[k]||k;return CITY_TEAMS.has(k)?"city/"+k+".jpg":league==="nba"?"":isBasketball(league)?"stadium/basketball-clash.jpg":"stadium/football.jpg";}
+const LEAGUE_MARKS={wnba:"https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png",nba:"https://a.espncdn.com/i/teamlogos/leagues/500/nba.png",nfl:"https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png",ncaam:"https://a.espncdn.com/i/espn/misc_logos/500/ncaa.png",ncaaf:"https://a.espncdn.com/i/espn/misc_logos/500/ncaa.png"};
 function sport(ctx,txt,x,y,max,px,fill="#fff",opts={}){
  const {family="ThumbSport",italic=true,stretch=1.17,outline=0,align="center",fillRatio=0}=opts;
  ctx.save();ctx.translate(x,y);ctx.scale(stretch,1);
@@ -1935,6 +1939,11 @@ export function renderArenaGlow(canvas,model,assets,resolution="720",recipe=crea
   ctx.restore();
  }
  arenaEdgeAccents(ctx,ca,aa,cb,ab,size.scale,recipe);
+ if((meta.league==="ncaam"||meta.league==="wnba")&&!assets.cinematic){
+  const caption=assets.realVenue&&meta.venueName?meta.venueName.toUpperCase():(meta.league==="wnba"?"ILLUSTRATED BASKETBALL ARENA":"ILLUSTRATED COLLEGE ARENA");
+  rounded(ctx,410,74,460,36,6,"#091525db",null);
+  sport(ctx,caption,640,100,436,23,"#fff",{italic:false,family:"ThumbInter",stretch:1,outline:0});
+ }
  // The venue sign belongs to the selected image itself. Never stamp a generic
  // venue name on top of the architecture; unsigned backdrops stay unsigned.
  // Keep the logos large, with plenty of clear room around the center VS.
@@ -2019,7 +2028,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
   const art=thumbnailStyle(styleControl.value)==="4"?venueState?.preparedCurrent:null;
   const photo=usesVenuePhoto()&&venueState?.current?venueState.current:null;
   if(appliedCredit&&desc.value.includes(appliedCredit))desc.value=desc.value.replace(appliedCredit,"");
-  appliedCredit=art?(art.source?"\n\nThumbnail: AI-assisted venue illustration, inspired by archival reference by "+art.author+" (Wikimedia Commons, "+art.license+"). Reference: "+art.source+" | License: "+art.licenseUrl+". Not a current photograph.":"\n\nThumbnail: AI-assisted architectural illustration of "+art.aliases[0]+". Not a photograph; architectural details are illustrative."):photo?venueCredit(photo,venueState.venue):"";
+  appliedCredit=art?(art.source?"\n\nThumbnail: AI-assisted venue illustration, inspired by archival reference by "+art.author+" (Wikimedia Commons, "+art.license+"). Reference: "+art.source+" | License: "+art.licenseUrl+". Not a current photograph.":"\n\nThumbnail: AI-assisted architectural illustration of "+art.aliases[0]+". Not a photograph; architectural details are illustrative."):photo?venueCredit(photo,venueState.venue):["ncaam","wnba"].includes(venueState?.league)&&usesVenuePhoto()?"\n\nThumbnail background: fictional basketball arena illustration; not a photograph of the match venue.":"";
   if(appliedCredit&&!desc.value.includes(appliedCredit))desc.value+=appliedCredit;
   venueCreditBox.hidden=!photo&&!art;
   if(art){$("yt-venue-credit-text").textContent=art.source?"AI-assisted illustration · reference: "+art.author+" · "+art.license:"AI-assisted architectural illustration · not a photograph";$("yt-venue-source").hidden=!art.source;if(art.source)$("yt-venue-source").href=art.source;$("yt-venue-license").hidden=!art.licenseUrl;if(art.licenseUrl)$("yt-venue-license").href=art.licenseUrl;}
@@ -2033,7 +2042,7 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
  function updateVenueOptions(){
   const state=venueState;
   venueSelect.textContent="";
-  venueSelect.add(new Option(thumbnailStyle(styleControl.value)==="4"?"Auto · cinematic venue only":"Auto · actual venue if available","auto"));
+  venueSelect.add(new Option(thumbnailStyle(styleControl.value)==="4"&&!["ncaam","wnba"].includes(state?.league)?"Auto · cinematic venue only":"Auto · actual venue if available","auto"));
   if(thumbnailStyle(styleControl.value)==="4"&&cinematicVenue(state?.venue))venueSelect.add(new Option("Cinematic illustration · integrated sign","cinematic"));
   venueSelect.add(new Option("Illustrative arena","illustration"));
   for(const [i,p] of (state?.photos||[]).entries()){
@@ -2067,12 +2076,12 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
     // The embedded sign is part of the artwork, never a text overlay.
    }else if(art){
     v.artFailed=true;venueStatus.textContent="Venue illustration could not load. Generate again to retry, or choose Illustrative arena explicitly.";
-   }else if(choice==="auto"&&thumbnailStyle(styleControl.value)==="4"){
+   }else if(choice==="auto"&&thumbnailStyle(styleControl.value)==="4"&&!["ncaam","wnba"].includes(v.league)){
     venueStatus.textContent="No prepared cinematic artwork for this venue yet. Generic illustration shown; select an actual photo manually if preferred.";
    }else if(choice==="illustration"||choice==="cinematic"){
     venueStatus.textContent="Illustrative background selected, not the actual match venue.";
    }else{
-    const candidates=choice==="auto"?automaticVenueChoices(v.photos,v.gameId,venueSA.checked):[v.photos[Number(choice)]].filter(Boolean);
+    const candidates=choice==="auto"?(["ncaam","wnba"].includes(v.league)?collegeThumbnailChoices(v.photos,v.gameId,venueSA.checked):automaticVenueChoices(v.photos,v.gameId,venueSA.checked)):[v.photos[Number(choice)]].filter(Boolean);
     if(candidates.length===0){
      venueStatus.textContent=v.photos.length?"Photos found with share-alike licenses. Choose a photo or enable share-alike to use it automatically. Illustrative fallback shown.":"No eligible venue photo was found. Illustrative background shown.";
     }else{
@@ -2108,6 +2117,8 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
     if(v!==venueState)return;
     v.summary=summary;
     v.venue=eventVenue(v.event,summary)||homeVenueForEvent(v.event,summary,v.league);
+    if(v.league==="wnba")v.venue=wnbaVenueProfile(v.venue);
+    if(v.league==="ncaam")v.venue=collegeVenueProfile(v.venue,ordered(competition(v.event))[1]?.team);
     venueName.textContent=displayText(v.venue?.name)||"Venue not supplied";
    }
    v.resolving=false;
@@ -2191,9 +2202,9 @@ export function setupYoutube(getEvent,getAudioSettings=()=>({music:true,mv:15}),
    if(serial!==token)return;
    copyAll.disabled=false;
   }
-  const ac=getAudioSettings();const meta=generateMetadata(event,{musicEnabled:ac.music&&Number(ac.mv)>0,league,summary});title.value=meta.title;desc.value=meta.description;tags.value=meta.tags;count();venueState={venue:eventVenue(event,summary),event,summary,gameId:event.id,league,photos:[],choice:"auto",current:null,started:false,busy:false,revision:0};venueStatus.textContent="Venue photo lookup begins for City Clash or Arena Glow.";updateVenueVisibility();updateVenueOptions();$("yt-match").textContent=full(away.team)+" vs "+full(home.team)+" · "+meta.date;
+  const ac=getAudioSettings();const meta=generateMetadata(event,{musicEnabled:ac.music&&Number(ac.mv)>0,league,summary});title.value=meta.title;desc.value=meta.description;tags.value=meta.tags;count();venueState={venue:league==="wnba"?wnbaVenueProfile(eventVenue(event,summary)||homeVenueForEvent(event,summary,league)):league==="ncaam"?collegeVenueProfile(eventVenue(event,summary)||homeVenueForEvent(event,summary,league),home.team):eventVenue(event,summary),event,summary,gameId:event.id,league,photos:[],choice:"auto",current:null,started:false,busy:false,revision:0};venueStatus.textContent="Venue photo lookup begins for City Clash or Arena Glow.";updateVenueVisibility();updateVenueOptions();$("yt-match").textContent=full(away.team)+" vs "+full(home.team)+" · "+meta.date;
   $("yt-status").textContent="Generating thumbnail with the selected matchup…";$("yt-assets-status").textContent="Loading team logos and city artwork";$("yt-canvas-loading").hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});
-  const [la,lb,cityA,cityB,leagueMark,arena,glowArena]=await Promise.all([image(leagueLogo(away.team,league)),image(leagueLogo(home.team,league)),image(cityAsset(away.team,league)),image(cityAsset(home.team,league)),image(LEAGUE_MARKS[league]),image(league==="nba"?"stadium/basketball-clash.jpg":"stadium/football.jpg"),image(league==="nba"?"stadium/cinematic-nba.webp":league==="ncaaf"?"stadium/cinematic-ncaaf.webp":"stadium/cinematic-nfl.webp"),document.fonts.load('italic 700 92px ThumbSport').catch(()=>null),document.fonts.load('700 44px ThumbInter').catch(()=>null)]);if(serial!==token)return;
+  const [la,lb,cityA,cityB,leagueMark,arena,glowArena]=await Promise.all([image(leagueLogo(away.team,league)),image(leagueLogo(home.team,league)),image(cityAsset(away.team,league)),image(cityAsset(home.team,league)),image(LEAGUE_MARKS[league]),image(league==="ncaam"?COLLEGE_ILLUSTRATION:isBasketball(league)?"stadium/basketball-clash.jpg":"stadium/football.jpg"),image(league==="ncaam"?COLLEGE_ILLUSTRATION:isBasketball(league)?"stadium/cinematic-nba.webp":league==="ncaaf"?"stadium/cinematic-ncaaf.webp":"stadium/cinematic-nfl.webp"),document.fonts.load('italic 700 92px ThumbSport').catch(()=>null),document.fonts.load('700 44px ThumbInter').catch(()=>null)]);if(serial!==token)return;
   try{cachedRender={model:{a:away.team,b:home.team,meta},assets:{la,lb,cityA,cityB,leagueMark,arena,glowArena,illustrativeArena:arena,realVenue:false}};renderSelected();filename="Flagged_Out_"+league.toUpperCase()+"_"+leagueCode(away.team,league)+"_vs_"+leagueCode(home.team,league)+"_"+new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(event.date))+".jpg";
    const n=[cityA,cityB].filter(Boolean).length,logos=[la,lb].filter(Boolean).length;$("yt-assets-status").textContent=logos+"/2 team logos · "+(leagueMark?"league logo":"league text")+" · "+n+"/2 backgrounds";$("yt-status").textContent=n===2&&logos===2&&leagueMark?"YouTube pack ready.":"YouTube pack ready · unavailable images use branded text or team-color graphics.";
   }catch(e){ready=false;$("yt-status").textContent="Thumbnail could not be rendered. Title, description and tags are ready."}

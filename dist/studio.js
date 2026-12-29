@@ -2,8 +2,8 @@ import {displayText} from "./display-text.js?v=3.12";
 import {PRESET_COUNT,presetLabel,normalizePresentation} from './pregame-presentation.js?v=3.6';
 import {loadBoard,competition,state,ordered,teamCode,safeLogo,esc as htmlEscape} from "./data.js";
 import {normalizeFieldDelay} from "./broadcast-engine.js?v=3.2";
-import {setupYoutube} from "./youtube.js?v=3.23";
-import {leagueKey,leagueInfo,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=2.6";
+import {setupYoutube} from "./youtube.js?v=3.27";
+import {leagueKey,leagueInfo,isBasketball,leagueCode,leagueLogo,loadLeagueBoard,scheduleDates,scheduleEvents,rankLeague,casablancaTime} from "./leagues.js?v=3.27";
 import {windowDates,windowEvents,eventDate,eventWindow,windowStatus} from "./window.js";
 import {createAudioPlayer} from "./audio.js";
 import {scheduledStart,countdownText,sortPriorities} from "./priority.js";
@@ -28,7 +28,7 @@ try{if(localStorage.getItem("fo2-priority-sort")==="score")sortBy="score"}catch{
 const youtube=setupYoutube(()=>events.find(e=>String(e.id)===game.value),config,()=>league);
 try{let saved=JSON.parse(localStorage.getItem("flagged-out-broadcast-v2")||"{}");for(let k of settingKeys)if(saved[k]!==undefined)$(k).value=saved[k];for(let k of ["ticker","music","sfx","recap","shotTrace","shotZoom"])if(typeof saved[k]==="boolean")$(k).checked=saved[k]}catch{}
 $("preStyle").value=normalizePresentation($("preStyle").value);
-const readDelay=()=>{const fallback=league==="nba"?0:10;try{return normalizeFieldDelay(localStorage.getItem("fo2-field-delay-"+league),fallback)}catch{return fallback}};
+const readDelay=()=>{const fallback=isBasketball(league)?0:10;try{return normalizeFieldDelay(localStorage.getItem("fo2-field-delay-"+league),fallback)}catch{return fallback}};
 function setDelayControls(){const delay=String(readDelay()),select=$("field-delay");const preset=[...select.options].some(o=>o.value===delay);select.value=preset?delay:"custom";$("custom-delay").value=preset?(delay==="0"?"50":delay):delay;$("custom-delay-wrap").hidden=preset}
 function selectedDelay(){return normalizeFieldDelay($("field-delay").value==="custom"?$("custom-delay").value:$("field-delay").value,readDelay())}
 function saveDelay(){const delay=selectedDelay();$("custom-delay").value=String(delay);try{localStorage.setItem("fo2-field-delay-"+league,String(delay))}catch{}sync()}
@@ -42,7 +42,7 @@ function updateAudioControls(){
 function stopAudition(){audition.stopMusic();updateAudioControls()}
 $("music-preview").onclick=async()=>{if(audition.playing){stopAudition();$("audio-feedback").textContent="Music preview stopped."}else{const ok=await audition.startMusic();updateAudioControls();$("audio-feedback").textContent=ok?"Playing background music at selected volume.":"Audio preview could not start."}};
 $("sfx-preview").onclick=async()=>{const ok=await audition.testCue();$("audio-feedback").textContent=ok?"Gentle three-point notification.":"Audio preview could not start."};
-function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","324");u.searchParams.set("motion","full");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&league!=="nba")continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
+function url(sample,previewMode=false){let u=new URL("broadcast.html",location.href);u.searchParams.set("league",league);let c=config();u.searchParams.set("v","327");u.searchParams.set("motion","full");for(let k in c){if((k==="shotTrace"||k==="shotTraceMode"||k==="shotZoom")&&!isBasketball(league))continue;if(previewMode&&["music","mv","sfx","sv"].includes(k))continue;u.searchParams.set(k,typeof c[k]==="boolean"?(c[k]?"1":"0"):c[k])}if(previewMode)u.searchParams.set("preview","1");if(sample)u.searchParams.set("sample",sample);else {u.searchParams.set("game",game.value);u.searchParams.set("date",eventDate(events.find(e=>String(e.id)===game.value)))}return u.href}
 function sync(){$("shotTraceMode").disabled=!$("shotTrace").checked;highlightRanking();try{localStorage.setItem("flagged-out-broadcast-v2",JSON.stringify({...config(),"ticker-mode":$("ticker-mode").value,"ticker-speed":$("ticker-speed").value}))}catch{}updateAudioControls();if(game.value&&events.some(e=>String(e.id)===game.value)){let next=url(undefined,true);if(preview.src!==next)preview.src=next;$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=false;selections.set(selectionKey(),game.value);youtube.selectionChanged(league+":"+game.value);$("previewstatus").textContent=mode==="results"?"Final game report":"Match feed · active"}else{$("open").disabled=$("copy").disabled=$("youtube-generate").disabled=true;preview.src=url("pre",true);$("previewstatus").textContent="No active matchup";youtube.selectionChanged("")}}
 updateAudioControls();
 function logoFor(team){const u=leagueLogo(team,league);return u?'<img src="'+htmlEscape(u)+'" alt="" loading="lazy">':""}
@@ -82,8 +82,9 @@ function rebuildGameOptions(chosen){
 function setRankTimestamp(partial=false){updatedAt=dashboardNow();updatedPartial=partial;renderClock()}
 function emptyMessage(){return mode==="active"?"No live games or games starting within 5 hours.":mode==="upcoming"?"No upcoming games in the next 7 days.":"No completed games within the past 7 days."}
 function setWorkspace(){
- const label=leagueInfo(league).label,football=league!=="nba";
+ const label=leagueInfo(league).label,football=!isBasketball(league);
  $("nba-trace-setting").hidden=football;
+ $("shot-trace-label").textContent=label+" shot trajectory trail";$("shot-zoom-label").textContent=label+" shot camera zoom";$("shot-demo").textContent=label+" made shot demo";
  setDelayControls();$("delay-league").textContent=label;
  for(const b of document.querySelectorAll("[data-league]")){const active=b.dataset.league===league;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active))}
  $("priority-title").textContent=label+(mode==="results"?" results":" match priorities");$("priority-subtitle").textContent=(mode==="active"?"Live and starting within 5 hours · estimated live potential":mode==="upcoming"?"Next 7 days · estimated live potential":"Completed games · past 7 days")+" · Casablanca "+offsetLabel(dashboardNow());
@@ -92,7 +93,7 @@ function setWorkspace(){
  $("ticker-label").textContent="Show cross-league scores and headlines";
  $("preview-pre-label").textContent=football?"Pre-game desk, standings, leaders and injury report when available.":"Season leaders, team statistics, injury report, last five, season series.";
  $("preview-live-label").textContent=football?"Persistent field, buffered event popups, drive and offense leaders.":"Persistent illustrated court, on-court player stats, reported shots and recent plays.";
- $("sample-actions").hidden=false;$("shot-demo").hidden=league!=="nba";$("schedule-mode").value=mode;$("priority-sort-wrap").hidden=mode==="results";$("priority-sort").value=sortBy;
+ $("sample-actions").hidden=false;$("shot-demo").hidden=!isBasketball(league);$("schedule-mode").value=mode;$("priority-sort-wrap").hidden=mode==="results";$("priority-sort").value=sortBy;
 }
 async function refresh({quiet=false,force=false}={}){
  if(loadingBoard&&!force)return;const e=++epoch,l=league,m=mode,chosen=game.value||selections.get(selectionKey());loadingBoard=true;lastFetch=Date.now();
@@ -121,7 +122,7 @@ $("priority-sort").onchange=()=>{
  rebuildGameOptions(chosen);renderRanking();
 };
 $("refresh").onclick=async()=>{await syncDashboardClock(true);return refresh({force:true})};game.onchange=sync;for(let k of [...settingKeys,"ticker","music","sfx","recap","shotTrace","shotZoom"])$(k).onchange=sync;for(let k of ["mv","sv"])$(k).oninput=sync; $("field-delay").onchange=()=>{const custom=$("field-delay").value==="custom";$("custom-delay-wrap").hidden=!custom;if(custom){$("custom-delay").focus();$("custom-delay").select()}saveDelay()};$("custom-delay").onchange=saveDelay;$("custom-delay").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();saveDelay();$("custom-delay").blur()}};
-$("open").onclick=()=>{stopAudition();window.open(url(),"_blank","noopener")};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url());$("feedback").textContent="OBS URL copied."}catch{$("feedback").textContent=url()}};$("replay").onclick=()=>{stopAudition();window.open(url("live"),"_blank","noopener")};$("pregame").onclick=()=>{stopAudition();window.open(url("pre"),"_blank","noopener")};$("shot-demo").onclick=()=>{stopAudition();const u=new URL(url("shot",true));u.searchParams.set("league","nba");u.searchParams.set("fieldDelay","0");u.searchParams.set("shotTrace","1");u.searchParams.set("shotTraceMode","made");u.searchParams.set("shotZoom","1");window.open(u.href,"_blank","noopener")};$("half-demo").onclick=()=>{stopAudition();window.open(url("half"),"_blank","noopener")};$("timeout-demo").onclick=()=>{stopAudition();window.open(url("timeout"),"_blank","noopener")};$("final-demo").onclick=()=>{stopAudition();window.open(url("final"),"_blank","noopener")};
+$("open").onclick=()=>{stopAudition();window.open(url(),"_blank","noopener")};$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(url());$("feedback").textContent="OBS URL copied."}catch{$("feedback").textContent=url()}};$("replay").onclick=()=>{stopAudition();window.open(url("live"),"_blank","noopener")};$("pregame").onclick=()=>{stopAudition();window.open(url("pre"),"_blank","noopener")};$("shot-demo").onclick=()=>{stopAudition();const u=new URL(url("shot",true));u.searchParams.set("league",league);u.searchParams.set("fieldDelay","0");u.searchParams.set("shotTrace","1");u.searchParams.set("shotTraceMode","made");u.searchParams.set("shotZoom","1");window.open(u.href,"_blank","noopener")};$("half-demo").onclick=()=>{stopAudition();window.open(url("half"),"_blank","noopener")};$("timeout-demo").onclick=()=>{stopAudition();window.open(url("timeout"),"_blank","noopener")};$("final-demo").onclick=()=>{stopAudition();window.open(url("final"),"_blank","noopener")};
 $("morocco-offset").value=String(getMoroccoOffset());
 $("morocco-offset").onchange=()=>{setMoroccoOffset($("morocco-offset").value);try{localStorage.setItem("fo2-morocco-clock-v26",String(getMoroccoOffset()))}catch{}setWorkspace();if(events.length){const chosen=game.value;rankings=sortPriorities(rankLeague(events,league,mode,dashboardNow()),mode,sortBy);rebuildGameOptions(chosen);renderRanking()}renderClock()};
 setWorkspace();renderClock();syncDashboardClock(true).then(()=>refresh());

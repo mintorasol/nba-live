@@ -1,3 +1,4 @@
+import {periodLabel} from './basketball-rules.js';
 import {ordered,competition} from './data.js';
 import {playKey} from './football-feed.js';
 const number=v=>v!=null&&String(v).trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
@@ -6,7 +7,7 @@ export function competitionScore(c){const [a,b]=ordered(c),x=number(a?.score),y=
 export const equalScore=(a,b)=>!!a&&!!b&&a[0]===b[0]&&a[1]===b[1];
 const period=p=>Number(p?.period?.number??p?.period??p?._observedPeriod)||0;
 function lastPair(rows){for(let i=rows.length-1;i>=0;i--){const pair=playScore(rows[i]);if(pair)return pair}return null}
-export function replayCompetition(source,play,history,previous=null){
+export function replayCompetition(source,play,history,previous=null,league="nba"){
  if(!play)return source;
  const pair=playScore(play)||lastPair(history)||competitionScore(previous);
  const p=period(play)||Number(previous?.status?.period)||1;
@@ -25,7 +26,7 @@ export function replayCompetition(source,play,history,previous=null){
   }
   const {leaders,...identity}=t;return {...identity,score:score===null?'—':String(score),linescores};
  });
- return {...source,competitors,status:{...source.status,type:{state:'in',name:'STATUS_IN_PROGRESS',description:'In Progress',completed:false},period:p,displayPeriod:play.period?.displayValue||'Q'+p,displayClock:String(clock)}};
+ return {...source,competitors,status:{...source.status,type:{state:'in',name:'STATUS_IN_PROGRESS',description:'In Progress',completed:false},period:p,displayPeriod:play.period?.displayValue||periodLabel(p,league),displayClock:String(clock)}};
 }
 export function summarySafeForPlay(summary,summaryLatest,history){
  if(!summaryLatest)return false;
