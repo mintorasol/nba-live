@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {matchupPregameScenes,driveTracker,redZoneState} from '../dist/match-editorial.js';
+const scenes=['matchup','venue','leaders','game-category-0','match-standings','injury-0','season','league-leader-0','standing-east','standings-west','headlines','around-pre'].map(id=>({id}));
+assert.deepEqual(matchupPregameScenes(scenes,'nba').map(s=>s.id),scenes.slice(0,7).map(s=>s.id));
+assert.deepEqual(matchupPregameScenes(scenes,'nfl'),scenes);
+const p={id:'p3',team:{id:'1'},type:{text:'Rush'}};
+const sit={possession:'1',direction:1,distance:18};
+const drive={team:{id:'1'},plays:[{id:'p1'},{id:'p2'},p],yards:27,timeElapsed:{displayValue:'2:19'}};
+assert.deepEqual(driveTracker(drive,p,sit),{owner:'1',count:3,yards:27,elapsed:'2:19'});
+assert.equal(driveTracker(drive,{id:'p2'},sit),null);
+assert.equal(driveTracker(drive,p,{...sit,possession:'2'}),null);
+assert.equal(driveTracker(drive,{...p,scoringPlay:true},sit),null);
+assert.equal(driveTracker({...drive,plays:[...drive.plays,{id:'future'}]},p,sit),null);
+assert.deepEqual(redZoneState(sit),{distance:18,direction:1});
+for(const distance of [0,21,null,'',undefined])assert.equal(redZoneState({...sit,distance}),null);
+assert.equal(redZoneState({...sit,possession:null}),null);
+console.log('Match editorial and buffered football insights passed');

@@ -27,7 +27,7 @@ const categories=['PTS','REB','AST','STL','BLK'];
 function doubles(values){const nums=categories.map(k=>number(values?.[k]));return nums.every(n=>n!==null)?nums.filter(n=>n>=10).length:null}
 export class NotificationTracker{
  constructor(){this.players=new Map();this.seen=new Set();this.runSide=null;this.runPoints=0;this.primed=false;}
- observe({rows=[],history=[],play,key,football=false,allowPlay=true}){
+ observe({rows=[],history=[],play,key,football=false,allowPlay=true,nba=false}){
   const output=[],wasPrimed=this.primed;
   for(const row of rows){
    const id=String(row.athlete?.id||'');if(!id)continue;
@@ -42,7 +42,7 @@ export class NotificationTracker{
   const run=football?null:scoringRun(scoringHistory(history));
   if(run){
    const before=this.runSide===run.side?this.runPoints:0;
-   const threshold=[8,10,15,20,25,30].filter(n=>run.points>=n&&before<n).at(-1);
+   const threshold=(nba?[6,10,15,20,25,30]:[8,10,15,20,25,30]).filter(n=>run.points>=n&&before<n).at(-1);
    if(wasPrimed&&threshold)output.push({title:run.points+'–0 SCORING RUN',kind:'run',side:run.side,stats:run.points+' unanswered points',key:'run:'+key+':'+threshold});
    this.runSide=run.side;this.runPoints=run.points;
   }else{this.runSide=null;this.runPoints=0}

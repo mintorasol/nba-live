@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {nbaDynamicDemo} from '../dist/nba-demo.js';
+import {clutchState,shotReport,selectNbaReplay,momentumState,NbaMilestoneTracker} from '../dist/nba-dynamic.js';
+import {listRows} from '../dist/data.js';
+const frames=nbaDynamicDemo(JSON.parse(fs.readFileSync(new URL('../dist/samples/live.json',import.meta.url))));
+const c=f=>f.data.header.competitions[0],a=f=>c(f).competitors.find(t=>t.homeAway==='away'),b=f=>c(f).competitors.find(t=>t.homeAway==='home'),key=p=>p.id;
+assert.equal(frames.length,6);
+assert.equal(clutchState(4,'4:58',90,96),null);
+assert.ok(clutchState(4,'4:42',a(frames[1]).score,b(frames[1]).score));
+assert.equal(momentumState(frames[2].data.plays).run.points,6);
+assert.equal(momentumState(frames[4].data.plays).run.points,10);
+const mt=new NbaMilestoneTracker();
+for(let i=0;i<=2;i++){const f=frames[i],rows=listRows(f.data,a(f).team.id);const out=mt.observe(rows);if(i===2)assert.ok(out.some(x=>x.title==='30 POINTS'));}
+const end=frames.at(-1),report=shotReport(end.data.plays,a(end).team.id,b(end).team.id,key);
+assert.equal(report.away.made,4);
+assert.ok(selectNbaReplay(end.data.plays,a(end).team.id,b(end).team.id,key));
+assert.equal(c(end).status.type.name,'STATUS_TIMEOUT');
+assert.equal(frames[0].data.plays.length,1);
+console.log('NBA dynamic demo stages passed');

@@ -1,0 +1,51 @@
+/* Original NFL/NCAAF field presentation. All animations are illustrative. */
+#show[data-league=nfl] .stadium-field-panel{--grid-accent:#54e3ed;--grid-dark:#0b233b}
+#show[data-league=ncaaf] .stadium-field-panel{--grid-accent:#f9ce69;--grid-dark:#37202a}
+#show[data-football-dynamic="1"] .stadium-field-panel .field-top{background:linear-gradient(110deg,var(--grid-dark),#0c1826);border-top:2px solid var(--grid-accent)}
+#show[data-football-dynamic="1"] .stadium-field-panel .field-bottom{border-bottom:2px solid var(--grid-accent)}
+#show[data-football-dynamic="1"] .stadium-arena-view .field{background:repeating-linear-gradient(90deg,#246b42 0 4.16667%,#327a4b 4.16667% 8.33333%);box-shadow:0 0 0 calc(.35 * var(--fo-unit)) #163f28,0 calc(.6 * var(--fo-unit)) calc(.8 * var(--fo-unit)) #071714e0}
+.fo-schematic{position:absolute;inset:0;pointer-events:none;z-index:7;animation:fo-schematic-fade 3.5s linear both}
+.fo-schematic .fo-formation{position:absolute;top:0;bottom:0;left:var(--from);width:0}
+.fo-schematic .fo-player{position:absolute;top:var(--lane);left:var(--offset);width:calc(1.32 * var(--fo-unit));height:calc(2.1 * var(--fo-unit));transform:translate(-50%,-65%);filter:drop-shadow(.15em .25em .12em #061807b0)}
+.fo-player .helmet{position:absolute;top:0;left:26%;width:49%;height:34%;border-radius:45%;background:radial-gradient(circle at 30% 20%,#fff,var(--jersey) 49%,#16232d);border:1px solid #ffffffcf;z-index:2}
+.fo-player .pads{position:absolute;top:27%;left:0;width:100%;height:43%;background:linear-gradient(115deg,#ffffffba,var(--jersey) 38%,#081522);border:1px solid #ffffff9a;border-radius:40% 40% 28% 28%;box-shadow:0 .1em .1em #041508}
+.fo-player .legs{position:absolute;top:60%;left:27%;width:48%;height:37%;background:linear-gradient(90deg,#d6e5ed 0 39%,transparent 40% 59%,#a3b4bd 60%);border-radius:0 0 23% 23%}
+.fo-schematic .fo-runner{left:var(--from);top:50%;animation:fo-runner 1.65s cubic-bezier(.25,.62,.25,1) both}
+.fo-schematic[data-kind=pass] .fo-runner{animation:none;left:var(--to)}
+.fo-schematic .fo-flight{position:absolute;top:50%;left:var(--from);width:calc(1.4 * var(--fo-unit));height:calc(.82 * var(--fo-unit));background:linear-gradient(140deg,#dcb788,#894416 65%,#4c270d);border:1.5px solid #fff1d5;border-radius:70% 26% 70% 26%;box-shadow:0 0 .4em #ffe59a;transform:translate(-50%,-50%) rotate(-15deg);animation:fo-flight 1.55s ease-in-out both}
+.fo-schematic[data-kind=rush] .fo-flight{animation:fo-rush-ball 1.65s cubic-bezier(.25,.62,.25,1) both}
+.fo-schematic .fo-flight:after{content:"";position:absolute;width:42%;height:2px;left:29%;top:42%;background:#fff}
+.fo-schematic .fo-marker{position:absolute;left:var(--to);top:50%;width:calc(2.5 * var(--fo-unit));height:calc(2.5 * var(--fo-unit));transform:translate(-50%,-50%);border:2px solid #fff4c6;border-radius:50%;box-shadow:0 0 .5em var(--offense);animation:fo-arrive .55s 1.4s ease-out 3 both}
+.fo-schematic-note{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:#071826eb;border:1px solid #d7e9f585;padding:.22em .55em;color:#fff;font-size:calc(.75 * var(--fo-unit));font-weight:950;white-space:nowrap;z-index:8}
+.fo-schematic-note b{color:#ffdf8b}
+@keyframes fo-runner{from{left:var(--from)}to{left:var(--to)}}
+@keyframes fo-rush-ball{from{left:var(--from)}to{left:var(--to)}}
+@keyframes fo-flight{0%{left:var(--from);top:50%}50%{top:29%}100%{left:var(--to);top:50%}}
+@keyframes fo-arrive{0%{opacity:0;scale:.6}40%{opacity:1}100%{opacity:0;scale:1.5}}
+@keyframes fo-schematic-fade{0%,86%{opacity:1}100%{opacity:0}}
+.fo-live-insight{position:absolute;z-index:10;left:4%;bottom:4%;max-width:38%;min-width:26%;color:#fff;background:linear-gradient(110deg,var(--grid-dark,#102638),#101b29);border:1px solid #c4d7e16e;border-left:calc(.29 * var(--fo-unit)) solid var(--grid-accent,#f9ce69);border-radius:calc(.2 * var(--fo-unit));padding:calc(.42 * var(--fo-unit)) calc(.6 * var(--fo-unit));box-shadow:0 .2em .7em #081a24a0;animation:fo-insight-enter .35s ease-out both;pointer-events:none}
+.fo-live-insight small{display:block;color:var(--grid-accent,#f9ce69);font-size:calc(.76 * var(--fo-unit));font-weight:950;text-transform:uppercase;letter-spacing:.06em}
+.fo-live-insight strong{display:block;font-size:calc(1.35 * var(--fo-unit));line-height:1.08;font-weight:950;margin:.15em 0}
+.fo-live-insight span{display:block;font-size:calc(.84 * var(--fo-unit));line-height:1.13;font-weight:850}
+@keyframes fo-insight-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#show[data-football-dynamic="1"] .stadium-arena-view .field-popup{border-top:calc(.24 * var(--fo-unit)) solid var(--grid-accent);max-width:36%;width:32%}
+#show[data-football-dynamic="1"] .fp-title{gap:.3em;flex-wrap:wrap}
+#show[data-football-dynamic="1"] .fp-title span{font-size:calc(1.32 * var(--fo-unit));line-height:1.07;white-space:normal}
+#show[data-football-dynamic="1"] .fp-title .fo-gain{color:#ffdf82;font-size:calc(1.05 * var(--fo-unit));font-weight:950}
+#show[data-football-dynamic="1"] .football-leader-card{position:relative;overflow:hidden}
+#show[data-football-dynamic="1"] .football-leader-card:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(120deg,transparent 26%,#fff1 44%,#fff2 50%,transparent 62%);animation:fo-card-swipe 6.5s linear infinite;animation-delay:calc(var(--card-i)*.35s)}
+@keyframes fo-card-swipe{0%,40%{transform:translateX(-110%)}75%,100%{transform:translateX(120%)}}
+#football-audio-unlock{position:absolute;z-index:30;bottom:13%;right:1%;background:#152a40;color:#fff;border:1px solid #aec6d9;border-radius:5px;font-weight:900;padding:.5em .8em;font-size:calc(1.05 * var(--fo-unit))}
+#football-audio-unlock[hidden]{display:none}
+:where(html[data-motion=reduced]) .fo-schematic,:where(html[data-motion=reduced]) .fo-schematic *,:where(html[data-motion=reduced]) .fo-live-insight,:where(html[data-motion=reduced]) .football-leader-card:after{animation:none!important}
+/* The moving illustrative ball replaces the stationary ball only for its brief animation. */
+.field:has(.fo-schematic)>.football-ball{visibility:hidden}
+
+/* V3.29: the field and its grid stay exactly the same size. These are absolute overlays. */
+#show[data-football-dynamic="1"] .fo-redzone-active{pointer-events:none;background:repeating-linear-gradient(135deg,#f0443c24 0 10px,#f0443c08 10px 20px);box-shadow:inset 0 0 0 2px #ffad77b0;animation:fo-redzone-pulse 2.8s ease-in-out infinite}
+#show[data-football-dynamic="1"] .fo-redzone-active b{background:#621e25ed;color:#fff;border-radius:.28em;padding:.22em .4em;font-weight:950;white-space:nowrap;font-size:calc(.85 * var(--fo-unit))}
+.fo-live-insight[data-kind="red-zone"]{--grid-accent:#ffb17e}
+.fo-live-insight[data-kind="drive-tracker"]{--grid-accent:#70e2ff}
+.fo-live-insight[data-kind="scoring-momentum"]{--grid-accent:#ffdc80}
+@keyframes fo-redzone-pulse{0%,100%{box-shadow:inset 0 0 0 2px #ffad7777}50%{box-shadow:inset 0 0 0 3px #ffad77e8,inset 0 0 1.3em #ff694f47}}
+html[data-motion=reduced] .fo-redzone-active{animation:none!important}

@@ -1,3 +1,4 @@
+import {smartFootballScore,readFootballHistory} from "./football-smart.js?v=3.28";
 import {fetchJson,safeLogo,safePhoto,teamCode,competition,ordered,state,record,dayET,etTime} from "./data.js";
 import {windowDates,windowEvents,windowStatus} from "./window.js";
 import {rankedMatches} from "./potential.js";
@@ -26,16 +27,18 @@ const clamp=(n,a=0,b=100)=>Math.max(a,Math.min(b,n));
 const rate=t=>{const m=String(record(t)).match(/^(\d+)-(\d+)(?:-(\d+))?$/);if(!m)return null;const w=+m[1],l=+m[2],tie=+(m[3]||0);return w+l+tie?(w+.5*tie)/(w+l+tie):null};
 const COLLEGE_HOOPS={DUKE:99,UNC:98,UK:98,KU:96,UCONN:96,CONN:96,MICH:90,MSU:90,IND:88,IU:88,UCLA:89,GONZ:88,ZAGA:88,ARK:84,ALA:85,HOU:88,TENN:87,PUR:89,ARIZ:88,AUB:86,FLA:89,LOU:86,ILL:84,BU:82,BAY:82,CREI:79,STJO:83,SJU:83,USC:77,VILL:86};
 function interest(t,l){let k=leagueCode(t.team,l),rank=Number(t.curatedRank?.current);return l==="wnba"?({IND:94,NY:89,NYL:89,LV:90,LVA:90,CHI:86,DAL:86,SEA:80,MIN:83,PHX:82,GS:83,GSV:83,TOR:75,POR:75}[k]??70):l==="nfl"?NFL[k]??67:Math.max((l==="ncaam"?COLLEGE_HOOPS[k]:NCAA[k])??55,rank>=1&&rank<=25?92-rank*.9:0)}
-function footballRank(e,l){
+function footballRank(e,l,events=[],history=[]){
  const c=competition(e),[a,b]=ordered(c),st=state(c);
  if(st==="post")return {event:e,score:null,tier:"Completed",status:"FINAL "+(a.score??"–")+"–"+(b.score??"–"),reason:"Final result",level:"closed"};
  const ra=rate(a),rb=rate(b),known=ra!==null&&rb!==null,va=interest(a,l),vb=interest(b,l),appeal=.72*Math.max(va,vb)+.28*Math.min(va,vb),quality=known?clamp(((ra+rb)/2-.18)/.65*100):50;
  let balance=known?clamp(100-Math.abs(ra-rb)*130):60,reason=known?"Record matchup":"Records unavailable";
  if(st==="in"&&a.score!=null&&b.score!=null){let gap=Math.abs(+a.score-+b.score);if(Number.isFinite(gap)){balance=clamp(100-gap*(Number(c.status?.period)>=(l==="ncaam"?2:4)?4.5:3));reason=gap===0?"Tied game":gap+"-point gap"}}
  const hour=new Date(e.date||c.date).getTime();const h=Number.isFinite(hour)?+new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",hourCycle:"h23"}).format(new Date(hour)):18,time=h>=19&&h<=22?100:h>=12&&h<=18?85:60;
- const score=Math.round(clamp(.58*appeal+.16*quality+.18*balance+.08*time+(st==="in"&&balance>=85?2:0),20,98));
- return {event:e,score,tier:score>=85?"Top priority":score>=70?"High":score>=55?"Good":"Low",level:score>=85?"top":score>=70?"high":score>=55?"good":"low",status:st==="in"?"LIVE "+(a.score??"–")+"–"+(b.score??"–"):etTime(e.date),reason,components:{appeal:Math.round(appeal),quality:Math.round(quality),balance:Math.round(balance),time,recordsKnown:known}}
+ let score=Math.round(clamp(.58*appeal+.16*quality+.18*balance+.08*time+(st==="in"&&balance>=85?2:0),20,98));
+ let components={appeal:Math.round(appeal),quality:Math.round(quality),balance:Math.round(balance),time,recordsKnown:known};
+ if(l==="nfl"||l==="ncaaf"){const smart=smartFootballScore({league:l,event:e,competition:c,teams:[a,b],base:{...components,reason},events,history});score=smart.score;reason=smart.reason;components=smart.components}
+ return {event:e,score,tier:score>=85?"Top priority":score>=70?"High":score>=55?"Good":"Low",level:score>=85?"top":score>=70?"high":score>=55?"good":"low",status:st==="in"?"LIVE "+(a.score??"–")+"–"+(b.score??"–"):etTime(e.date),reason,components}
 }
 // Display dates in Morocco; ESPN queries and the US prime-time ranking stay on Eastern time.
 export const casablancaTime=formatMoroccoTime;
-export function rankLeague(events,l,mode,now=Date.now()){let items=l==="nba"?rankedMatches(events):events.map(e=>footballRank(e,l));return items.map(x=>{const c=competition(x.event),localTime=casablancaTime(x.event.date||c?.date);if(mode==="active")return {...x,localTime,status:windowStatus(x.event,now)||(state(c)==="pre"?localTime:x.status)};if(mode==="results"){const[a,b]=ordered(c);return {...x,localTime,status:"FINAL "+(a.score??"–")+"–"+(b.score??"–"),reason:localTime}}return {...x,localTime,status:localTime}}).sort((a,b)=>mode==="results"?Date.parse(b.event.date)-Date.parse(a.event.date):(b.score??-1)-(a.score??-1)||Date.parse(a.event.date)-Date.parse(b.event.date))}
+export function rankLeague(events,l,mode,now=Date.now()){let items=l==="nba"?rankedMatches(events):events.map(e=>footballRank(e,l,events,["nfl","ncaaf"].includes(l)?readFootballHistory():[]));return items.map(x=>{const c=competition(x.event),localTime=casablancaTime(x.event.date||c?.date);if(mode==="active")return {...x,localTime,status:windowStatus(x.event,now)||(state(c)==="pre"?localTime:x.status)};if(mode==="results"){const[a,b]=ordered(c);return {...x,localTime,status:"FINAL "+(a.score??"–")+"–"+(b.score??"–"),reason:localTime}}return {...x,localTime,status:localTime}}).sort((a,b)=>mode==="results"?Date.parse(b.event.date)-Date.parse(a.event.date):(b.score??-1)-(a.score??-1)||Date.parse(a.event.date)-Date.parse(b.event.date))}
