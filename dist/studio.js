@@ -137,3 +137,6 @@ const countdownTimer=setInterval(updateCountdowns,1000);
 const rankingTimer=setInterval(async()=>{await syncDashboardClock();if(mode==="active"||Date.now()-lastFetch>=120000)refresh({quiet:true})},30000);
 addEventListener("visibilitychange",()=>{if(!document.hidden){updateCountdowns();syncDashboardClock().then(()=>refresh({quiet:true}))}});
 addEventListener("pagehide",()=>{clearInterval(rankingTimer);clearInterval(countdownTimer);audition.stop()});
+
+// Live Manager link carries only selected match identity, no credentials.
+$("live-manager-link").addEventListener("click",()=>{const u=new URL("live-manager.html",location.href);u.searchParams.set("league",league);if(game.value)u.searchParams.set("game",game.value);$("live-manager-link").href=u.href});
