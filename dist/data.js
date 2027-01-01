@@ -9,7 +9,11 @@ export function safePhoto(a){const id=String(a?.id||"");const u=verifiedImage(a?
 export function img(url,cl="",alt=""){return url?'<img class="'+esc(cl)+'" src="'+esc(url)+'" alt="'+esc(alt)+'" onerror="this.style.visibility=\'hidden\'">':""}
 export function color(t,fallback="#28598d"){return /^[0-9a-fA-F]{6}$/.test(t?.color||"")?"#"+t.color:fallback}
 export function pale(c,strength=.12){let a=c.replace("#","");return "#"+[0,2,4].map(i=>Math.round(255+(parseInt(a.slice(i,i+2),16)-255)*strength).toString(16).padStart(2,"0")).join("")}
-export async function fetchJson(url,timeout=15000){let res=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(timeout)});if(!res.ok)throw Error("Provider HTTP "+res.status);return res.json()}
+export async function fetchJson(url,timeout=15000){
+ const controller=new AbortController();let timer;
+ try{return await Promise.race([(async()=>{const res=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store",signal:controller.signal});if(!res.ok)throw Error("Provider HTTP "+res.status);return await res.json()})(),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error("Provider request timed out"))},timeout)})])}
+ finally{clearTimeout(timer)}
+}
 export const loadBoard=date=>fetchJson(BASE+"/scoreboard?dates="+encodeURIComponent(date.replace(/-/g,""))+"&limit=100");
 export const loadSummary=id=>fetchJson(BASE+"/summary?event="+encodeURIComponent(id),9000);
 export function competition(e){return e?.competitions?.[0]||e?.header?.competitions?.[0]}

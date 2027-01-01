@@ -1,3 +1,4 @@
+import {GapRecovery,FeedPoll,comparePosition,playAfterRecovery} from './broadcast-recovery.js?v=3.38';
 import {nbaDynamicDemo} from './nba-demo.js?v=3.30';
 import {clutchState,shotReport,momentumState,selectNbaReplay,NbaMilestoneTracker} from './nba-dynamic.js?v=3.30';
 import {matchupPregameScenes,driveTracker,redZoneState} from './match-editorial.js?v=3.29';
@@ -12,8 +13,8 @@ import {classifyEvent,NotificationTracker} from './event-notifications.js?v=3.30
 import {initBroadcastMotion,reducedMotion} from './broadcast-motion.js?v=3.9';
 import {breakLeaders,breakFeature,breakReason,breakLayout} from './break-show.js?v=3.5';
 import {pregamePreset,normalizePresentation,tickerVisibility} from './pregame-presentation.js?v=3.6';
-import {competition,ordered,state,record,esc as htmlEscape,img,color,dayET,fetchJson,statsFor,listRows} from './data.js';
-import {leagueKey,leagueInfo,isBasketball,leagueLogo,leaguePhoto,leagueCode,loadLeagueBoard,loadLeagueSummary} from './leagues.js?v=3.28';
+import {competition,ordered,state,record,esc as htmlEscape,img,color,dayET,fetchJson,statsFor,listRows} from './data.js?v=3.38';
+import {leagueKey,leagueInfo,isBasketball,leagueLogo,leaguePhoto,leagueCode,loadLeagueBoard,loadLeagueSummary} from './leagues.js?v=3.38';
 import {footballPlays,footballLeaders,footballMetrics,footballGroups,driveSituation,scoringEvents} from './football-data.js';
 import {liveFootballView,playKey,compareCompetitions,comparePlays} from './football-feed.js';
 import {nextCameraPreset} from './football-camera.js?v=3.3';
@@ -49,7 +50,7 @@ const feedInfo=l=>extraLeagues[l]||leagueInfo(l);
 function safeExtraLogo(t){for(const raw of [t?.logo,...array(t?.logos).map(x=>x.href)])try{const u=new URL(raw);if(u.protocol==='https:'&&u.hostname==='a.espncdn.com'&&/^\/i\/teamlogos\/[a-z-]+\/500(?:-dark)?\/(?:scoreboard\/)?[a-z0-9]+\.png$/i.test(u.pathname))return u.origin+u.pathname}catch{}return ''}
 const audio=createAudioPlayer({settings:audioSettings(q),preview,sport:football?'football':'basketball',onBlocked:()=>audioButton.hidden=false,onReady:()=>audioButton.hidden=true});
 audioButton.onclick=()=>audio.unlock();
-const api='https://site.api.espn.com/apis/site/v2/sports/', interval=Math.max(3,Number(q.get('interval')||5)), MAX_NEWS=16;
+const api='https://site.api.espn.com/apis/site/v2/sports/', interval=Math.max(3,Number(q.get('interval'))||5), MAX_NEWS=16;
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x)), num=x=>{const v=Number(String(x??'').replace('%',''));return String(x??'').trim()!==''&&Number.isFinite(v)?v:null};
 function status(){return statusPhase(c,latest,league)}
 function clock(){const x=c?.status;return x?.displayClock||'—'}
@@ -116,7 +117,7 @@ function allScoring(){return football?scoringEvents(d):plays.filter(p=>p.scoring
 function resultHero(){const final=phase==='final',scoreA=num(a.score),scoreB=num(b.score),winner=scoreA===null||scoreB===null||scoreA===scoreB?null:scoreA>scoreB?a:b;const label=final?(winner?name(winner)+' win':scoreA===scoreB&&scoreA!==null?'Final · tie game':'Final score'):'Halftime report';return '<article class="panel report-hero"><div class="report-title"><small>'+esc(final?'FINAL RESULT':'END OF FIRST HALF')+'</small><h2>'+esc(label)+'</h2></div><div class="report-score"><div>'+logo(team(a))+'<strong>'+esc(a.score??'—')+'</strong><b>'+esc(name(a))+'</b></div><span>–</span><div>'+logo(team(b))+'<strong>'+esc(b.score??'—')+'</strong><b>'+esc(name(b))+'</b></div></div><div class="report-bottom">'+quarters()+'<p>'+esc(final?'Game complete · final reported statistics':'Second-half game coverage resumes automatically when reported by the feed')+'</p></div></article>'}
 function gameStory(){const m=metrics();return m.length?'<div class="story-metrics">'+m.slice(0,8).map(r=>{const x=num(r.a),y=num(r.b);return '<div class="story-metric"><small>'+esc(r.label)+'</small><div><strong>'+esc(r.a)+'</strong><span>'+esc(x!==null&&y!==null&&x!==y?'vs':'—')+'</span><strong>'+esc(r.b)+'</strong></div></div>'}).join('')+'</div>':noData('Team statistics pending')}
 const fieldDelay=normalizeFieldDelay(q.get('fieldDelay'),football?10:0);
-const fieldBuffer=new FieldBuffer(fieldDelay,true);let replayCheckpoints=[],displayView=null,scoringBadge=null,lastCheckpointFingerprint='';let atmosphereIndex=0,fieldCurrent=null,popupUntil=0,fieldInitialized=false,fieldHistoryPrimed=false,fieldNewest=null,fieldLastKey='',leagueLeaders=[],tickerDirty=true;
+const fieldBuffer=new FieldBuffer(fieldDelay,true);const gapRecovery=new GapRecovery();let recoveryFloor=null,recoveryNotice=false;let replayCheckpoints=[],displayView=null,scoringBadge=null,lastCheckpointFingerprint='';let atmosphereIndex=0,fieldCurrent=null,popupUntil=0,fieldInitialized=false,fieldHistoryPrimed=false,fieldNewest=null,fieldLastKey='',leagueLeaders=[],tickerDirty=true;
 const fieldPlay=()=>fieldCurrent?.play||null, fieldSit=()=>fieldCurrent?.sit||null;
 const captureView=()=>({c,d,plays,latest,sit});
 function restoreView(v){if(!v)return;({c,d,plays,latest,sit}=v);[a,b]=ordered(c)}
@@ -144,7 +145,7 @@ function syncField(){
  // When the first full summary follows a board-only fetch, historical plays
  // seed the queue instead of replaying the entire first quarter.
  const anchor=keys.findIndex(x=>x.key===playKey(fieldNewest));
- const fresh=keys.filter((x,i)=>!fieldBuffer.seen.has(x.key)&&(anchor>=0?i>anchor:!fieldNewest||comparePlays(x.p,fieldNewest)>0));
+ const fresh=keys.filter((x,i)=>!fieldBuffer.seen.has(x.key)&&(anchor>=0?i>anchor:!fieldNewest||comparePlays(x.p,fieldNewest)>0)&&playAfterRecovery(x.p,recoveryFloor));
  let prior=previous;fieldBuffer.ingest(fresh.map(x=>{const f=fieldSnapshot(x.p,x.i,now,prior);prior=f.view||prior;return f}),now);
  for(const x of keys)fieldBuffer.seen.add(x.key);
  if(fresh.length)fieldNewest=fresh.at(-1).p;
@@ -153,12 +154,22 @@ function syncField(){
  const pair=playScore(latest)||competitionScore(snap.view?.c),official=competitionScore(c);
  const aligned=!latest?state(c)==='pre':equalScore(pair,official);
  const complete=state(c)==='post'&&state(competition(summary))==='post';
- if(aligned||complete){
+ const reachable=snap.key===fieldCurrent?.key||fieldBuffer.queue.some(x=>x.key===snap.key);
+ if((aligned||complete)&&reachable&&(!recoveryFloor||comparePosition(c,recoveryFloor)>=0)){
+   gapRecovery.clear();
    const sp=(football?footballPlays(summary):array(summary.plays)).at(-1);
    const statsSafe=summarySafeForPlay(summary,sp,plays)||state(c)==='pre'||complete;
    const view={...captureView(),d:replayData(statsSafe?summary:snap.view?.d||metadataOnly(summary),c,plays,sit)};
    const fingerprint=JSON.stringify([snap.key,c.status,official,view.d.boxscore,view.d.leaders,latest?.text,sit]);
    if(lastCheckpointFingerprint!==fingerprint){lastCheckpointFingerprint=fingerprint;replayCheckpoints.push({anchor:snap.key,releaseAt:now+fieldBuffer.delay,fingerprint,view,snap});if(replayCheckpoints.length>250)replayCheckpoints.shift()}
+ }else if(!sample&&official&&(!recoveryFloor||comparePosition(c,recoveryFloor)>=0)){
+   // The scoreboard may advance without matching play data (including a
+   // board-only feed or final with missing summary). Preserve the selected
+   // delay and allow the verified official score through after a short grace.
+   const statsSafe=equalScore(competitionScore(competition(summary)),official)&&comparePosition(competition(summary),c)>=0;
+   const view={...captureView(),sit:null,d:replayData(statsSafe?summary:metadataOnly(summary),c,plays,null)};
+   const fingerprint=JSON.stringify([snap.key,c.status,official]);
+   gapRecovery.observe({fingerprint,view,snap:{...snap,sit:null,drive:null,view},keys},now,fieldBuffer.delay);
  }
 }
 function releaseField(next,now=Date.now()){
@@ -167,11 +178,22 @@ function releaseField(next,now=Date.now()){
  if(next.view){displayView=next.view;restoreView(displayView);presentView();if(phase==='live'&&activeScene().id==='field')animateField()}
 }
 function releaseCheckpoint(now){
- const check=replayCheckpoints.findLast(x=>readyCheckpoint(x,fieldCurrent,now,fieldBuffer.readyAt));if(!check)return false;
+ const check=replayCheckpoints.slice().reverse().find(x=>readyCheckpoint(x,fieldCurrent,now,fieldBuffer.readyAt)&&(!recoveryFloor||comparePosition(x.view.c,recoveryFloor)>=0));if(!check)return false;
+ recoveryNotice=false;recoveryFloor=null;
  replayCheckpoints=replayCheckpoints.filter(x=>x.releaseAt>check.releaseAt);
  displayView=check.view;restoreView(displayView);
  fieldCurrent={...check.snap,view:displayView,received:fieldCurrent.received};
  fieldBuffer.current=fieldCurrent;presentView();return true;
+}
+function releaseRecovery(now){
+ if(sample)return false;
+ const next=gapRecovery.take(now,fieldBuffer,displayView?.c);if(!next)return false;
+ recoveryFloor=next.view.c;recoveryNotice=true;
+ displayView=next.view;fieldCurrent=fieldBuffer.reset(next.keys,next.snap,now);
+ fieldNewest=next.view.latest;replayCheckpoints=[];lastCheckpointFingerprint='';
+ popupUntil=0;schematicUntil=0;scoringBadge=null;lastPlayKey=playKey(next.view.latest);
+ clearNotifications();hideFootballFeature();restoreView(displayView);presentView();
+ return true;
 }
 function posForPlay(){if(football)return fieldSit()?.position;const shot=fieldCurrent?.shots?.at(-1);if(!shot)return null;return String(shot.team?.id)===String(team(a).id)?shot.coordinate.y:100-shot.coordinate.y}
 function eventPopup(){
@@ -569,18 +591,19 @@ function renderTop(){
  const html=scorebox(a,0)+'<div class="clock-area"><small><i class="live-dot"></i>'+esc(info.label+' · '+(sample==='dynamic'?'SIMULATED DEMO':sample?'DEMO':phase==='live'||phase==='timeout'?'LIVE':phase==='pre'?'PREGAME':'GAME REPORT'))+'</small><strong id="clock-value">'+esc(k)+'</strong><span>'+esc(sub)+(phase==='live'&&football&&sit?.distance!=null&&sit.distance<=20?' · RED ZONE':'')+'</span></div>'+scorebox(b,1);
  const tmp=document.createElement('template');tmp.innerHTML=html;
  if(top.children.length!==3){top.innerHTML=html;paintClock(top.querySelector('#clock-value'),k);return}
- [...tmp.content.children].forEach((n,i)=>{const old=top.children[i];if(old.outerHTML!==n.outerHTML){if(i===1){for(let j=0;j<3;j++)if(old.children[j]?.innerHTML!==n.children[j]?.innerHTML)old.children[j].innerHTML=n.children[j].innerHTML}else {const prev=old.querySelector('.score')?.textContent,next=n.querySelector('.score')?.textContent;old.replaceWith(n);if(prev!==next&&num(prev)!==null&&num(next)!==null&&!reducedMotion()){n.querySelector(':scope > .logo-wrap')?.animate([{transform:'scale(1) translateY(0)'},{transform:'scale(1.14) translateY(-5px)',offset:.32},{transform:'scale(.97) translateY(2px)',offset:.65},{transform:'scale(1) translateY(0)'}],{duration:660,easing:'ease-out'});n.querySelector('.score')?.animate([{color:'#fff'},{color:'#ffe195',offset:.3},{color:'#fff'}],{duration:780,easing:'ease-out'})}}}});paintClock(top.querySelector('#clock-value'),k)
+ [...tmp.content.children].forEach((n,i)=>{const old=top.children[i];if(old.outerHTML!==n.outerHTML){if(i===1){for(let j=0;j<3;j++)if(old.children[j]&&n.children[j]&&old.children[j].innerHTML!==n.children[j].innerHTML)old.children[j].innerHTML=n.children[j].innerHTML}else {const prev=old.querySelector('.score')?.textContent,next=n.querySelector('.score')?.textContent;old.replaceWith(n);if(prev!==next&&num(prev)!==null&&num(next)!==null&&!reducedMotion()){n.querySelector(':scope > .logo-wrap')?.animate([{transform:'scale(1) translateY(0)'},{transform:'scale(1.14) translateY(-5px)',offset:.32},{transform:'scale(.97) translateY(2px)',offset:.65},{transform:'scale(1) translateY(0)'}],{duration:660,easing:'ease-out'});n.querySelector('.score')?.animate([{color:'#fff'},{color:'#ffe195',offset:.3},{color:'#fff'}],{duration:780,easing:'ease-out'})}}}});paintClock(top.querySelector('#clock-value'),k)
 }
 function coverageNotice(){
  const credit=venuePhoto?' · Venue: '+htmlEscape(venuePhoto.author)+' ('+htmlEscape(venuePhoto.license)+', Commons)':'';
- return '<span class="scene-source">Sports data'+credit+'</span>'+(!sample&&feedError?'<span class="scene-feed-warning">FEED ISSUE · LAST RECEIVED DATA</span>':'');
+ return '<span class="scene-source">Sports data'+credit+'</span>'+(!sample&&feedError?'<span class="scene-feed-warning">FEED RETRYING · LAST RECEIVED DATA</span>':'')+(!sample&&recoveryNotice?'<span class="scene-feed-warning">PLAY-BY-PLAY DELAYED · REPORTED SCORE</span>':'');
 }
 function renderCoverageNotice(){
  const notice=stage.querySelector('.scene-coverage');if(notice){const html=coverageNotice();if(notice.innerHTML!==html)notice.innerHTML=html}
 }
 
 function activeScene(){return sceneList[sceneIndex%Math.max(1,sceneList.length)]||{id:'matchup',...desc.matchup}}
-function renderScene(fresh=false){if(!a||!b)return;const s=activeScene();if(fresh){sceneStarted=Date.now();variant++;pickVenue();const visual=visualStyle(matchSceneKey(),s.id,preCycle,variant);show.dataset.visual=String(visual.look);show.style.setProperty('--scene-speed',visual.duration+'s');show.style.setProperty('--scene-angle',visual.angle+'deg');sceneDuration=(phase==='live'&&s.id==='field'||phase==='final'&&s.id==='finaldesk'&&q.get('recap')!=='1')?Infinity:s.id==='nbaReplay'?4700:phase==='timeout'?(s.id==='timeout'?11000:10000):phase==='pre'?pregameDuration(s.id,matchSceneKey(),preCycle):17000}show.dataset.camera=cameraAngle();show.dataset.look=s.look;show.dataset.variant=String((variant+Number(show.dataset.skin||0))%6);const cl=s.layout+(football&&s.id==='field'&&Number(show.dataset.skin||0)%3===2?' alt':'');applyPregamePresentation(s,fresh);show.dataset.scene=s.id;show.dataset.breakLayout=phase==='timeout'&&s.id==='timeout'?breakLayout(matchSceneKey(),Math.max(0,breakOrdinal-1)+preCycle):'';show.dataset.ticker=tickerVisibility(phase,s.id,q.get('ticker')!=='0');const mark=brand();const label=sample?'<span class="demo-label">'+(sample==='dynamic'?'SIMULATED DEMO • NOT LIVE':'DEMO • NOT LIVE')+'</span>':'';const html='<div class="scene"><div class="scene-head"><div><h1>'+esc(s.title)+'</h1><div class="sub">'+esc(phase==='timeout'?breakReason(c,latest).toUpperCase()+' · '+s.sub+' · PLAY-BY-PLAY RESUMES AUTOMATICALLY':s.sub)+'</div></div><div class="scene-brand">'+label+mark+'<div class="scene-coverage">'+coverageNotice()+'</div></div></div><div class="scene-content '+cl+'">'+s.make()+'</div></div>';if(fresh||lastSceneKey!==s.id||!stage.firstElementChild?.classList.contains('scene')){stage.innerHTML=html;lastSceneKey=s.id}else {const freshNode=document.createElement('div');freshNode.innerHTML=html;const newContent=freshNode.querySelector('.scene-content'),oldContent=stage.querySelector('.scene-content'),nh=freshNode.querySelector('.scene-head'),oh=stage.querySelector('.scene-head');if(nh&&oh&&nh.innerHTML!==oh.innerHTML)oh.innerHTML=nh.innerHTML;if(oldContent&&oldContent.innerHTML!==newContent.innerHTML){if(s.id==='field'){patchField(oldContent,newContent)}else{oldContent.innerHTML=newContent.innerHTML;oldContent.className=newContent.className}}}if(!football&&s.id==='field'){const court=stage.querySelector('.court-model');refreshCourt(court,courtModel());renderCourtCamera(court)}else if(nbaDynamic&&['nbaReplay','nbaShotChart'].includes(s.id)){refreshCourt(stage.querySelector('.court-model'),nbaBreakModel(s.id==='nbaReplay'))}renderTop();renderCoverageNotice();renderTicker(false)}
+function renderScene(fresh=false){try{return renderSceneInternal(fresh)}catch(e){if(fresh)throw e;console.warn('Scene patch failed; rebuilding:',e);return renderSceneInternal(true)}}
+function renderSceneInternal(fresh=false){if(!a||!b)return;const s=activeScene();if(fresh){sceneStarted=Date.now();variant++;pickVenue();const visual=visualStyle(matchSceneKey(),s.id,preCycle,variant);show.dataset.visual=String(visual.look);show.style.setProperty('--scene-speed',visual.duration+'s');show.style.setProperty('--scene-angle',visual.angle+'deg');sceneDuration=(phase==='live'&&s.id==='field'||phase==='final'&&s.id==='finaldesk'&&q.get('recap')!=='1')?Infinity:s.id==='nbaReplay'?4700:phase==='timeout'?(s.id==='timeout'?11000:10000):phase==='pre'?pregameDuration(s.id,matchSceneKey(),preCycle):17000}show.dataset.camera=cameraAngle();show.dataset.look=s.look;show.dataset.variant=String((variant+Number(show.dataset.skin||0))%6);const cl=s.layout+(football&&s.id==='field'&&Number(show.dataset.skin||0)%3===2?' alt':'');applyPregamePresentation(s,fresh);show.dataset.scene=s.id;show.dataset.breakLayout=phase==='timeout'&&s.id==='timeout'?breakLayout(matchSceneKey(),Math.max(0,breakOrdinal-1)+preCycle):'';show.dataset.ticker=tickerVisibility(phase,s.id,q.get('ticker')!=='0');const mark=brand();const label=sample?'<span class="demo-label">'+(sample==='dynamic'?'SIMULATED DEMO • NOT LIVE':'DEMO • NOT LIVE')+'</span>':'';const html='<div class="scene"><div class="scene-head"><div><h1>'+esc(s.title)+'</h1><div class="sub">'+esc(phase==='timeout'?breakReason(c,latest).toUpperCase()+' · '+s.sub+' · PLAY-BY-PLAY RESUMES AUTOMATICALLY':s.sub)+'</div></div><div class="scene-brand">'+label+mark+'<div class="scene-coverage">'+coverageNotice()+'</div></div></div><div class="scene-content '+cl+'">'+s.make()+'</div></div>';if(fresh||lastSceneKey!==s.id||!stage.firstElementChild?.classList.contains('scene')){stage.innerHTML=html;lastSceneKey=s.id}else {const freshNode=document.createElement('div');freshNode.innerHTML=html;const newContent=freshNode.querySelector('.scene-content'),oldContent=stage.querySelector('.scene-content'),nh=freshNode.querySelector('.scene-head'),oh=stage.querySelector('.scene-head');if(nh&&oh&&nh.innerHTML!==oh.innerHTML)oh.innerHTML=nh.innerHTML;if(oldContent&&oldContent.innerHTML!==newContent.innerHTML){if(s.id==='field'){patchField(oldContent,newContent)}else{oldContent.innerHTML=newContent.innerHTML;oldContent.className=newContent.className}}}if(!football&&s.id==='field'){const court=stage.querySelector('.court-model');refreshCourt(court,courtModel());renderCourtCamera(court)}else if(nbaDynamic&&['nbaReplay','nbaShotChart'].includes(s.id)){refreshCourt(stage.querySelector('.court-model'),nbaBreakModel(s.id==='nbaReplay'))}renderTop();renderCoverageNotice();renderTicker(false)}
 function patchField(oldContent,newContent){
  const old=oldContent.querySelector('.field-panel'),fresh=newContent.querySelector('.field-panel');
  if(!old||!fresh){oldContent.innerHTML=newContent.innerHTML;return}
@@ -706,7 +729,7 @@ function applyData(){const priorDisplayed=displayView;if(football){const v=liveF
  if(!displayView)displayView=priorDisplayed||captureView();
  restoreView(displayView);
  const next=fieldBuffer.take(Date.now());if(next){releaseField(next);return}
- if(releaseCheckpoint(Date.now()))return;
+ if(releaseCheckpoint(Date.now())||releaseRecovery(Date.now()))return;
  presentView();
 }
 function presentView(){const oldPhase=phase,oldKey=lastPlayKey,oldScore=lastScore;phase=status();lastPlayKey=playKey(latest);lastScore=String(a.score)+'-'+String(b.score);const fp=JSON.stringify([phase,c.status,lastScore,lastPlayKey,latest?.text,sit?.position,sit?.down,d.boxscore?.teams,d.leaders]);if(fp!==renderFingerprint){lastChange=Date.now();renderFingerprint=fp}
@@ -739,8 +762,31 @@ function tickerFrame(now){
   }
  }tickerLast=now;requestAnimationFrame(tickerFrame)
 }
-async function getBoard(){if(boardBusy||!game)return;boardBusy=true;try{const date=q.get('date')||dayET();board=await loadLeagueBoard(date,league);const e=array(board.events).find(e=>String(e.id)===String(game));if(e){event=e;lastChecked=Date.now();feedError='';applyData()}}catch(e){console.warn('Scoreboard update:',e?.message||e);feedError='Scoreboard feed unavailable';if(active)renderCoverageNotice()}finally{boardBusy=false;setTimeout(getBoard,(phase==='live'||phase==='timeout')?Math.max(3000,(interval===5?3:interval)*1000):phase==='final'?30000:10000)}}
-async function getSummary(){if(summaryBusy||!game)return;summaryBusy=true;try{summary=await loadLeagueSummary(game,league);lastChecked=Date.now();feedError='';applyData()}catch(e){console.warn('Summary update:',e?.message||e);feedError='Summary feed unavailable';if(active)renderCoverageNotice();else stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Waiting for game data. Retrying automatically.</p></div>'}finally{summaryBusy=false;setTimeout(getSummary,(phase==='live'||phase==='timeout')?Math.max(5000,interval*1000):phase==='final'?30000:10000)}}
+const feedFailures={board:false,summary:false};
+function feedHealth(kind,error){
+ feedFailures[kind]=!!error;feedError=Object.values(feedFailures).some(Boolean)?'Feed retrying':'';
+ if(error)console.warn(kind+' update:',error?.message||error);
+ if(active)try{renderCoverageNotice()}catch(e){console.warn('Coverage notice:',e)}
+ else if(error&&!competition(summary)&&!competition(event))stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Waiting for game data. Retrying automatically.</p></div>';
+}
+function feedInterval(kind){
+ const live=phase==='live'||phase==='timeout'||phase==='half';
+ return live?(kind==='board'?Math.max(3000,(interval===5?3:interval)*1000):Math.max(5000,interval*1000)):phase==='final'?30000:10000;
+}
+const boardPoll=new FeedPoll({load:()=>loadLeagueBoard(q.get('date')||dayET(),league),accept:value=>{
+ const e=array(value?.events).find(e=>String(e.id)===String(game));if(!competition(e))throw Error('Selected game not in scoreboard');
+ board=value;event=e;lastChecked=Date.now();applyData();feedHealth('board',null);
+},fail:e=>feedHealth('board',e),interval:()=>feedInterval('board')});
+const summaryPoll=new FeedPoll({load:()=>loadLeagueSummary(game,league),accept:value=>{
+ if(!competition(value))throw Error('Incomplete game summary');
+ summary=value;lastChecked=Date.now();applyData();feedHealth('summary',null);
+},fail:e=>feedHealth('summary',e),interval:()=>feedInterval('summary')});
+function getBoard(){return boardPoll.start()}
+function getSummary(){return summaryPoll.start()}
+function resumeFeeds(){if(sample||!game)return;boardPoll.wake();summaryPoll.wake()}
+addEventListener('online',resumeFeeds);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeFeeds()});
+addEventListener('pageshow',e=>{if(e.persisted)resumeFeeds()});
 async function refreshAround(){if(tickLoading||sample)return;tickLoading=true;let changed=false;try{
  const ls=['nba','wnba','nfl','ncaaf','ncaam',...Object.keys(extraLeagues)],scores=await Promise.allSettled(ls.map(async l=>({league:l,board:extraLeagues[l]||(l==='ncaam'&&league!=='ncaam')?await fetchJson(api+feedInfo(l).path+'/scoreboard?dates='+dayET().replaceAll('-','')+'&limit=50',10000):await loadLeagueBoard(dayET(),l)})));
  // Preserve last good results per league during partial failures.
@@ -777,7 +823,7 @@ async function init(){if(sample){if(football)demoFootball();else if(league==='nc
  setTimeout(()=>demoPlay('demo-penalty','Penalty','Penalty, no play',10,18,'6:58',0),8500);
  setTimeout(()=>{const co=competition(summary),[away,home]=ordered(co);const prior=summary.plays.at(-1);const p={...prior,id:'demo-td',type:{text:'Rushing Touchdown'},text:'Demo: 18-yard rushing touchdown.',clock:{displayValue:'6:42'},scoringPlay:true,scoreValue:6,statYardage:18,start:{team:{id:away.team.id},yardLineText:home.team.abbreviation+' 18'},end:{team:{id:away.team.id},yardsToEndzone:0},participants:[{athlete:{id:'demo-'+away.team.id+'-RB'}}],awayScore:Number(away.score)+6,homeScore:Number(home.score)};away.score=String(p.awayScore);co.status={...co.status,displayClock:p.clock.displayValue};co.situation={lastPlay:p,possession:away.team.id,yardsToEndzone:0};summary.plays=[...summary.plays,p];summary.drives.current.plays=summary.plays;lastChecked=Date.now();applyData()},15500)}try{const sb=await fetch('samples/scoreboard.json').then(r=>r.json());leagueScores=array(sb.events).map(event=>({event,league:'nba'}));if(active){refreshSceneList();renderTicker(true)}}catch{}}else if(game){syncBroadcastClock();getBoard();getSummary();refreshAround();refreshStandings();refreshLeagueLeaders()}else stage.innerHTML='<div class="loading-card"><b>FLAGGED <em>OUT</em></b><p>Select a match in the control room first.</p></div>';if(!preview&&!sample)audio.start()}
 setInterval(()=>{if(!sample&&game&&(!phase||phase==='pre'))syncBroadcastClock()},30000);
-setInterval(()=>{if(!active)return;if(phase==='pre'){const el=document.querySelector('#clock-value');paintClock(el,countdown())}const now=Date.now(),next=fieldBuffer.take(now);if(next)releaseField(next,now);releaseCheckpoint(now);if(scoringBadge&&now>=scoringBadge.until){scoringBadge=null;top.querySelectorAll('.score-event-badge').forEach(el=>el.remove())}if(now>popupUntil){stage.querySelector('.field-popup')?.remove()}if(nbaDynamic&&now>=nbaInsightUntil)stage.querySelector('.nba-dynamic-insight')?.remove();if(footballDynamic&&now>schematicUntil)stage.querySelector('.field .fo-schematic')?.remove();if(Number.isFinite(sceneDuration)&&now-sceneStarted>=sceneDuration)rotateScene();const p=document.querySelector('#scene-progress');if(p)p.style.width=Number.isFinite(sceneDuration)?lim((now-sceneStarted)/sceneDuration*100,0,100)+'%':'100%'},500);setInterval(()=>{if(active&&phase==='live'){atmosphereIndex++;show.dataset.atmosphere=String(atmosphereIndex%4);pickVenue()}},65000);setInterval(()=>{if(active&&phase==='live'&&activeScene().id==='field'){sideMode++;renderScene(false)}},23000);
+setInterval(()=>{if(!active)return;if(phase==='pre'){const el=document.querySelector('#clock-value');paintClock(el,countdown())}const now=Date.now(),next=fieldBuffer.take(now);if(next)releaseField(next,now);if(!releaseCheckpoint(now))releaseRecovery(now);if(scoringBadge&&now>=scoringBadge.until){scoringBadge=null;top.querySelectorAll('.score-event-badge').forEach(el=>el.remove())}if(now>popupUntil){stage.querySelector('.field-popup')?.remove()}if(nbaDynamic&&now>=nbaInsightUntil)stage.querySelector('.nba-dynamic-insight')?.remove();if(footballDynamic&&now>schematicUntil)stage.querySelector('.field .fo-schematic')?.remove();if(Number.isFinite(sceneDuration)&&now-sceneStarted>=sceneDuration)rotateScene();const p=document.querySelector('#scene-progress');if(p)p.style.width=Number.isFinite(sceneDuration)?lim((now-sceneStarted)/sceneDuration*100,0,100)+'%':'100%'},500);setInterval(()=>{if(active&&phase==='live'){atmosphereIndex++;show.dataset.atmosphere=String(atmosphereIndex%4);pickVenue()}},65000);setInterval(()=>{if(active&&phase==='live'&&activeScene().id==='field'){sideMode++;renderScene(false)}},23000);
 setInterval(()=>{if(!nbaDynamic||!active||phase!=='live'||activeScene().id!=='field'||!alertEl.hidden||courtCameraAnimation||Date.now()<popupUntil)return;nbaInsightIndex++;nbaInsightUntil=Date.now()+5000;renderScene(false)},12000);
 setInterval(()=>{if(!footballDynamic||!active||phase!=='live'||activeScene().id!=='field'||featureKey||Date.now()<popupUntil||!alertEl.hidden)return;insightIndex++;renderScene(false)},6500);
 setInterval(()=>{if(!footballDynamic||!active||phase!=='live'||activeScene().id!=='field'||featureKey||Date.now()<popupUntil||cameraAngles.includes(q.get('camera'))||reducedMotion()||animation?.playState==='running')return;cameraIndex++;show.dataset.camera=cameraAngle();renderScene(false)},15000);

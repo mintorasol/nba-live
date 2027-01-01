@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "node scripts/unpack-assets.mjs",
+  "buildCommand": "",
   "installCommand": "",
   "outputDirectory": "dist",
   "cleanUrls": false

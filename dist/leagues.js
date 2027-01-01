@@ -1,5 +1,5 @@
 import {smartFootballScore,readFootballHistory} from "./football-smart.js?v=3.28";
-import {fetchJson,safeLogo,safePhoto,teamCode,competition,ordered,state,record,dayET,etTime} from "./data.js";
+import {fetchJson,safeLogo,safePhoto,teamCode,competition,ordered,state,record,dayET,etTime} from "./data.js?v=3.38";
 import {windowDates,windowEvents,windowStatus} from "./window.js";
 import {rankedMatches} from "./potential.js";
 import {formatMoroccoTime} from "./dashboard-clock.js?v=2.6";
