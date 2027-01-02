@@ -1,8 +1,7 @@
-// Pregame NBA broadcasts only show editorial subjects specific to this matchup.
-// Generic league history, headlines, standings pages and unrelated games belong outside the pregame carousel.
+// V3.39: restore the full pregame editorial carousel for NBA, as for other leagues.
+// The scene builder includes only subjects for which reported data is available.
 export function matchupPregameScenes(scenes,league){
- if(league!=='nba')return scenes;
- return scenes.filter(s=>!(/^(league-leader-|standing-|standings-|playoff-)/.test(s.id)||['headlines','around-pre','around','playoffs'].includes(s.id)));
+ return scenes;
 }
 const number=v=>v!==undefined&&v!==null&&String(v).trim()!==''&&Number.isFinite(Number(v))?Number(v):null;
 const id=v=>String(v?.id??v??'');

@@ -1,7 +1,7 @@
 import {GapRecovery,FeedPoll,comparePosition,playAfterRecovery} from './broadcast-recovery.js?v=3.38';
 import {nbaDynamicDemo} from './nba-demo.js?v=3.30';
 import {clutchState,shotReport,momentumState,selectNbaReplay,NbaMilestoneTracker} from './nba-dynamic.js?v=3.30';
-import {matchupPregameScenes,driveTracker,redZoneState} from './match-editorial.js?v=3.29';
+import {matchupPregameScenes,driveTracker,redZoneState} from './match-editorial.js?v=3.39';
 import {schematicPlay,footballSituationEvent,footballComment,FootballMilestones,createFootballAudio} from './football-dynamic.js?v=3.28';
 import {periodLabel,regulationPeriods,periodName} from './basketball-rules.js';
 import {wnbaVenueProfile} from './wnba-venues.js';
@@ -435,7 +435,7 @@ function leaderCard(entry,title,rank,x){
  const ath=entry.athlete||{},t=entry.team||x?.team||ath.team||{},tc=color(t,'#25759c');
  return '<article class="panel league-leader-card" style="--tc:'+tc+'"><div class="leader-rank"><span>#'+rank+'</span>'+logo(t)+'<small>'+esc(t.abbreviation||t.displayName||'')+'</small></div><div class="league-leader-photo">'+photo(ath)+'</div><div class="league-leader-caption"><small>'+esc(title)+'</small><h2>'+esc(ath.displayName||ath.fullName||ath.shortName||'Player')+'</h2><b>'+esc(entry.displayValue??entry.value??'—')+'</b><p>'+esc(entry.summary||'')+'</p></div></article>'
 }
-function globalLeaderScenes(){return leagueLeaders.filter(z=>z.rows.length).map((z,i)=>({id:'league-leader-'+i,title:z.title+' leaders',sub:info.label+' · League-wide season leaders',look:'focus',layout:'leaders league-leaders-layout league-leaders-count-'+Math.min(3,z.rows.length),make:()=>z.rows.slice(0,3).map((x,j)=>leaderCard(x,z.title,j+1)).join('')}))}
+function globalLeaderScenes(){return leagueLeaders.filter(z=>z.rows.length).map((z,i)=>({id:'league-leader-'+i,title:z.title+' leaders',sub:info.label+(league==='nba'?' · Reported league leaders':' · League-wide season leaders'),look:'focus',layout:'leaders league-leaders-layout league-leaders-count-'+Math.min(3,z.rows.length),make:()=>z.rows.slice(0,3).map((x,j)=>leaderCard(x,z.title,j+1)).join('')}))}
 function metricLeaderScenes(){
  return matchupCategories().flatMap((title,i)=>{
  const choices=[a,b].flatMap(x=>{const z=seasonLeader(x,title);return z?[{...z.entry,team:team(x)}]:[]});return choices.length?[{id:'game-category-'+i,title:title+' leaders',sub:phase==='pre'?'Season statistics · reported team leaders':'Current game · reported team leaders',look:'focus',layout:'duel spotlight-layout',make:()=>matchupPlayer(a,title)+matchupPlayer(b,title)}]:[]
@@ -529,8 +529,8 @@ function additionalPreScenes(){
  const out=metricGroups(seasonMatchMetrics(),football).map(g=>({id:'season-'+g.id,title:g.title,sub:'Reported season statistics · '+ab(a)+' vs '+ab(b),look:'analysis',layout:'single stat-feature-layout',make:()=>panel(logo(team(a))+' '+esc(ab(a))+'  ·  '+esc(ab(b))+' '+logo(team(b)),compareHtml(g.rows),'stat-feature')}));
  if(trendGames(a).length||trendGames(b).length)out.push({id:'form-trend',title:'Recent form tracker',sub:'Last five reported results',look:'focus',layout:'duel form-layout',make:()=>formPanel(a)+formPanel(b)});
  if([a,b].some(x=>splitRecord(x,'home')||splitRecord(x,'away|road')))out.push({id:'record-splits',title:'Home & road records',sub:'Season records by venue · reported splits',look:'arena',layout:'duel split-layout',make:()=>recordSplitPanel(a)+recordSplitPanel(b)});
- if(league!=='nba'&&news.length)out.push({id:'headlines',...desc.headlines});
- if(league!=='nba'&&aroundGames().length)out.push({id:'around-pre',title:'Around the leagues',sub:'Other games · live and scheduled scores',look:'arena',layout:'single',make:()=>panel('Scores and schedules',otherScores())});
+ if(news.length)out.push({id:'headlines',...desc.headlines});
+ if(aroundGames().length)out.push({id:'around-pre',title:'Around the leagues',sub:'Other games · live and scheduled scores',look:'arena',layout:'single',make:()=>panel('Scores and schedules',otherScores())});
  return out;
 }
 function buildScenes(){
@@ -546,7 +546,7 @@ function buildScenes(){
   if(seriesRows().length)scenes.push(add('series'));
   if(matchupStanding(a)||matchupStanding(b))scenes.push({id:'match-standings',title:'Standings context',sub:'The two teams and their nearest group rivals',look:'analysis',layout:'duel',make:()=>matchupStandingPanel(a)+matchupStandingPanel(b)});
   scenes.push(...injuryScenes(),...additionalPreScenes());
-  if(league!=='nba')scenes.push(...standingScenes(),...globalLeaderScenes(),...playoffScenes());
+  scenes.push(...standingScenes(),...globalLeaderScenes(),...playoffScenes());
   return pregamePlan(matchupPregameScenes(scenes,league),matchSceneKey(),preCycle,preAvoid)
  }
  if(phase==='timeout'){
@@ -800,7 +800,7 @@ async function refreshStandings(){if(sample)return;try{const data=await fetchJso
 function getLeaderCategories(data){const out=[];const visit=(o)=>{if(!o||typeof o!=='object')return;if(Array.isArray(o.leaders)&&o.leaders.some(r=>r.athlete&&(r.athlete.displayName||r.athlete.fullName||r.athlete.$ref||r.athlete.id))){out.push({title:o.displayName||o.shortDisplayName||o.name||'Season',rows:o.leaders})}for(const k of ['categories','leaders','sports','leagues','groups','items'])for(const x of array(o[k]))visit(x)};visit(data);return out}
 function publicRef(ref){try{const u=new URL(ref);if(!/^sports\.core\.api\.espn(?:\.pvt|\.com)$/.test(u.hostname))return null;u.protocol='https:';u.hostname='sports.core.api.espn.com';return u.href}catch{return null}}
 async function hydrateLeader(r){let ath=r.athlete,t=r.team||ath?.team;try{if(!ath?.displayName&&!ath?.fullName&&ath?.$ref){const ref=publicRef(ath.$ref);if(ref)ath=await fetchJson(ref,7000)}if(!t?.abbreviation&&t?.$ref){const ref=publicRef(t.$ref);if(ref)t=await fetchJson(ref,7000)}}catch{}return {...r,athlete:ath,team:t}}
-async function refreshLeagueLeaders(){if(sample||league==='nba')return;
+async function refreshLeagueLeaders(){if(sample)return;
  try{const urls=['https://site.web.api.espn.com/apis/site/v3/sports/'+info.path+'/leaders?region=us&lang=en&contentorigin=espn','https://sports.core.api.espn.com/v2/sports/'+info.sport+'/leagues/'+info.path.split('/').at(-1)+'/leaders?lang=en&region=us'];let cats=[];
  for(const u of urls){try{cats=getLeaderCategories(await fetchJson(u,10000));if(cats.length)break}catch{}}
  const relevant=[...new Map(cats.filter(x=>leaderCategory(x.title,football)).map(x=>[leaderCategory(x.title,football),x])).values()].slice(0,8);const resolved=await Promise.all(relevant.map(async z=>({title:z.title,rows:(await Promise.all(z.rows.slice(0,3).map(hydrateLeader))).filter(r=>r.athlete?.displayName||r.athlete?.fullName)})));if(resolved.some(z=>z.rows.length)){leagueLeaders=resolved;if(active){refreshSceneList();if(phase!=='live')renderScene(false)}}}catch{}finally{if(phase!=='final')setTimeout(refreshLeagueLeaders,900000)}
